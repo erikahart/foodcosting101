@@ -1715,6 +1715,11 @@ body.gated aside .acctrow, body.gated aside .qsearch, body.gated aside #userbox,
 .evd-new{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:-2px 0 8px}
 .evd-new .field{margin-bottom:6px}
 .evd-vbtn{margin-left:auto}
+
+.have-list{margin-top:10px}
+.have-list summary{cursor:pointer;font-weight:700}
+.have-list ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.have-list li{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
 </style>
 </head>
 <body>
@@ -2221,7 +2226,7 @@ function dutyChecksCached(from, to){
   if (hit && Date.now() - hit.at < 60000) return hit.p;
   const p = sb.rpc("duty_checks_list", { p_account: ACCT.id, p_from: from, p_to: to }); DCL.set(k, { at: Date.now(), p }); return p;
 }
-const APP_VERSION = "Dec 3, 2026 \u00b7 Event menus: pick or set";
+const APP_VERSION = "Dec 3, 2026 \u00b7 Have it removes from order";
 
 /* ================= Install the app on a phone (home-screen icon, opens full screen) ================= */
 let INSTALL_EVT = null;
@@ -5504,8 +5509,15 @@ const packWord = su => /keg|bbl/i.test(su.name || "") ? "keg" : /liquor|wine/i.t
 const packText = su => (su.eventOnly ? "" : n(su.caseQty) ? fmtAmt(n(su.caseQty), su.unit) + " per " + packWord(su) : "");
 // Only what needs ordering: lines ticked "Have it" are left out (vendors with nothing left drop off).
 function orderOnly(res){ const groups = {}; res.vendors.forEach(v => { const l = res.groups[v].filter(x => !x.have); if (l.length) groups[v] = l; }); return { vendors: res.vendors.filter(v => groups[v]), groups, loose: res.loose }; }
+function haveList(r, items, after){
+  if (!items.length) return null;
+  return el("details",{class:"card have-list"}, el("summary",null, "Already have (" + items.length + ")"),
+    el("p",{class:"mini", style:"margin:6px 0 0", text:"Taken off the order. Tap Put back if you need to order it after all."}),
+    el("ul",null, items.map(x => el("li",null, el("span",null, el("b",{text: supName(x.su)}), el("span",{class:"mini", text: "  " + fmtAmt(x.amt, x.su.unit) + " for " + x.recipes.join(", ")})),
+      el("button",{class:"btn quiet sm", type:"button", text:"Put back", onclick:() => { r.haveIt = r.haveIt || {}; delete r.haveIt[x.key]; save(); after(); }})))));
+}
 function haveBox(r, x, after){ const cb = el("input",{type:"checkbox", "aria-label":"Already have " + supName(x.su)}); cb.checked = !!x.have;
-  cb.onchange = () => { r.haveIt = r.haveIt || {}; if (cb.checked) r.haveIt[x.key] = true; else delete r.haveIt[x.key]; save(); after(); };
+  cb.onchange = () => { r.haveIt = r.haveIt || {}; if (cb.checked) r.haveIt[x.key] = true; else delete r.haveIt[x.key]; save(); after(); if (cb.checked) toast(supName(x.su) + " is off the order. It's under Already have at the bottom."); };
   return el("label",{class:"have-it"}, cb, "Have it"); }
 function openOrderSummary(entries, title){
   const r = R();
@@ -5535,7 +5547,7 @@ function openOrderSummary(entries, title){
         el("div",null, el("span",{text:"What this uses"}), el("b",{text:$$(usedCost)}), el("small",{text: entries.filter(e => n(e.qty)).length === 1 && n(entries[0].qty) ? $$(usedCost / n(entries[0].qty)) + " per " + (entries[0].unitWord || "serving").replace(/s$/, "") : "ingredients actually used"})),
         el("div",{class:"main"}, el("span",{text:"To order"}), el("b",{text:$$(total)}), el("small",{text: all.some(x => x.have) ? "leaving out what you have" : "tick \u201cHave it\u201d on what's on your shelves"})),
         el("div",null, el("span",{text:"Full cases of everything"}), el("b",{text:$$(fullCases)}), el("small",{text:"if you had none of it"}))) : el("div",{class:"card empty", text:"Nothing to order yet. Enter how many you plan to make above."}),
-      ...res.vendors.map(v => { const list = res.groups[v], sub = list.filter(x => !x.have).reduce((t, x) => t + x.cost, 0), vi = vendorOf(v), toOrder = list.filter(x => !x.have);
+      ...res.vendors.map(v => { const list = res.groups[v].filter(x => !x.have), sub = list.filter(x => !x.have).reduce((t, x) => t + x.cost, 0), vi = vendorOf(v), toOrder = list.filter(x => !x.have); if (!list.length) return null;
         const contact = vi && vi.repContact, mail = contact && /@/.test(contact) ? contact : "";
         return el("section",{class:"os-vendor card"},
           el("div",{class:"spread"}, el("div",null, el("h3",{style:"margin:0", text:v}),
@@ -5551,6 +5563,7 @@ function openOrderSummary(entries, title){
               el("td",{class:"num"}, x.have ? el("span",{class:"mini", text:"On hand"}) : el("b",{text: x.su.eventOnly ? fmtAmt(x.amt, x.su.unit) : x.cases + " " + packWord(x.su) + (x.cases === 1 ? "" : "s")})),
               el("td",{class:"num"}, x.have ? el("s",{class:"mini", text:$$(x.cost)}) : (x.su.estimated ? "\u2248" : "") + $$(x.cost), el("div",{class:"mini", text:"uses " + $$(x.used)}))))))));
       }),
+      haveList(r, all.filter(x => x.have), draw),
       res.loose.length ? el("section",{class:"os-vendor card"}, el("h3",{style:"margin:0 0 6px", text:"Not linked to a supply yet"}), el("p",{class:"mini", text:"These have no supply or a unit that doesn't match, so they're not in a vendor's order. Link them on the recipe to include them."}),
         el("ul",{class:"duty-items"}, res.loose.map(x => el("li",{text: x.name + ": " + fmtAmt(x.qty, x.unit) + " (" + x.recipe + ")"})))) : null,
       res.vendors.length ? el("div",{class:"os-total"}, el("span",{text:"Estimated order"}), el("b",{text:$$(total)})) : null,
@@ -6235,7 +6248,7 @@ function consolidated(m, r, boss){
   m.append(el("div",{class:"sect-h"}, el("h2",{text:"The order, by vendor"}),
     el("div",{class:"row"}, Object.keys(PV.override).length ? el("button",{class:"linkbtn", type:"button", text:"Reset vendor choices", onclick:() => { PV.override = {}; render(); }}) : null,
       el("button",{class:"btn quiet", type:"button", text:"Print, download or email", onclick:() => openOrderSummaryFixed(entries, plan.swap, "Consolidated order")}))));
-  res.vendors.forEach(v => { const list = res.groups[v];
+  res.vendors.forEach(v => { const list = res.groups[v].filter(x => !x.have); if (!list.length) return;
     m.append(el("div",{class:"card os-vendor"}, el("div",{class:"spread"}, el("h3",{style:"margin:0", text:v}), el("b",{text:$$(list.filter(x => !x.have).reduce((t, x) => t + x.cost, 0))})),
       el("div",{class:"tw"}, el("table",null, el("thead",null, el("tr",null, ["Item","Order","Est. cost","Vendor"].map((h, i) => el("th",{class: i === 1 || i === 2 ? "num" : "", text:h})))),
         el("tbody",null, list.map(x => { const c = plan.choice[x.key];
@@ -6246,6 +6259,7 @@ function consolidated(m, r, boss){
             el("td",{class:"num"}, x.have ? el("span",{class:"mini", text:"On hand"}) : el("b",{text: x.su.eventOnly ? fmtAmt(x.amt, x.su.unit) : x.cases + " " + packWord(x.su) + (x.cases === 1 ? "" : "s")})), el("td",{class:"num"}, x.have ? el("s",{class:"mini", text:$$(x.cost)}) : (x.su.estimated ? "\u2248" : "") + $$(x.cost)),
             el("td",null, c && c.all.length > 1 ? sel : el("span",{class:"mini", text: c && c.all.length === 1 ? "Only vendor with a price" : ""}))); }))))));
   });
+  { const had = res.vendors.flatMap(v => res.groups[v]).filter(x => x.have); if (had.length) m.append(haveList(r, had, () => render())); }
   if (res.loose.length) m.append(el("div",{class:"card"}, el("h3",{style:"margin:0 0 6px", text:"Not linked to a supply"}), el("ul",{class:"duty-items"}, res.loose.map(x => el("li",{text: x.name + " for " + x.recipe})))));
   if (boss) m.append(el("div",{class:"row", style:"justify-content:flex-end;margin-top:12px"}, el("button",{class:"btn primary", type:"button", text:"Mark these requests as ordered", onclick:() => {
     if (!confirm("Mark " + chosen.length + (chosen.length === 1 ? " request" : " requests") + " as ordered?")) return;
