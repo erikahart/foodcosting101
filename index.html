@@ -2221,7 +2221,7 @@ function dutyChecksCached(from, to){
   if (hit && Date.now() - hit.at < 60000) return hit.p;
   const p = sb.rpc("duty_checks_list", { p_account: ACCT.id, p_from: from, p_to: to }); DCL.set(k, { at: Date.now(), p }); return p;
 }
-const APP_VERSION = "Dec 3, 2026 \u00b7 Event menus from flyers";
+const APP_VERSION = "Dec 3, 2026 \u00b7 Event menus: pick or set";
 
 /* ================= Install the app on a phone (home-screen icon, opens full screen) ================= */
 let INSTALL_EVT = null;
@@ -5782,12 +5782,18 @@ function editEventDish(r, idea, holder, back){
 }
 /* ---------- Event menu from a flyer, menu card or file: the AI reads it, menu items are matched, new dishes become event-only dishes ---------- */
 const FLYER_PROMPT = 'This is a flyer, menu card, banquet order or note for a restaurant event. Return ONLY JSON: {"title": the event name or "", "date": "YYYY-MM-DD" or "", "start": "HH:MM" 24-hour or "", "guests": number or null, "where": string or "", ' +
-  '"items": [{"name": the dish or drink as written, "desc": short description or "", "kind": "food" or "drink", "perGuest": how many each guest gets if it says (pieces, drinks), otherwise null}]}. ' +
-  'List every food and drink item on it, in order. Leave out prices, headings, dates and anything that is not something to eat or drink.';
+  '"style": "pick" if guests order or choose from it (a menu board, a price list, a counter or concession menu), "set" if every guest gets each item (a banquet or plated menu), ' +
+  '"items": [{"name": the dish or drink as written, "desc": short description or "", "kind": "food" or "drink", "perGuest": how many each guest gets if it says (pieces, drinks), otherwise null, "asIs": true if it is bought and sold as it comes (bottled water, canned or bottled drinks, a banana, a packaged snack), otherwise false}]}. ' +
+  'List every food and drink item on it, in order. If an item comes in sizes (small and large), list it once. Leave out prices, headings, dates and anything that is not something to eat or drink.';
 // Match a name to a menu item: exact first, then a close spelling.
 function flyerMatch(r, name){
   const k = String(name || "").trim().toLowerCase(), items = Object.values(r.items).filter(it => !SUMMARY_SECTION.test(it.section || ""));
   return items.find(it => it.name.trim().toLowerCase() === k) || items.map(it => ({ it, s: simScore(it.name, name) })).filter(x => x.s >= 0.85).sort((a, b) => b.s - a.s).map(x => x.it)[0] || null;
+}
+// A supply that is the product itself (bottled water, Gatorade, bananas), bought by the piece.
+function flyerSupply(r, name){
+  const k = String(name || "").toLowerCase().replace(/^(mini|bottled|fresh)\s+/, "").replace(/s\b/g, "");
+  return Object.values(r.supplies || {}).filter(su => !su.altOf && UNITS[su.unit] && UNITS[su.unit][0] === "c").find(su => { const t = supName(su).toLowerCase().replace(/s\b/g, ""); return k.length > 3 && (t.includes(k) || simScore(supName(su), name) >= 0.8); }) || null;
 }
 function eventFromFlyer(r, holder, back, fill){
   const file = el("input",{type:"file", accept:"image/*,.pdf,.txt", hidden:""});
@@ -5809,24 +5815,34 @@ function eventFromFlyer(r, holder, back, fill){
     [el("button",{class:"btn quiet", text:"Back to the event", onclick:() => back()}), el("span")]);
 }
 function flyerReview(r, holder, back, fill, d){
-  const rows = (d.items || []).map(x => ({ name: String(x.name || "").trim(), desc: String(x.desc || "").trim(), kind: x.kind === "drink" ? "drink" : "food", per: n(x.perGuest) > 0 && n(x.perGuest) <= 8 ? n(x.perGuest) : 1, keep: true }))
+  const rows = (d.items || []).map(x => ({ name: String(x.name || "").trim(), desc: String(x.desc || "").trim(), kind: x.kind === "drink" ? "drink" : "food", asIs: !!x.asIs, total: n(x.total), per: n(x.perGuest) > 0 && n(x.perGuest) <= 8 ? n(x.perGuest) : 1, keep: true }))
     .filter(x => x.name).map(x => Object.assign(x, { match: flyerMatch(r, x.name) }));
+  // Guests pick from it (a menu board): plan a number of each, not one of everything per guest.
+  const g = n(holder.guests) || n(d.guests) || 0;
+  let mode = d.style === "pick" ? "pick" : "set";
+  const guessTotal = x => { const same = rows.filter(y => y.kind === x.kind).length || 1; return Math.max(1, Math.ceil((g || 50) * (x.kind === "food" ? 1.2 : 0.8) / same)); };
+  rows.forEach(x => { x.total = n(x.total) || guessTotal(x); });
   const ai = el("input",{type:"checkbox"}); ai.checked = true;
   const addBtn = el("button",{class:"btn primary"});
   const count = () => { const k = rows.filter(x => x.keep).length; addBtn.textContent = "Add " + k + (k === 1 ? " dish" : " dishes") + " to the event"; addBtn.disabled = !k; };
   const list = el("div",{class:"flyer-list"}, rows.map(x => {
     const cb = el("input",{type:"checkbox", "aria-label":"Include " + x.name}); cb.checked = true; cb.onchange = () => { x.keep = cb.checked; count(); };
     const nm = el("input",{class:"inp", value: x.name}); nm.oninput = () => { x.name = nm.value; };
-    const per = el("input",{class:"inp", type:"number", min:"0", step:"0.5", value: x.per, "aria-label":"Per guest"}); per.oninput = () => { x.per = n(per.value); };
+    const per = el("input",{class:"inp", type:"number", min:"0", step: mode === "pick" ? "1" : "0.5", value: mode === "pick" ? x.total : x.per, "aria-label": mode === "pick" ? "How many to make" : "Per guest"});
+    per.oninput = () => { if (mode === "pick") x.total = n(per.value); else x.per = n(per.value); };
     return el("div",{class:"flyer-row"}, cb, el("div",null, nm, x.desc ? el("div",{class:"mini", text: x.desc}) : null,
-        el("span",{class:"pill " + (x.match ? "good" : ""), text: x.match ? "On your menu: " + x.match.name : "New: event-only dish"})),
-      el("label",{class:"flyer-per"}, per, el("span",{class:"mini", text:"per guest"}))); }));
+        el("span",{class:"pill " + (x.match ? "good" : ""), text: x.match ? "On your menu: " + x.match.name : x.asIs ? "New: bought as is" : "New: event-only dish"})),
+      el("label",{class:"flyer-per"}, per, el("span",{class:"mini", text: mode === "pick" ? "to make" : "per guest"}))); }));
+  const modeSel = el("div",{class:"seg flyer-mode", role:"group"}, [["pick","Guests pick what they want"],["set","Every guest gets each item"]].map(([v, t]) => el("button",{type:"button", "aria-pressed": String(mode === v), onclick:() => {
+    d.style = v; d.items = rows.map(x => ({ name: x.name, desc: x.desc, kind: x.kind, asIs: x.asIs, perGuest: x.per, total: x.total })); flyerReview(r, holder, back, fill, d); }}, t)));
   const found = [d.title, d.date ? nice(d.date) : "", n(d.guests) ? n(d.guests) + " guests" : "", d.where].filter(Boolean).join("  |  ");
-  addBtn.onclick = () => flyerCommit(r, holder, back, fill, d, rows.filter(x => x.keep && x.name.trim()), ai.checked);
+  addBtn.onclick = () => flyerCommit(r, holder, back, fill, d, rows.filter(x => x.keep && x.name.trim()).map(x => Object.assign({}, x, mode === "pick" ? { per: x.total, total: true } : { total: false })), ai.checked);
   count();
   openDlg("Check the event menu", [
-    el("p",{class:"lead", text:"Found " + rows.length + " item" + (rows.length === 1 ? "" : "s") + ". Fix any names, set how many each guest gets, and untick anything you don't want."}),
+    el("p",{class:"lead", text:"Found " + rows.length + " item" + (rows.length === 1 ? "" : "s") + ". Fix any names, check the numbers, and untick anything you don't want."}),
     found ? el("p",{class:"mini", text:"Also on it: " + found + ". Empty event details will be filled in."}) : null,
+    el("p",{style:"margin:6px 0 4px;font-weight:700", text:"How does this event work?"}), modeSel,
+    el("p",{class:"mini", style:"margin:4px 0 10px", text: mode === "pick" ? "Enter how many of each you plan to make" + (g ? " for about " + g + " guests" : "") + ". The numbers filled in are a starting guess: guests split evenly, plus a little extra." : "Every guest gets each item. Set how many each guest gets."}),
     list,
     rows.some(x => !x.match) ? el("label",{class:"row", style:"margin-top:12px;font-weight:700;gap:8px"}, ai, "Draft recipes for the new dishes with AI, so they're costed and on the vendor order") : null],
     [el("button",{class:"btn quiet", text:"Back to the event", onclick:() => back()}), addBtn]);
@@ -5834,11 +5850,13 @@ function flyerReview(r, holder, back, fill, d){
 async function flyerCommit(r, holder, back, fill, d, rows, draftThem){
   fill(d); holder.quoteId = null;
   const fresh = rows.filter(x => !x.match);
-  rows.filter(x => x.match).forEach(x => { if (!holder.menu.some(m => m.type === "item" && m.refId === x.match.id)) holder.menu.push({ type:"item", refId: x.match.id, name: x.match.name, qty: x.per || 1, per:"guest" }); });
+  rows.filter(x => x.match).forEach(x => { if (!holder.menu.some(m => m.type === "item" && m.refId === x.match.id)) holder.menu.push({ type:"item", refId: x.match.id, name: x.match.name, qty: x.per || 1, per: x.total ? "total" : "guest" }); });
   r.ideas = r.ideas || [];
   const made = fresh.map(x => { const idea = { id: uid("idea"), stage:"event", eventOnly: true, from:"flyer", saved: today(), notes: [],
       draft: { name: x.name.trim(), kind: x.kind, section:"Event", desc: x.desc, price: null, servings: 1, est: {}, lines: [] } };
-    r.ideas.push(idea); holder.menu.push({ type:"idea", refId: idea.id, name: idea.draft.name, qty: x.per || 1, per:"guest" }); return idea; });
+    if (x.asIs){ const su = flyerSupply(r, x.name); if (su) idea.draft.lines = [{ s: su.id, label: x.name, qty: 1, unit: su.unit, have: true }]; }
+    idea.asIs = !!x.asIs;
+    r.ideas.push(idea); holder.menu.push({ type:"idea", refId: idea.id, name: idea.draft.name, qty: x.per || 1, per: x.total ? "total" : "guest" }); return idea; });
   save();
   let missing = made.length;
   if (draftThem && made.length){
@@ -5847,9 +5865,11 @@ async function flyerCommit(r, holder, back, fill, d, rows, draftThem){
     openDlg("Drafting recipes", [label, bar, el("p",{class:"mini", style:"margin-top:10px", text:"One dish at a time. Keep this open; it saves as it goes."})], []);
     missing = 0;
     for (let k = 0; k < made.length; k++){
-      const idea = made[k]; label.textContent = "Drafting " + idea.draft.name + " (" + (k + 1) + " of " + made.length + ")…"; bar.firstChild.style.width = Math.round(k / made.length * 100) + "%";
+      const idea = made[k]; if (idea.draft.lines.length) continue;
+      label.textContent = "Drafting " + idea.draft.name + " (" + (k + 1) + " of " + made.length + ")…"; bar.firstChild.style.width = Math.round(k / made.length * 100) + "%";
       try {
-        const g = await labAsk("This is for a catered event, not the regular menu. The dish: “" + idea.draft.name + "”" + (idea.draft.desc ? " (" + idea.draft.desc + ")" : "") + ". Type: " + (idea.draft.kind === "food" ? "food" : "a drink") + ". Make it for 10 servings unless it's a single drink.", true);
+        const g = await labAsk(idea.asIs ? "This is sold as it comes at an event: “" + idea.draft.name + "”. The ONLY ingredient is that product itself, 1 each per serving, with no garnish or extras. Servings: 1." :
+          "This is for an event, not the regular menu. The dish: “" + idea.draft.name + "”" + (idea.draft.desc ? " (" + idea.draft.desc + ")" : "") + ". Type: " + (idea.draft.kind === "food" ? "food" : "a drink") + ". Use normal single-serving portions (a bowl has about 4 to 5 oz of protein). If it comes in sizes, cost the smaller one. Use only the ingredients the description names, plus basic seasoning and cooking oil. Make it for 10 servings unless it's a single drink.", true);
         const p = labPrepare(g, r);
         idea.draft = Object.assign(p, { name: idea.draft.name, desc: idea.draft.desc || p.desc, section:"Event", price: null, kind: idea.draft.kind === "food" ? "food" : (p.kind === "food" ? "drink" : p.kind) });
         if (!idea.draft.lines.some(l => l.s)) missing++;
