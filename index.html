@@ -1704,6 +1704,8 @@ body.gated aside .acctrow, body.gated aside .qsearch, body.gated aside #userbox,
 
 .evd-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.evd-btns .btn{flex:1 1 220px}
 .evd-est{margin:-2px 0 8px}
+.ev-est{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--panel)}
+.ev-est .os-money{margin-top:8px}
 .flyer-why{margin-top:3px;color:var(--ink)}
 .flyer-tips{margin:8px 0 4px}.flyer-tips ul{margin:6px 0 0;padding-left:18px}
 .flyer-list{display:grid;gap:8px}
@@ -2228,7 +2230,7 @@ function dutyChecksCached(from, to){
   if (hit && Date.now() - hit.at < 60000) return hit.p;
   const p = sb.rpc("duty_checks_list", { p_account: ACCT.id, p_from: from, p_to: to }); DCL.set(k, { at: Date.now(), p }); return p;
 }
-const APP_VERSION = "Dec 3, 2026 \u00b7 Plan events with AI";
+const APP_VERSION = "Dec 3, 2026 \u00b7 One-step event planner";
 
 /* ================= Install the app on a phone (home-screen icon, opens full screen) ================= */
 let INSTALL_EVT = null;
@@ -5521,7 +5523,7 @@ function haveList(r, items, after){
 function haveBox(r, x, after){ const cb = el("input",{type:"checkbox", "aria-label":"Already have " + supName(x.su)}); cb.checked = !!x.have;
   cb.onchange = () => { r.haveIt = r.haveIt || {}; if (cb.checked) r.haveIt[x.key] = true; else delete r.haveIt[x.key]; save(); after(); if (cb.checked) toast(supName(x.su) + " is off the order. It's under Already have at the bottom."); };
   return el("label",{class:"have-it"}, cb, "Have it"); }
-function openOrderSummary(entries, title){
+function openOrderSummary(entries, title, estFn){
   const r = R();
   const plan = el("div",{class:"os-plan"}), out = el("div");
   let res = null; const swap = Object.assign({}, PV.fixedSwap || {}); let compare = true;
@@ -5541,6 +5543,7 @@ function openOrderSummary(entries, title){
     }));
     const cmpBox = el("input",{type:"checkbox"}); cmpBox.checked = compare; cmpBox.onchange = () => { compare = cmpBox.checked; draw(); };
     out.replaceChildren(...[
+      estFn ? estFn(entries) : null,
       el("div",{class:"os-cmp"}, el("label",{class:"row", style:"gap:8px;font-weight:700"}, cmpBox, "Compare vendors"),
         compare ? el("span",{class:"mini", text: canSave > 0.5 ? "Buying each item where it's cheapest saves about " + $$(canSave) + " on this order." : Object.keys(swap).length ? "You're on the cheapest options found." : "No cheaper matches found among your vendors' prices."}) : el("span",{class:"mini", text:"Uses the supplier each recipe is linked to."}),
         compare && canSave > 0.5 ? el("button",{class:"btn quiet", type:"button", text:"Switch all to cheapest", onclick:() => { offers.forEach((o2, key) => { if (o2.pick && o2.pick.save > 0.5) swap[key] = o2.pick.o.id; }); draw(); }}) : null,
@@ -5674,7 +5677,7 @@ function events(m){
   const days = [...Array(42)].map((_, i) => addDays(gridStart, i)), monthKey = first.slice(0, 7);
   loadFeedEvents(r, days[0], days[41]); loadPhotos();
   m.append(el("div",{class:"spread"}, el("div",null, el("h1",{text:"Events"}), el("p",{class:"lead", text:"Bookings from your calendars, events and specials. Staff see today's on the tablet."})),
-    el("div",{class:"row"}, evTabs(), boss ? el("button",{class:"btn primary", type:"button", text:"\u2605 Promos", onclick: openPromos}) : null, edit ? el("button",{class:"btn quiet", type:"button", text:"+ Special", onclick:() => editSpecial(r)}) : null, edit ? el("button",{class:"btn primary", type:"button", text:"+ Event", onclick:() => editEvent(r, null, EVV.day)}) : el("button",{class:"btn primary", type:"button", text:"+ Add event", onclick:() => staffAddEvent(r, EVV.day)}),
+    el("div",{class:"row"}, evTabs(), boss ? el("button",{class:"btn primary", type:"button", text:"\u2605 Promos", onclick: openPromos}) : null, edit ? el("button",{class:"btn primary", type:"button", text:"\u2728 Plan an event with AI", onclick:() => eventQuickPlan(r, EVV.day && EVV.day >= localDay(new Date()) ? EVV.day : null)}) : null, edit ? el("button",{class:"btn quiet", type:"button", text:"+ Special", onclick:() => editSpecial(r)}) : null, edit ? el("button",{class:"btn primary", type:"button", text:"+ Event", onclick:() => editEvent(r, null, EVV.day)}) : el("button",{class:"btn primary", type:"button", text:"+ Add event", onclick:() => staffAddEvent(r, EVV.day)}),
       boss ? el("button",{class:"btn quiet", type:"button", text:"Connected calendars" + (r.calFeeds.length ? " (" + r.calFeeds.length + ")" : ""), onclick:() => openCalFeeds(r)}) : null)));
   if (!r.calFeeds.length && boss) m.append(el("div",{class:"card feed-card", style:"margin-bottom:12px"}, el("div",{class:"spread"}, el("div",null, el("b",{text:"Show your bookings here"}),
     el("p",{class:"mini", style:"margin:2px 0 0", text:"Connect the calendar your booking page adds reservations to, and they'll show up here and on the tablet automatically."})),
@@ -5707,7 +5710,7 @@ function events(m){
         (it.photos || []).length ? el("div",{class:"ev-thumbs"}, it.photos.map(pid => PHOTOS.get(pid) ? el("img",{src:PHOTOS.get(pid), alt:"Photo for " + it.title, onclick:() => photoViewer(PHOTOS.get(pid), it.title)}) : null)) : null,
         (it.menu || []).length ? el("div",{class:"ev-menu"}, el("b",{text:"Menu: "}), it.menu.map(x => el("span",{class:"ev-menu-i"}, (x.perGuest && !it.guests ? x.qty + " per guest " : x.count + " \u00d7 ") + x.name))) : null,
         (it.menu || []).length || (it.quoteId && (r.quotes || []).some(q => q.id === it.quoteId)) ? el("div",{class:"row", style:"gap:12px;margin-top:6px"},
-          (it.menu || []).length ? el("button",{class:"btn quiet sm", type:"button", text:"Order list", title:"Ingredients and what to order for this menu", onclick:() => eventOrder(r, it.kind === "event" ? it.ref : Object.assign({ title: it.title, date: it.date }, it.plan))}) : null,
+          (it.menu || []).length ? el("button",{class:"btn quiet sm", type:"button", text:"Estimate & order", title:"What it costs, what it could bring in, and what to order", onclick:() => eventOrder(r, it.kind === "event" ? it.ref : Object.assign({ title: it.title, date: it.date }, it.plan))}) : null,
           (it.menu || []).length ? el("button",{class:"btn quiet sm", type:"button", text:"Print recipes", title:"An event sheet plus the recipe card for each menu item", onclick:() => eventPrint(r, it.kind === "event" ? it.ref : Object.assign({ title: it.title, date: it.date, time: it.time, where: it.where }, it.plan))}) : null,
           it.quoteId && (r.quotes || []).some(q => q.id === it.quoteId) ? el("button",{class:"linkbtn", type:"button", text:"Open the quote", onclick:() => { EVV.tab = "pricing"; EVV.quote = it.quoteId; render(); }}) : null) : null,
         el("div",{class:"mini", text: it.src})),
@@ -5902,6 +5905,19 @@ async function flyerCommit(r, holder, back, fill, d, rows, draftThem){
   back();
    toast(missing ? "Updated " + all + ". " + missing + " new dish" + (missing === 1 ? " needs" : "es need") + " a recipe: tap Edit next to it." : "Updated the event menu (" + all + " items). Tap Vendor order when you're ready.");
 }
+function eventPlanPrompt(r, menuNow, holder, t){
+    const menuList = Object.values(r.items).filter(it => !SUMMARY_SECTION.test(it.section || "")).map(it => it.name + " | " + (it.section || "") + " | $" + n(it.price).toFixed(2)).slice(0, 250).join("\n");
+    return "You help a restaurant plan an event: what to serve and how much of each to make, so they can order supplies. Today is " + localDay(new Date()) + "." +
+      "\nTheir menu (name | section | price):\n" + (menuList || "(none)") +
+      "\nOn this event's menu so far: " + (menuNow.length ? menuNow.map(x => x.name).join("; ") : "nothing yet") + (n(holder.guests) ? ". Guests entered: " + n(holder.guests) : "") +
+      "\nWhat the owner says about the event:\n“" + t.slice(0, 6000) + "”" +
+      "\nRules: keep everything already on this event's menu. Use items from their menu with the exact names when they fit. Only add new items the owner asks for or that clearly belong. " +
+      "If guests order or choose (a booth, expo, counter, menu board), style is \"pick\" and give \"total\": how many servings to make, based on how many people will actually buy (not everyone who walks by), with a little extra for best sellers. " +
+      "If every guest gets each item (a banquet, plated or buffet meal), style is \"set\" and give \"perGuest\". Be realistic and say why briefly." +
+      "\nReturn ONLY JSON: {\"title\": string or \"\", \"date\": \"YYYY-MM-DD\" or \"\", \"start\": \"HH:MM\" or \"\", \"guests\": number or null, \"where\": string or \"\", \"style\": \"pick\" or \"set\", " +
+      "\"items\": [{\"name\": string, \"desc\": string or \"\", \"kind\": \"food\" or \"drink\", \"asIs\": true if bought and sold as it comes (bottled drinks, a banana), \"total\": number or null, \"perGuest\": number or null, \"price\": what to charge each if it is sold and not on their menu (use the owner's prices if given), else null, \"why\": under 12 words}], " +
+      "\"tips\": [up to 4 short, practical tips for this event: expected sales, what to prep ahead, what runs out], \"estimate\": one sentence on how you got the amounts (people, share who buy, items each)}";
+}
 /* ---------- Plan it with AI: describe the event in plain words; the AI picks the menu and how many of each, then the usual check screen ---------- */
 function eventAIPlan(r, holder, back, fill){
   const box = el("textarea",{class:"inp", rows:"6", placeholder:"e.g. Wellington business expo Saturday Dec 13, 8am to 2pm. About 400 people walk through. We're selling power bowls, grab & go and drinks from our booth. Last year we sold out of bowls by noon."});
@@ -5912,17 +5928,7 @@ function eventAIPlan(r, holder, back, fill){
   goBtn.onclick = async () => {
     const t = box.value.trim(); if (!t) return box.focus();
     goBtn.disabled = true; status.replaceChildren(el("div",{class:"spin"}), el("p",{style:"text-align:center", text:"Planning the menu and amounts…"}));
-    const menuList = Object.values(r.items).filter(it => !SUMMARY_SECTION.test(it.section || "")).map(it => it.name + " | " + (it.section || "") + " | $" + n(it.price).toFixed(2)).slice(0, 250).join("\n");
-    const prompt = "You help a restaurant plan an event: what to serve and how much of each to make, so they can order supplies. Today is " + localDay(new Date()) + "." +
-      "\nTheir menu (name | section | price):\n" + (menuList || "(none)") +
-      "\nOn this event's menu so far: " + (menuNow.length ? menuNow.map(x => x.name).join("; ") : "nothing yet") + (n(holder.guests) ? ". Guests entered: " + n(holder.guests) : "") +
-      "\nWhat the owner says about the event:\n“" + t.slice(0, 6000) + "”" +
-      "\nRules: keep everything already on this event's menu. Use items from their menu with the exact names when they fit. Only add new items the owner asks for or that clearly belong. " +
-      "If guests order or choose (a booth, expo, counter, menu board), style is \"pick\" and give \"total\": how many servings to make, based on how many people will actually buy (not everyone who walks by), with a little extra for best sellers. " +
-      "If every guest gets each item (a banquet, plated or buffet meal), style is \"set\" and give \"perGuest\". Be realistic and say why briefly." +
-      "\nReturn ONLY JSON: {\"title\": string or \"\", \"date\": \"YYYY-MM-DD\" or \"\", \"start\": \"HH:MM\" or \"\", \"guests\": number or null, \"where\": string or \"\", \"style\": \"pick\" or \"set\", " +
-      "\"items\": [{\"name\": string, \"desc\": string or \"\", \"kind\": \"food\" or \"drink\", \"asIs\": true if bought and sold as it comes (bottled drinks, a banana), \"total\": number or null, \"perGuest\": number or null, \"why\": under 12 words}], " +
-      "\"tips\": [up to 4 short, practical tips for this event: expected sales, what to prep ahead, what runs out]}";
+    const prompt = eventPlanPrompt(r, menuNow, holder, t);
     try { const d = await aiJSON(prompt, null, { maxTokens: 4000 });
       if (!(d.items || []).length) throw { code:"none" };
       flyerReview(r, holder, back, fill, d);
@@ -5933,6 +5939,69 @@ function eventAIPlan(r, holder, back, fill){
     menuNow.length ? el("p",{class:"mini", text:"Already on this event: " + menuNow.map(x => x.name).join(", ") + ". It will keep these and set amounts."}) : null,
     box, el("div",{class:"row", style:"justify-content:flex-end;margin-top:8px"}, goBtn), status],
     [el("button",{class:"btn quiet", text:"Back to the event", onclick:() => back()}), el("span")]);
+}
+
+/* ---------- One step: describe the event and the idea; it makes the event, the menu with amounts, the recipes, then the estimate and the vendor order ---------- */
+function eventQuickPlan(r, day){
+  const box = el("textarea",{class:"inp", rows:"7", placeholder:"e.g. Wellington business expo Sat Dec 13, 8am to 2pm, about 400 people walk through. Our booth sells power bowls (small $8, large $13), fruit cups, parfaits, eggs, bagels, coffee, Gatorade and water. Last year bowls sold out by noon."});
+  try { box.value = sessionStorage.getItem("evQuick") || ""; } catch(e){}
+  box.oninput = () => { try { sessionStorage.setItem("evQuick", box.value); } catch(e){} };
+  const status = el("div"), goBtn = el("button",{class:"btn primary", type:"button", text:"\u2728 Plan it and build the order"});
+  goBtn.onclick = async () => {
+    const t = box.value.trim(); if (!t) return box.focus();
+    goBtn.disabled = true; box.disabled = true;
+    status.replaceChildren(el("div",{class:"spin"}), el("p",{style:"text-align:center", text:"Planning the menu and how many of each\u2026"}));
+    const e = { id: uid("ev"), title:"", date: day || localDay(new Date()), start:"", end:"", where:"", guests:null, notes:"", menu: [] };
+    try {
+      const d = await aiJSON(eventPlanPrompt(r, [], {}, t), null, { maxTokens: 4000 });
+      if (!(d.items || []).length) throw { code:"none" };
+      e.title = String(d.title || "").trim() || "Event";
+      if (/^\d{4}-\d\d-\d\d$/.test(d.date || "")) e.date = d.date;
+      if (/^\d\d:\d\d$/.test(d.start || "")) e.start = d.start;
+      e.guests = n(d.guests) || null; e.where = String(d.where || "");
+      e.notes = [t, d.estimate ? "AI estimate: " + d.estimate : ""].filter(Boolean).join("\n\n");
+      e.aiTips = (d.tips || []).map(String).slice(0, 4);
+      const pick = d.style !== "set", holder = { menu: e.menu, quoteId: null, guests: e.guests };
+      const rows = d.items.map(x => ({ name: String(x.name || "").trim(), desc: String(x.desc || ""), kind: x.kind === "drink" ? "drink" : "food", asIs: !!x.asIs,
+        per: pick ? Math.max(1, Math.round(n(x.total) || 1)) : (n(x.perGuest) > 0 ? n(x.perGuest) : 1), total: pick, price: n(x.price) || null })).filter(x => x.name);
+      rows.forEach(x => { x.match = flyerMatch(r, x.name); });
+      r.events = (r.events || []).concat([e]); if (typeof EVV !== "undefined") EVV.day = e.date; save();
+      await flyerCommit(r, holder, () => {
+        e.menu = holder.menu.filter(x => n(x.qty) > 0);
+        rows.filter(x => x.price && !x.match).forEach(x => { const m = e.menu.find(y => y.type === "idea" && y.name === x.name); const idea = m && (r.ideas || []).find(i => i.id === m.refId); if (idea) idea.draft.price = x.price; });
+        save(); render();
+        eventEstimate(r, e);
+      }, () => {}, d, rows, true);
+    } catch(err){ goBtn.disabled = false; box.disabled = false; r.events = (r.events || []).filter(x => x.id !== e.id);
+      status.replaceChildren(el("div",{class:"msg bad", text: aiProblem(err) || "Couldn't plan that right now. Add a little more detail (what you're serving and about how many people) and try again."})); }
+  };
+  openDlg("Plan an event with AI", [
+    el("p",{class:"lead", text:"Describe the event and your idea in your own words. It makes the event, works out the menu and how many of each to make, costs it, and gives you everything to order by vendor."}),
+    el("p",{class:"mini", text:"The more it knows, the better the numbers: what kind of event, the day and hours, how many people, what you're serving or selling and at what price, and how it went last time."}),
+    box, el("div",{class:"row", style:"justify-content:flex-end;margin-top:8px"}, goBtn), status], []);
+}
+// The money side of an event: what it could bring in, what the food costs, what's left. Then the vendor order below it.
+function eventEstimate(r, e){
+  const ents = eventEntries(r, e);
+  if (!ents.length) return toast("Add a menu to this event first.");
+  const priceOf = x => { if (x.key.startsWith("i:")){ const it = r.items[x.key.slice(2)]; return it ? n(it.price) : 0; }
+    const idea = (r.ideas || []).find(i => "d:" + i.id === x.key); return idea ? n(idea.draft.price) || (idea.asIs ? 0 : labStats(idea.draft, r).price) : 0; };
+  const est = list => {
+    const res = orderNeeds(list, r, {}), all = res.vendors.flatMap(v => res.groups[v]);
+    const food = all.reduce((t, x) => t + x.used, 0), buy = all.filter(x => !x.have).reduce((t, x) => t + x.cost, 0);
+    const sales = list.reduce((t, x) => t + n(x.qty) * priceOf(x), 0), noPrice = list.filter(x => n(x.qty) && !priceOf(x)).map(x => x.name);
+    const g = n(e.guests);
+    return el("div",{class:"ev-est"},
+      el("div",{class:"spread"}, el("h3",{style:"margin:0", text:"Event estimate"}), el("span",{class:"mini", text: list.reduce((t, x) => t + n(x.qty), 0) + " servings" + (g ? " for about " + g + " people" : "")})),
+      el("div",{class:"os-money"},
+        el("div",null, el("span",{text:"Sales if it all sells"}), el("b",{text:$$(sales)}), el("small",{text: noPrice.length ? "no price yet: " + noPrice.slice(0, 3).join(", ") : "at your menu prices"})),
+        el("div",null, el("span",{text:"Food and drink cost"}), el("b",{text:$$(food)}), el("small",{text: sales ? pc(food / sales) + " of sales" : "what the recipes use"})),
+        el("div",{class:"main"}, el("span",{text:"Left after food"}), el("b",{text:$$(sales - food)}), el("small",{text:"before staff and supplies like cups and boxes"}))),
+      el("p",{class:"mini", style:"margin:8px 0 0", text:"You'll spend about " + $$(buy) + " on the order below, because vendors sell by the case. Leftovers go back on your shelves."}),
+      (e.aiTips || []).length ? el("div",{class:"coachtip", style:"margin-top:10px"}, el("b",{text:"\u2728 Tips for this event"}), el("ul",{style:"margin:6px 0 0;padding-left:18px"}, e.aiTips.map(t => el("li",{text:t})))) : null,
+      el("p",{class:"mini", style:"margin:8px 0 0", text:"Change any amount in the Plan above and everything updates. To change the menu, close this and tap Edit on the event."}));
+  };
+  openOrderSummary(ents, "Estimate and order: " + e.title + (e.date ? " (" + nice(e.date) + ")" : ""), est);
 }
 /* ---------- Menus on events: chosen items, or a linked event quote; bookings get a "plan" stored here ---------- */
 const bookingKey = e => e.date + "|" + (e.time || "") + "|" + e.title;
@@ -5980,6 +6049,7 @@ function eventPrint(r, e){
   openPrintCards(items, e.title, { cover: () => eventSheet(r, e) });
 }
 function eventOrder(r, e){
+  if (typeof eventEstimate === "function") return eventEstimate(r, e);
   const ents = eventEntries(r, e);
   if (!ents.length) return toast("Add a menu to this event first.");
   openOrderSummary(ents, "Order list: " + e.title + (e.date ? " (" + nice(e.date) + ")" : ""));
