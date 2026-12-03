@@ -1680,6 +1680,34 @@ body.gated aside .acctrow, body.gated aside .qsearch, body.gated aside #userbox,
 .price-src{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}
 .fx-list{display:grid;gap:8px;max-height:55vh;overflow:auto;margin:8px 0} .fx-row{border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .fx-row b{margin-right:8px} .fx-row ul{margin:4px 0 0;padding-left:18px;font-size:.92rem}
+
+.spx{margin:14px 0;scroll-margin-top:84px}
+.spx h2{margin:0 0 2px}
+.spx-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
+.spx-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.spx-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.spx-tag{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.spx-name{font-size:17px;line-height:1.25}
+.spx-desc{margin:0;color:var(--muted);font-size:14px}
+.spx-why{margin:2px 0;padding:0;list-style:none;display:grid;gap:4px}
+.spx-why li{background:var(--good-soft);color:var(--ink);border-radius:8px;padding:5px 8px;font-size:13px;line-height:1.35}
+.spx-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}
+.spx-nums div{background:var(--field);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;min-width:0}
+.spx-nums span{font-size:11px;color:var(--muted)}
+.spx-nums b{font-size:16px}
+.spx-in summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.spx-in ul{margin:6px 0 0;padding-left:18px;font-size:13px}
+.spx-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto;padding-top:4px}
+.spx-acts .btn{flex:1 1 auto}
+.spx-more{margin-top:10px}
+@media (max-width:600px){.spx-list{grid-template-columns:1fr}.spx-acts .btn{min-height:44px}}
+
+.evd-add{margin-top:8px}
+.evd-pill{margin-left:6px;font-size:11px;vertical-align:middle}
+.q-item b .linkbtn{margin-left:8px;font-size:13px;font-weight:600}
+.evd-new{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:-2px 0 8px}
+.evd-new .field{margin-bottom:6px}
+.evd-vbtn{margin-left:auto}
 </style>
 </head>
 <body>
@@ -2186,7 +2214,7 @@ function dutyChecksCached(from, to){
   if (hit && Date.now() - hit.at < 60000) return hit.p;
   const p = sb.rpc("duty_checks_list", { p_account: ACCT.id, p_from: from, p_to: to }); DCL.set(k, { at: Date.now(), p }); return p;
 }
-const APP_VERSION = "Oct 28, 2026 \u00b7 Reconnect ingredients";
+const APP_VERSION = "Dec 3, 2026 \u00b7 Event-only dishes";
 
 /* ================= Install the app on a phone (home-screen icon, opens full screen) ================= */
 let INSTALL_EVT = null;
@@ -4083,7 +4111,7 @@ function monthlySpecials(r){
         return el("button",{type:"button", "aria-pressed": String(mk === k), onclick:() => { LABM.month = mk; render(); }}, new Date(mk + "-15T12:00:00").toLocaleDateString(undefined, { month:"long" }),
           el("span",{class:"ms-ct", text: String((r.ideas || []).filter(x => x.month === mk).length)})); })),
       el("button",{class:"btn primary", type:"button", text:"+ Propose a special", onclick:() => {
-        const cand = (r.ideas || []).filter(i => i.month !== k && i.stage !== "menu");
+        const cand = (r.ideas || []).filter(i => i.month !== k && i.stage !== "menu" && !i.eventOnly);
         if (!cand.length) return toast("Build or save an idea first, then propose it.");
         openDlg("Propose for " + monthName(k), [el("div",{class:"ms-cands"}, cand.map(i => { const x = labStats(i.draft, r);
           return el("button",{class:"ms-cand", type:"button", onclick:() => { i.month = k; save(); dlg.close(); render(); toast(i.draft.name + " added to " + monthName(k) + "."); }},
@@ -4133,7 +4161,7 @@ function putOnMenu(idea, r){
       dlg.close(); render(); toast(it.name + " is on the menu" + (tell.checked ? " and the team's been told" : "") + "."); }})]);
 }
 function ideaBoard(r){
-  const mgr = !pinLocked(), live = r.ideas.filter(i => (i.stage || "idea") !== "menu"), done = r.ideas.filter(i => i.stage === "menu").slice(-8).reverse();
+  const mgr = !pinLocked(), live = r.ideas.filter(i => (i.stage || "idea") !== "menu" && !i.eventOnly), done = r.ideas.filter(i => i.stage === "menu").slice(-8).reverse();
   const card = idea => { const st = idea.stage || "idea", x = labStats(idea.draft, r), ph = PHOTOS.get("idea_" + idea.id), last = (idea.notes || []).slice(-1)[0];
     const next = st === "idea" ? el("button",{class:"btn primary next", type:"button", text:"\ud83e\uddea Test it", onclick:() => { idea.stage = "testing"; save(); ideaSheet(idea.draft, r, "print", ph); render(); toast("In Testing. The recipe sheet is printing for the kitchen."); }})
       : st === "testing" ? el("button",{class:"btn primary next", type:"button", text:"\ud83d\udc45 How did it taste?", onclick:() => tasteCheck(idea, r)})
@@ -4160,6 +4188,211 @@ function ideaBoard(r){
     done.length ? el("details",{class:"ib-done"}, el("summary",null, "\ud83c\udf7d On the menu (" + r.ideas.filter(i => i.stage === "menu").length + ")"),
       el("div",{class:"ib-done-list"}, done.map(i => el("span",{text: i.draft.name + " \u00b7 " + nice(i.menuAt || i.saved)})))) : null);
 }
+/* ---------- Specials the app suggests: picked from what you stock, price drops, slow sellers and the season ---------- */
+const SPX = { seed: 0 };
+// [name, type, section, description, seasons, usual price, ingredients: [match, label, qty, unit, optional]]
+const SPECIAL_BOOK = [
+  ["Pot Roast Dinner","food","Specials","Slow-cooked pot roast with gravy, potatoes and green beans.","fall winter",17,[[[/chuck roast|pot roast/i],"Pot roast",8,"oz"],[/^potato(es)?\b|russet|red potato|yukon/i,"Potatoes",6,"oz"],[/green bean/i,"Green beans",3,"oz",1],[[/country gravy|brown gravy|turkey gravy|gravy mix|gravy base/i,/^(?!.*(pot roast|chipped)).*gravy/i],"Gravy",3,"fl oz",1]]],
+  ["Hot Turkey Plate","food","Specials","Roast turkey on Texas toast, gravy, mashed potatoes, cranberry.","holiday fall",15,[[/turkey breast/i,"Turkey breast",6,"oz"],[/texas toast|white bread|sandwich bread/i,"Texas toast",2,"slice"],[/^potato(es)?\b|russet|mashed/i,"Potatoes",6,"oz"],[[/country gravy|brown gravy|turkey gravy|gravy mix|gravy base/i,/^(?!.*(pot roast|chipped)).*gravy/i],"Gravy",3,"fl oz",1],[/fresh cranberr|cranberry sauce|whole cranberr|dried cranberr/i,"Cranberries",1,"oz",1,0.08]]],
+  ["Thanksgiving Leftover Sandwich","food","Specials","Turkey, stuffing croutons, cranberry and mayo on sourdough.","holiday",14,[[/turkey breast/i,"Turkey breast",5,"oz"],[/sourdough|texas toast|white bread/i,"Bread",2,"slice"],[/crouton|stuffing/i,"Croutons",1,"oz",1],[/fresh cranberr|cranberry sauce|whole cranberr|dried cranberr/i,"Cranberries",1,"oz",1,0.08],[/mayo/i,"Mayo",0.5,"fl oz",1]]],
+  ["Philly Cheesesteak Special","food","Specials","Shaved steak, grilled onions, provolone on a sub roll, fries.","any",15,[[/philly|shaved (steak|beef)|ribeye, shaved/i,"Shaved steak",6,"oz"],[/sub roll|hoagie|sandwich roll/i,"Sub roll",1,"each"],[[/provolone/i,/swiss|american chees/i],"Cheese",1,"oz"],[[/grilled onion|yellow onion|white onion|sweet onion|^onions?(, (yellow|white|sweet|jumbo))?$/i,/^(?!.*(ring|tangler|breaded|powder)).*onion/i],"Onions",2,"oz",1],[/fries|french fr/i,"Fries",6,"oz",1]]],
+  ["Country Fried Steak & Eggs","food","Specials","Country fried steak, country gravy, two eggs, hash browns.","fall winter",15,[[/country fried steak|cube steak|chicken fried steak/i,"Country fried steak",1,"each"],[/^eggs?\b|eggs, large|shell egg/i,"Eggs",2,"each"],[/hash brown/i,"Hash browns",4,"oz"],[[/country gravy|sausage gravy/i,/^(?!.*(pot roast|chipped)).*gravy/i],"Country gravy",3,"fl oz",1]]],
+  ["Biscuits & Sausage Gravy","food","Specials","Two buttermilk biscuits smothered in sausage gravy.","fall winter",10,[[/biscuit/i,"Biscuits",2,"each"],[/sausage, bulk|bulk sausage|hog sausage|breakfast sausage/i,"Sausage",3,"oz"],[[/country gravy|sausage gravy|gravy saus/i,/^(?!.*(pot roast|chipped)).*gravy/i],"Gravy",4,"fl oz",1]]],
+  ["Chicken & Dumplings","food","Specials","Pulled chicken and dumplings in a rich broth.","fall winter",14,[[/chicken breast|chicken thigh/i,"Chicken",5,"oz"],[/dumpling/i,"Dumplings",4,"oz"],[/chicken base|chicken stock|chicken broth/i,"Chicken base",0.5,"oz",1],[/carrot/i,"Carrots",1,"oz",1],[/celery/i,"Celery",1,"oz",1]]],
+  ["Spaghetti & Meatballs","food","Specials","Spaghetti, house meatballs, marinara and parmesan.","any",15,[[[/spaghetti/i,/linguin|fettucc|pasta/i],"Pasta",5,"oz"],[/meatball/i,"Meatballs",5,"oz"],[/marinara|tomato sauce|red sauce/i,"Marinara",5,"fl oz"],[/parmesan|parm\b/i,"Parmesan",0.5,"oz",1]]],
+  ["Shrimp Alfredo","food","Specials","Shrimp and fettuccine in alfredo with garlic bread.","any",19,[[/shrimp(?!.*bread)/i,"Shrimp",5,"oz"],[[/fettucc/i,/linguin|spaghetti|pasta/i],"Pasta",5,"oz"],[[/alfredo/i,/heavy cream/i],"Alfredo sauce",4,"fl oz"],[/parmesan/i,"Parmesan",0.5,"oz",1],[/texas toast|garlic bread/i,"Garlic toast",1,"slice",1]]],
+  ["Blackened Salmon Plate","food","Specials","Blackened salmon, rice pilaf and a vegetable.","any",21,[[/salmon/i,"Salmon",6,"oz"],[/\brice\b/i,"Rice",4,"oz"],[/broccoli|green bean|spinach|asparagus/i,"Vegetable",4,"oz",1],[/paprika|cajun|blackening/i,"Seasoning",0.1,"oz",1]]],
+  ["Salmon Rice Bowl","food","Specials","Seared salmon, rice, cucumber and greens.","spring summer",19,[[/salmon/i,"Salmon",5,"oz"],[/\brice\b/i,"Rice",4,"oz"],[/cucumber/i,"Cucumber",2,"oz",1],[/spinach|greens|lettuce/i,"Greens",1,"oz",1]]],
+  ["Fish Fry Friday","food","Specials","Beer-battered fish, fries, coleslaw and tartar.","fall winter spring",16,[[/\bcod\b|pollock|haddock|perch|walleye/i,"Fish",7,"oz"],[/fries|french fr/i,"Fries",6,"oz"],[/coleslaw|cabbage/i,"Coleslaw",3,"oz",1],[/tartar/i,"Tartar sauce",1,"fl oz",1]]],
+  ["Shrimp Basket","food","Specials","Breaded shrimp, fries, cocktail or tartar sauce.","summer spring",15,[[/shrimp breaded|breaded shrimp|popcorn shrimp/i,"Breaded shrimp",6,"oz"],[/fries|french fr/i,"Fries",6,"oz"],[/tartar|cocktail sauce/i,"Sauce",1,"fl oz",1]]],
+  ["Smothered Pork Chop","food","Specials","Grilled pork chop, mushroom gravy, mashed potatoes.","fall winter",18,[[/pork (ribeye )?chop|pork loin chop/i,"Pork chop",8,"oz"],[/^potato(es)?\b|russet|mashed/i,"Potatoes",6,"oz"],[/mushroom/i,"Mushrooms",1.5,"oz",1],[[/country gravy|brown gravy|turkey gravy|gravy mix|gravy base/i,/^(?!.*(pot roast|chipped)).*gravy/i],"Gravy",3,"fl oz",1]]],
+  ["Pulled Pork Sandwich","food","Specials","Smoked pork shoulder, BBQ sauce, slaw on a bun.","summer fall",14,[[/pork shoulder|boston butt|pulled pork/i,"Pork shoulder",6,"oz"],[/hamburger bun|brioche|potato bun|kaiser/i,"Bun",1,"each"],[/bbq sauce|barbecue/i,"BBQ sauce",1.5,"fl oz"],[/coleslaw|cabbage/i,"Slaw",2,"oz",1]]],
+  ["Patty Melt","food","Specials","Beef patty, Swiss, grilled onions on rye, fries.","any",14,[[/beef patty|ground beef|ground chuck|hamburger(?!.*bun)/i,"Beef patty",6,"oz"],[/rye/i,"Rye bread",2,"slice"],[/swiss/i,"Swiss",1,"oz"],[[/grilled onion|yellow onion|white onion|sweet onion|^onions?(, (yellow|white|sweet|jumbo))?$/i,/^(?!.*(ring|tangler|breaded|powder)).*onion/i],"Onions",1.5,"oz",1],[/fries|french fr/i,"Fries",6,"oz",1]]],
+  ["Smash Burger Special","food","Specials","Two smashed patties, cheddar, burger sauce.","any",14,[[/ground beef|beef patty|ground chuck|hamburger(?!.*bun)/i,"Beef",6,"oz"],[/hamburger bun|brioche|potato bun/i,"Bun",1,"each"],[[/cheddar|american chees/i,/yellow chees/i],"Cheese",1,"oz"],[/fries|french fr|tots/i,"Fries",6,"oz",1]]],
+  ["Buffalo Chicken Wrap","food","Specials","Crispy chicken, buffalo sauce, lettuce, ranch.","any",13,[[/chicken tender|chicken breast/i,"Chicken",5,"oz"],[/tortilla|wrap/i,"Tortilla",1,"each"],[/buffalo|hot sauce|wing sauce/i,"Buffalo sauce",1,"fl oz"],[/lettuce|romaine/i,"Lettuce",1,"oz",1],[/ranch/i,"Ranch",1,"fl oz",1]]],
+  ["Turkey Club Melt","food","Specials","Turkey, bacon, Swiss and tomato on sourdough.","any",14,[[/turkey breast/i,"Turkey",4,"oz"],[/bacon/i,"Bacon",1,"oz"],[/sourdough|texas toast|white bread/i,"Bread",2,"slice"],[/swiss|provolone/i,"Swiss",1,"oz",1],[/tomato(?!.*sauce)/i,"Tomato",1,"oz",1]]],
+  ["Crab Benedict","food","Specials","Two poached eggs, crab and hollandaise on an English muffin.","spring holiday",19,[[/english muffin/i,"English muffin",1,"each"],[/crab/i,"Crab",2,"oz"],[/^eggs?\b|eggs, large|shell egg/i,"Eggs",2,"each"],[[/hollandaise/i,/^(?!.*(peanut|apple|milk))(.*\s)?butter\b/i],"Hollandaise",1,"fl oz",1]]],
+  ["Ham & Cheese Benedict","food","Specials","Ham, two poached eggs, hollandaise, hash browns.","spring holiday",14,[[/english muffin/i,"English muffin",1,"each"],[/\bham\b/i,"Ham",3,"oz"],[/^eggs?\b|eggs, large|shell egg/i,"Eggs",2,"each"],[/hollandaise/i,"Hollandaise",1,"fl oz",1],[/hash brown/i,"Hash browns",4,"oz",1]]],
+  ["Pumpkin Spice Pancakes","food","Specials","Pumpkin spice pancakes with whipped cream and syrup.","fall holiday",11,[[/pancake mix|pancake/i,"Pancake mix",5,"oz"],[/pumpkin (pie )?spice(?!.*syrup)/i,"Pumpkin spice",0.1,"oz"],[[/whipped cream(?!.*vodka)|whip(ped)? topping/i,/cream whip|heavy whip/i],"Whipped cream",1,"oz",1],[/^(?!.*(simple|cola|honey|pumpkin|fountain|bag-in-box|grenadine|chocolate)).*syrup/i,"Syrup",2,"fl oz",1]]],
+  ["Apple Cinnamon French Toast","food","Specials","Texas toast French toast, sautéed apples, cinnamon sugar.","fall holiday",12,[[/texas toast|brioche|white bread/i,"Bread",3,"slice"],[/^eggs?\b|eggs, large|shell egg/i,"Eggs",2,"each"],[/\bapples?\b(?!.*(bacon|sauce|cider|juice))/i,"Apples",3,"oz"],[/cinnamon/i,"Cinnamon sugar",0.2,"oz",1],[/^(?!.*(simple|cola|honey|pumpkin|fountain|bag-in-box|grenadine|chocolate)).*syrup/i,"Syrup",2,"fl oz",1]]],
+  ["Short Rib Tacos","food","Specials","Braised short rib, onion, cotija.","fall winter",15,[[/short rib/i,"Short rib",5,"oz"],[/corn tortilla|tortilla/i,"Tortillas",3,"each"],[[/grilled onion|yellow onion|white onion|sweet onion|^onions?(, (yellow|white|sweet|jumbo))?$/i,/^(?!.*(ring|tangler|breaded|powder)).*onion/i],"Onion",1,"oz",1],[/cotija|queso fresco|feta/i,"Cotija",0.5,"oz",1]]],
+  ["Shrimp Tacos","food","Specials","Grilled shrimp, cabbage slaw, chipotle crema.","spring summer",15,[[/shrimp(?!.*bread)/i,"Shrimp",4,"oz"],[/corn tortilla|tortilla/i,"Tortillas",3,"each"],[/cabbage|slaw/i,"Cabbage",2,"oz",1],[/chipotle|sour cream/i,"Crema",1,"fl oz",1]]],
+  ["Steak & Shrimp Plate","food","Specials","Grilled steak and shrimp with potatoes.","holiday any",32,[[/^(?!.*(cube|philly|country|chipped|pork|chicken|sauce|salmon|tuna)).*(sirloin|ribeye|\bstrip\b|filet|tenderloin|steak)/i,"Steak",8,"oz"],[/shrimp(?!.*bread)/i,"Shrimp",3,"oz"],[/^potato(es)?\b|russet|yukon/i,"Potatoes",6,"oz",1],[/^(?!.*(peanut|apple|milk))(.*\s)?butter\b/i,"Butter",0.5,"oz",1]]],
+  ["Chili Bowl with Cornbread","food","Specials","A big bowl of chili, cheddar, onion and cornbread.","fall winter",10,[[/chili(?!.*(powder|flake|sauce|paste|oil))/i,"Chili",10,"fl oz"],[/cheddar|yellow chees/i,"Cheddar",1,"oz",1],[/cornmeal|cornbread/i,"Cornbread",2,"oz",1],[[/grilled onion|yellow onion|white onion|sweet onion|^onions?(, (yellow|white|sweet|jumbo))?$/i,/^(?!.*(ring|tangler|breaded|powder)).*onion/i],"Onion",0.5,"oz",1]]],
+  ["Clam Chowder Bread Bowl","food","Specials","New England clam chowder in a sourdough bowl.","fall winter",12,[[/chowder|clam/i,"Clam chowder",10,"fl oz"],[/sourdough|bread bowl/i,"Bread",3,"oz"]]],
+  ["Loaded Tots","food","Specials","Tater tots, cheese, bacon, sour cream and green onion.","any",11,[[/tater tot|tots/i,"Tots",8,"oz"],[/cheddar|yellow chees|cheese sauce/i,"Cheese",2,"oz"],[/bacon/i,"Bacon",1,"oz"],[/sour cream/i,"Sour cream",1,"fl oz",1]]],
+  ["Hot Apple Cider Toddy","liquor","Cocktails","Warm cider, bourbon, honey and cinnamon.","fall holiday winter",11,[[/bourbon|whiske?y/i,"Bourbon",1.5,"fl oz"],[/apple cider/i,"Apple cider",5,"fl oz"],[/honey/i,"Honey",0.5,"fl oz",1],[/cinnamon stick/i,"Cinnamon stick",1,"each",1]]],
+  ["Cranberry Mule","liquor","Cocktails","Vodka, cranberry, ginger beer and lime.","holiday fall winter",11,[[[/^(?!.*(citrus|vanilla|whipped|berry|flavored)).*vodka/i],"Vodka",1.5,"fl oz"],[/cranberry juice(?!.*white)|cranberry juice cocktail/i,"Cranberry",2,"fl oz"],[/ginger beer|ginger ale/i,"Ginger beer",3,"fl oz"],[/^(?!.*lemon-lime).*\blimes?\b/i,"Lime",0.25,"fl oz",1]]],
+  ["Pumpkin Spice White Russian","liquor","Cocktails","Vodka, coffee liqueur, pumpkin spice and cream.","fall holiday",12,[[[/^(?!.*(citrus|whipped|berry)).*vodka/i,/vodka/i],"Vodka",1.5,"fl oz"],[/coffee liqueur|kahl/i,"Coffee liqueur",1,"fl oz"],[/pumpkin (spice )?syrup/i,"Pumpkin spice syrup",0.5,"fl oz"],[[/heavy cream|whipping cream|half.?and.?half/i,/creamer/i],"Cream",1,"fl oz",1]]],
+  ["Spiked Hot Cocoa","liquor","Cocktails","Hot cocoa, peppermint or whipped vodka, whipped cream.","winter holiday",10,[[/hot cocoa|cocoa/i,"Cocoa mix",1.25,"oz"],[[/peppermint|whipped cream vodka|vanilla vodka/i,/^(?!.*(citrus|berry)).*vodka/i],"Vodka",1.5,"fl oz"],[[/whipped cream(?!.*vodka)|whip(ped)? topping/i,/cream whip|heavy whip/i],"Whipped cream",0.5,"oz",1]]],
+  ["Winter Spritz","liquor","Cocktails","Aperol, prosecco and cranberry.","holiday winter",13,[[/aperol/i,"Aperol",1.5,"fl oz"],[/prosecco|sparkling/i,"Prosecco",3,"fl oz"],[/cranberry/i,"Cranberry",1,"fl oz",1]]],
+  ["Holiday Old Fashioned","liquor","Cocktails","Bourbon, a little maple, bitters and orange.","fall winter holiday",14,[[/bourbon|rye whiske?y/i,"Bourbon",2,"fl oz"],[[/maple/i,/simple syrup/i],"Syrup",0.25,"fl oz"],[/bitters/i,"Bitters",0.05,"fl oz",1]]],
+  ["Elderflower Lemonade","liquor","Cocktails","Gin or vodka, elderflower, lemonade.","spring summer",11,[[[/\bgin\b/i,/^(?!.*(citrus|whipped|berry|vanilla)).*vodka/i],"Gin",1.5,"fl oz"],[/elderflower/i,"Elderflower liqueur",0.75,"fl oz"],[[/lemonade/i,/lemon juice/i],"Lemonade",3,"fl oz"]]],
+  ["Grapefruit Paloma","liquor","Cocktails","Tequila, grapefruit and lime.","spring summer",12,[[/tequila/i,"Tequila",1.5,"fl oz"],[/grapefruit/i,"Grapefruit",3,"fl oz"],[[/hibiscus/i,/simple syrup/i],"Syrup",0.5,"fl oz",1],[/^(?!.*lemon-lime).*\blimes?\b/i,"Lime",0.25,"fl oz",1]]],
+  ["Steak Frites","food","Specials","Grilled steak, fries and herb butter.","any",30,[[/^(?!.*(cube|philly|country|chipped|pork|chicken|sauce|salmon|tuna)).*(sirloin|ribeye|\bstrip\b|filet|tenderloin|steak)/i,"Steak",8,"oz"],[/fries|french fr/i,"Fries",6,"oz"],[/^(?!.*(peanut|apple|milk))(.*\s)?butter\b/i,"Butter",0.5,"oz",1]]],
+  ["Salmon, Quinoa & Kale","food","Specials","Seared salmon over warm quinoa and kale.","any",26,[[/salmon/i,"Salmon",6,"oz"],[/quinoa|farro/i,"Quinoa",3,"oz"],[/kale|spinach|greens/i,"Kale",2,"oz",1]]],
+  ["Buffalo Cauliflower Bites","food","Specials","Crispy cauliflower tossed in buffalo, with blue cheese.","fall winter any",12,[[/cauliflower/i,"Cauliflower",0.33,"each"],[/buffalo|wing sauce|hot sauce/i,"Buffalo sauce",1.5,"fl oz"],[/blue cheese|ranch/i,"Blue cheese",1,"oz",1],[/fryer oil/i,"Fryer oil",1,"fl oz",1]]],
+  ["Wedge Salad","food","Specials","Iceberg wedge, bacon, blue cheese and tomato.","spring summer any",12,[[/iceberg/i,"Iceberg",0.25,"each"],[/bacon/i,"Bacon",1,"oz"],[/blue cheese/i,"Blue cheese",1,"oz"],[/tomato(?!.*sauce)/i,"Tomato",1.5,"oz",1]]],
+  ["Buffalo Chicken Pizza","food","Specials","Buffalo chicken, mozzarella, ranch drizzle.","any",17,[[/pizza dough/i,"Pizza dough",1,"each"],[/chicken(?!.*wing)/i,"Chicken",3,"oz"],[/mozzarella/i,"Mozzarella",4,"oz"],[/buffalo|wing sauce/i,"Buffalo sauce",1,"fl oz"],[/ranch/i,"Ranch",0.5,"fl oz",1]]],
+  ["Blistered Shishitos","food","Specials","Charred shishito peppers, lime and sea salt.","summer fall any",9,[[/shishito/i,"Shishito peppers",5,"oz"],[/^(?!.*lemon-lime).*\blimes?\b/i,"Lime",0.25,"each",1]]],
+  ["Espresso Martini","liquor","Cocktails","Vodka, coffee liqueur and cold brew, shaken hard.","any",13,[[[/^(?!.*(citrus|vanilla|whipped|berry|flavored)).*vodka/i],"Vodka",1.5,"fl oz"],[/coffee liqueur|kahl/i,"Coffee liqueur",0.75,"fl oz"],[/cold brew|espresso/i,"Cold brew",1,"fl oz"],[/simple syrup/i,"Simple syrup",0.25,"fl oz",1]]],
+  ["Marionberry Mule","liquor","Cocktails","Marionberry vodka, ginger beer and lime.","summer fall any",12,[[/marionberry|berry vodka/i,"Marionberry vodka",1.5,"fl oz"],[/ginger beer/i,"Ginger beer",4,"fl oz"],[/^(?!.*lemon-lime).*\blimes?\b/i,"Lime",0.25,"each",1]]],
+  ["Holiday Negroni","liquor","Cocktails","Gin, Campari and sweet vermouth with an orange twist.","holiday winter",14,[[/\bgin\b/i,"Gin",1,"fl oz"],[/campari/i,"Campari",1,"fl oz"],[/sweet vermouth/i,"Sweet vermouth",1,"fl oz"]]],
+  ["Boulevardier","liquor","Cocktails","Rye, Campari and sweet vermouth.","fall winter holiday",14,[[/\brye\b(?!.*bread)|bourbon/i,"Rye",1.5,"fl oz"],[/campari/i,"Campari",0.75,"fl oz"],[/sweet vermouth/i,"Sweet vermouth",0.75,"fl oz"]]],
+  ["Vieux Carré","liquor","Cocktails","Rye, cognac, sweet vermouth, Bénédictine and bitters.","fall winter holiday",15,[[/\brye\b(?!.*bread)/i,"Rye",0.75,"fl oz"],[/cognac|hennessy|brandy/i,"Cognac",0.75,"fl oz"],[/sweet vermouth/i,"Sweet vermouth",0.75,"fl oz"],[/b[eé]n[eé]dictine/i,"Bénédictine",0.25,"fl oz"],[/bitters/i,"Bitters",0.05,"fl oz",1]]],
+  ["Winter Mai Tai","liquor","Cocktails","Two rums, orgeat, lime and a little pineapple.","winter any",14,[[/\brum\b(?!.*(coconut|spiced))/i,"Rum",1,"fl oz"],[/dark rum|plantation|aged rum/i,"Dark rum",1,"fl oz"],[/orgeat/i,"Orgeat",0.5,"fl oz"],[/^(?!.*lemon-lime).*\blimes?\b/i,"Lime",0.75,"fl oz",1],[/pineapple/i,"Pineapple juice",1,"fl oz",1]]],
+  ["Painkiller","liquor","Cocktails","Dark rum, pineapple, orange and coconut.","summer winter",13,[[/dark rum|plantation|spiced rum|captain/i,"Dark rum",2,"fl oz"],[/pineapple/i,"Pineapple juice",3,"fl oz"],[/orange juice/i,"Orange juice",1,"fl oz",1],[/coconut/i,"Coconut",1,"fl oz",1]]],
+  ["Spicy Watermelon Margarita","liquor","Cocktails","Tequila, watermelon, lime, a little heat.","summer spring",13,[[/tequila|agave/i,"Tequila",1.5,"fl oz"],[/watermelon/i,"Watermelon",2,"fl oz"],[/triple sec|cointreau/i,"Triple sec",0.5,"fl oz",1],[/^(?!.*lemon-lime).*\blimes?\b/i,"Lime",0.5,"each",1]]],
+  ["Blue Christmas Martini","liquor","Cocktails","Vanilla vodka, blue curaçao and white cranberry.","holiday",12,[[[/vanilla vodka/i,/^(?!.*(citrus|berry)).*vodka/i],"Vodka",1.5,"fl oz"],[/blue cura/i,"Blue curaçao",0.5,"fl oz"],[/white cranberry/i,"White cranberry",2,"fl oz"]]],
+  ["Hot Buttered Rum","liquor","Cocktails","Spiced rum, butter, brown sugar and cinnamon.","winter holiday",11,[[/spiced rum|captain|dark rum/i,"Spiced rum",1.5,"fl oz"],[/^(?!.*(peanut|apple|milk))(.*\s)?butter\b/i,"Butter",0.5,"oz"],[/cinnamon/i,"Cinnamon",0.05,"oz",1]]],
+  ["Holiday Mocha","drink","Drinks","Coffee, chocolate, steamed milk and whipped cream.","winter holiday",6,[[/^(?!.*(liqueur|kahl|creamer)).*(coffee|espresso)/i,"Coffee",0.6,"oz"],[/cocoa|chocolate|mocha/i,"Chocolate",0.75,"oz"],[/whole milk|milk(?!.*shake)/i,"Milk",8,"fl oz"],[[/whipped cream(?!.*vodka)|whip(ped)? topping/i,/cream whip|heavy whip/i],"Whipped cream",0.5,"oz",1]]],
+  ["Pumpkin Spice Latte","drink","Drinks","Espresso, steamed milk, pumpkin spice, whipped cream.","fall",6,[[/^(?!.*(liqueur|kahl|creamer)).*(coffee|espresso)/i,"Coffee",0.6,"oz"],[/pumpkin (spice )?syrup/i,"Pumpkin syrup",0.75,"fl oz"],[/whole milk|milk(?!.*shake)/i,"Milk",8,"fl oz"],[[/whipped cream(?!.*vodka)|whip(ped)? topping/i,/cream whip|heavy whip/i],"Whipped cream",0.5,"oz",1]]],
+  ["Hot Spiced Cider","drink","Drinks","Warm apple cider with cinnamon. Non-alcoholic.","fall holiday winter",4,[[/apple cider/i,"Apple cider",10,"fl oz"],[/cinnamon stick/i,"Cinnamon stick",1,"each",1]]]
+];
+function spxSeasons(d){
+  const m = new Date(d + "T12:00:00").getMonth(), out = ["any"];
+  if (m >= 8 && m <= 10) out.push("fall"); if (m === 11 || m <= 1) out.push("winter"); if (m >= 2 && m <= 4) out.push("spring"); if (m >= 5 && m <= 7) out.push("summer");
+  if (m === 10 || m === 11) out.push("holiday");
+  return out;
+}
+const spxRound = p => p >= 10 ? Math.ceil(p - 0.01) : Math.ceil(p * 2 - 0.01) / 2;
+// Typical weight of one piece, so a recipe in ounces can use a supply bought by the piece (and the other way round)
+const SPX_EACH = (label, unit) => { const k = label.toLowerCase();
+  if (/cheese|cheddar|swiss|provolone/.test(k)) return 0.75; if (/bread|toast/.test(k)) return 1.25; if (/bun|roll|muffin|biscuit/.test(k)) return 2.25;
+  if (/tortilla/.test(k)) return 1.25; if (/egg/.test(k)) return 1.75; if (/lime|lemon/.test(k)) return unit === "fl oz" ? 1 : 2.5; return 0; };
+const SPX_SKIP_CAT = /paper|chemical|clean|smallware|janitor|disposable|to-?go|packag|equipment/i;
+const spxDim = u => UNITS[u] ? UNITS[u][0] : null;
+// Turn "6 oz of salmon" into a line against this supply; weight and liquid volume count as the same (1 oz = 1 fl oz).
+function spxLine(su, label, qty, unit, each){
+  const a = spxDim(unit), b = spxDim(su.unit);
+  if (!a || !b) return null;
+  if (each && a !== b && (a === "c" || b === "c")){   // e.g. 1 oz of cheese against cheese bought by the slice
+    if (b === "c") return { s: su.id, label, qty: Math.round(qty * UNITS[unit][1] / each * 100) / 100, unit: su.unit, have: true };
+    return { s: su.id, label, qty: Math.round(qty * UNITS[unit][1] * each / UNITS[su.unit][1] * 1000) / 1000, unit: su.unit, have: true };
+  }
+  if (a === b) return { s: su.id, label, qty, unit, have: true };
+  if ((a === "w" || a === "v") && (b === "w" || b === "v")) return { s: su.id, label, qty: Math.round(qty * UNITS[unit][1] / UNITS[su.unit][1] * 1000) / 1000, unit: su.unit, have: true };
+  return null;
+}
+function spxPool(r){
+  return Object.values(r.supplies || {}).filter(su => !su.altOf && n(su.price) > 0 && n(su.caseQty) > 0 && !su.estimated && !SPX_SKIP_CAT.test(su.cat || ""));
+}
+function spxFind(pool, re, unit, each){
+  if (Array.isArray(re)){ for (const x of re){ const su = spxFind(pool, x, unit, each); if (su) return su; } return null; }
+  const hits = pool.filter(su => re.test(supName(su) + " | " + (su.name || ""))).filter(su => spxDim(su.unit) && (each || spxDim(su.unit) === spxDim(unit) || (spxDim(su.unit) !== "c" && spxDim(unit) !== "c")));
+  if (!hits.length) return null;
+  const last = su => ((su.history || []).slice(-1)[0] || {}).date || "";
+  return hits.sort((a, b) => last(b).localeCompare(last(a)))[0];
+}
+function spxTaken(r){
+  const names = Object.values(r.items || {}).map(i => i.name).concat((r.ideas || []).map(i => i.draft && i.draft.name), r.spxSkip || []);
+  return names.filter(Boolean).map(x => String(x).toLowerCase().replace(/[^a-z ]/g, "").trim());
+}
+const spxSame = (a, taken) => { const k = a.toLowerCase().replace(/[^a-z ]/g, "").trim(); return taken.some(t => t === k || (t.length > 6 && (t.includes(k) || k.includes(t)))); };
+function spxReasons(lines, r, uses){
+  const why = [], t0 = localDay(new Date());
+  lines.forEach(l => { const su = r.supplies[l.s], ch = su && lastChange(su);
+    if (ch != null && ch <= -0.04) why.push({ k:"drop", w: 8 + Math.min(8, -ch * 50), text: supName(su) + " is down " + Math.round(-ch * 100) + "% on your last " + (su.supplier || "invoice") + (su.supplier ? " invoice" : "") }); });
+  const slow = lines.map(l => r.supplies[l.s]).filter(su => su && (uses[su.id] || 0) <= 1 && /meat|seafood|fish|produce|dairy|protein/i.test((su.cat || "") + " " + supName(su)) && !/salt|pepper|spice/i.test(supName(su)));
+  if (slow.length) why.push({ k:"useup", w: 4, text:"Gets more out of " + supName(slow[0]) + ": " + ((uses[slow[0].id] || 0) ? "only one menu item uses it now" : "no menu item uses it yet") });
+  return why;
+}
+function specialIdeas(r){
+  const t0 = localDay(new Date()), seasons = spxSeasons(t0), pool = spxPool(r), taken = spxTaken(r), uses = {};
+  if (!pool.length) return [];
+  Object.values(r.items || {}).forEach(it => (it.lines || []).forEach(l => { if (l.s) uses[l.s] = (uses[l.s] || 0) + 1; }));
+  const out = [];
+  // 1. New dishes built from supplies this kitchen already buys
+  SPECIAL_BOOK.forEach(([name, kind, section, desc, when, usual, L]) => {
+    if (spxSame(name, taken)) return;
+    const lines = []; let ok = true;
+    L.forEach(([re, label, qty, unit, opt, each]) => { if (!ok) return; const su = spxFind(pool, re, unit, each || SPX_EACH(label, unit)), l = su && spxLine(su, label, qty, unit, each || SPX_EACH(label, unit)); if (l) lines.push(l); else if (!opt) ok = false; });
+    if (!ok || lines.length < 2) return;
+    const dr = { name, kind, section, desc, price: null, servings: 1, est: {}, lines };
+    const x0 = labStats(dr, r); if (!(x0.st.plate > 0) || x0.st.missing) return;
+    const sug = x0.st.suggested; if (sug > usual * 1.35) return;           // too costly for what people pay for this
+    dr.price = spxRound(Math.max(sug, usual));
+    const x = labStats(dr, r), fit = when.split(" ").filter(s => s !== "any" && seasons.includes(s));
+    const why = spxReasons(lines, r, uses);
+    if (fit.length) why.push({ k:"season", w: fit.includes("holiday") ? 6 : 4, text: fit.includes("holiday") ? "Fits the holidays" : "In season now" });
+    why.push({ k:"stock", w: 3, text:"Everything in it is already on your order guide" });
+    out.push({ type:"new", dr, x, why, score: Math.min(x.profit, 25) * 0.6 + why.reduce((a, w) => a + w.w, 0) + 3 });
+  });
+  // 2. Menu items worth pushing: they make good money but don't sell much, or a key ingredient just got cheaper
+  let eng = null; try { eng = engineering(r); } catch (e) {}
+  Object.values(r.items || {}).forEach(it => {
+    if (!(it.lines || []).length || !n(it.price) || n(it.price) > 60 || n(it.portions) > 2 || /side|add|extra|kids|modifier|to.?go|family|platter|catering|by the|dozen|feeds/i.test((it.section || "") + " " + it.name)) return;
+    if ((r.spxSkip || []).includes(it.name) || (r.specials || []).some(sp => (!sp.end || sp.end >= t0) && String(sp.title || "").replace(/^[^:]*:\s*/, "") === it.name)) return;
+    const st = stats(it, r); if (st.status !== "good" || st.missing) return;
+    const why = spxReasons(it.lines.filter(l => l.s), r, uses).filter(w => w.k === "drop");
+    const cls = eng && eng.cls[it.id];
+    if (cls === "Puzzle") why.push({ k:"puzzle", w: 7, text:"Makes " + $$(st.profit) + (it.drinkType && it.drinkType !== "food" ? " a drink" : " a plate") + " but doesn't sell much. A special gets it noticed" });
+    if (!why.length) return;
+    const dr = { name: it.name, kind: it.drinkType && it.drinkType !== "food" ? it.drinkType : "food", section: it.section || "Specials", desc: it.desc || "", price: it.price, servings: n(it.portions) || 1, est: {},
+      lines: it.lines.filter(l => l.s).map(l => ({ s: l.s, label: l.label, qty: l.qty, unit: l.unit, have: true })) };
+    out.push({ type:"feature", item: it, dr, x: labStats(dr, r), why, score: Math.min(st.profit, 25) * 0.6 + why.reduce((a, w) => a + w.w, 0) });
+  });
+  // Keep a mix: at most 3 food and 2 drinks per page, best first
+  out.sort((a, b) => b.score - a.score);
+  return out;
+}
+// Four at a time: two new dishes, one menu item to push, one drink, topped up from the rest. "Show other ideas" turns the page.
+function spxMix(L){
+  const nf = L.filter(o => o.type === "new" && o.dr.kind === "food"), ft = L.filter(o => o.type === "feature"), dk = L.filter(o => o.type === "new" && o.dr.kind !== "food");
+  const main = o => (o.dr.lines[0] || {}).s, page = [];
+  const take = (arr, c) => { let k = 0; arr.forEach(o => { if (k < c && !page.some(p => main(p) === main(o))) { page.push(o); k++; } }); };
+  take(nf, 2); take(ft, 1); take(dk, 1);
+  L.forEach(o => { if (page.length < 4 && !page.includes(o) && !page.some(p => main(p) === main(o))) page.push(o); });
+  L.forEach(o => { if (page.length < 4 && !page.includes(o)) page.push(o); });
+  return page;
+}
+// First page: a mix (two new dishes, one menu item to push, one drink). Each "Show other ideas" shows ones not on the first page.
+function spxPage(list){
+  const first = spxMix(list);
+  if (!SPX.seed || list.length <= first.length) return first.sort((a, b) => b.score - a.score);
+  const rest = list.filter(o => !first.includes(o)), pages = Math.ceil(rest.length / 4), p = (SPX.seed - 1) % (pages + 1);
+  return (p === pages ? first : rest.slice(p * 4, p * 4 + 4)).sort((a, b) => b.score - a.score);
+}
+function spxAddIdea(r, o, stage){
+  r.ideas = r.ideas || [];
+  const idea = { id: uid("idea"), stage: stage || "idea", from:"the app", notes: [], saved: today(), draft: JSON.parse(JSON.stringify(o.dr)) };
+  r.ideas.push(idea); return idea;
+}
+function spxRunWeek(r, o){
+  calData(r); const t0 = localDay(new Date()), drink = o.dr.kind !== "food";
+  const idea = o.type === "new" ? spxAddIdea(r, o, "approved") : null;
+  r.specials.push({ id: uid("sp"), ideaId: idea ? idea.id : undefined, title: (drink ? "Drink special: " : "Special: ") + o.dr.name, kind: drink ? "drink" : "food", price: o.x.price || null,
+    desc: [o.dr.desc, o.x.price ? $$(o.x.price) : ""].filter(Boolean).join(" · "), start: t0, end: addDays(t0, 6), days: null });
+  save(); render(); toast(o.dr.name + " runs through " + nice(addDays(t0, 6)) + ". Staff see it on their phones.");
+}
+function specialSuggest(r){
+  const list = specialIdeas(r), mgr = !pinLocked();
+  const box = el("section",{class:"card spx", id:"spx"},
+    el("div",{class:"spx-h"}, el("div",null, el("h2",{text:"💡 Specials to run"}),
+      el("p",{class:"mini", text:"Picked from what you already buy, recent price drops, dishes that need a push and the season. Each one is costed from your own prices."}))));
+  if (!list.length){ box.append(el("p",{class:"mini", text:Object.keys(r.supplies || {}).length ? "No strong picks right now. Ideas show up here after your next invoices come in." : "Add your supplies and a few recipes, and ideas show up here."})); return box; }
+  const page = spxPage(list);
+  box.append(el("div",{class:"spx-list"}, page.map(o => {
+    const x = o.x, drink = o.dr.kind !== "food", top = o.why.slice().sort((a, b) => b.w - a.w).slice(0, 2);
+    return el("div",{class:"spx-card"},
+      el("div",{class:"spx-tag", text: o.type === "feature" ? "📣 Push a menu item" : drink ? "🍸 New drink" : "🍽 New dish"}),
+      el("b",{class:"spx-name", text: o.dr.name}),
+      o.dr.desc ? el("p",{class:"spx-desc", text: o.dr.desc}) : null,
+      el("ul",{class:"spx-why"}, top.map(w => el("li",{text: w.text + "."}))),
+      el("div",{class:"spx-nums"},
+        el("div",null, el("span",{text:"Price"}), el("b",{text: $$(x.price)})),
+        el("div",null, el("span",{text: drink ? "Pour cost" : "Food cost"}), el("b",{text: x.pct != null ? pc(x.pct) : "—"})),
+        el("div",null, el("span",{text:"Profit"}), el("b",{text: $$(x.profit)}))),
+      el("details",{class:"spx-in"}, el("summary",null, "What's in it"),
+        el("ul",null, o.dr.lines.map(l => { const su = r.supplies[l.s]; return el("li",{text: (Math.round(n(l.qty) * 100) / 100) + " " + l.unit + " " + (su ? supName(su) : l.label) + (su && su.supplier ? " (" + su.supplier + ")" : "")}); }))),
+      el("div",{class:"spx-acts"},
+        mgr ? el("button",{class:"btn primary", type:"button", text:"Run it this week", onclick:() => spxRunWeek(r, o)}) : null,
+        o.type === "new" ? el("button",{class:"btn " + (mgr ? "quiet" : "primary"), type:"button", text:"Add to Test kitchen", onclick:() => { spxAddIdea(r, o); save(); render(); toast(o.dr.name + " is in Ideas. Tap Test it when the kitchen is ready."); }}) : null,
+        el("button",{class:"linkbtn", type:"button", text:"Not this one", onclick:() => { r.spxSkip = (r.spxSkip || []).concat([o.dr.name]).slice(-60); save(); render(); }})));
+  })));
+  if (list.length > page.length) box.append(el("button",{class:"btn quiet spx-more", type:"button", text:"Show other ideas", onclick:() => { SPX.seed++; render(); }}));
+  return box;
+}
 function lab(m){
   const r = R(); r.ideas = r.ideas || []; labRestore(); loadPhotos();
   if (LAB.draft && !LAB.draft.photo && LAB.draft.hasPhoto && PHOTOS.get(labPhotoKey())) LAB.draft.photo = PHOTOS.get(labPhotoKey());
@@ -4177,6 +4410,7 @@ function lab(m){
   if (LAB.err) m.append(el("div",{class:"msg bad", text:LAB.err}));
   if (LAB.draft && !LAB.busy) m.append(labResult(LAB.draft, r));
   m.append(tabletBuildsBox());
+  m.append(specialSuggest(r));
   m.append(monthlySpecials(r));
   if (r.ideas.length) m.append(ideaBoard(r));
 }
@@ -5260,7 +5494,7 @@ function orderNeeds(entries, r, swap){
 }
 const fmtAmt = (v, unit) => (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10) + " " + unit;
 const packWord = su => /keg|bbl/i.test(su.name || "") ? "keg" : /liquor|wine/i.test(su.cat || "") || /\b\d+(\.\d+)?\s*(ml|l)\b/i.test(su.name || "") ? "bottle" : "case";
-const packText = su => (n(su.caseQty) ? fmtAmt(n(su.caseQty), su.unit) + " per " + packWord(su) : "");
+const packText = su => (su.eventOnly ? "" : n(su.caseQty) ? fmtAmt(n(su.caseQty), su.unit) + " per " + packWord(su) : "");
 // Only what needs ordering: lines ticked "Have it" are left out (vendors with nothing left drop off).
 function orderOnly(res){ const groups = {}; res.vendors.forEach(v => { const l = res.groups[v].filter(x => !x.have); if (l.length) groups[v] = l; }); return { vendors: res.vendors.filter(v => groups[v]), groups, loose: res.loose }; }
 function haveBox(r, x, after){ const cb = el("input",{type:"checkbox", "aria-label":"Already have " + supName(x.su)}); cb.checked = !!x.have;
@@ -5304,10 +5538,10 @@ function openOrderSummary(entries, title){
               toOrder.length ? el("button",{class:"btn quiet", type:"button", text:"Copy", onclick:() => { navigator.clipboard && navigator.clipboard.writeText(vendorText(v, toOrder, vi)); toast("Copied the " + v + " order"); }}) : el("span",{class:"mini", text:"Nothing to order"}))),
           el("div",{class:"tw"}, el("table",null, el("thead",null, el("tr",null, el("th",{text:"Item"}), el("th",{text:"Code"}), el("th",{text:"Pack"}), el("th",{class:"num", text:"Need"}), el("th",{class:"num", text:"Order"}), el("th",{class:"num", text:"Est. cost"}))),
             el("tbody",null, list.map(x => el("tr",{style:"cursor:default", class: x.have ? "have-row" : ""},
-              el("td",{style:"white-space:normal"}, haveBox(r, x, draw), el("b",{text: supName(x.su)}), x.su.estimated ? el("span",{class:"pill warn", style:"margin-left:6px", text:"AI estimate"}) : null, el("div",{class:"mini", text:"For: " + x.recipes.join(", ") + (perUnitPrice(x.su) != null ? "  |  " + $$(perUnitPrice(x.su)) + "/" + perUnitLabel(UNITS[x.su.unit][0]) + (priceDate(x.su) ? ", price from " + priceDate(x.su) : "") : "")}),
+              el("td",{style:"white-space:normal"}, haveBox(r, x, draw), el("b",{text: supName(x.su)}), x.su.estimated ? el("span",{class:"pill warn", style:"margin-left:6px", text: x.su.eventOnly ? "Not stocked yet" : "AI estimate"}) : null, el("div",{class:"mini", text:"For: " + x.recipes.join(", ") + (perUnitPrice(x.su) != null ? "  |  " + $$(perUnitPrice(x.su)) + "/" + perUnitLabel(UNITS[x.su.unit][0]) + (priceDate(x.su) ? ", price from " + priceDate(x.su) : "") : "")}),
                 compareLine(x, offers.get(x.key))),
               el("td",{text: x.su.code || ""}), el("td",{text: packText(x.su)}), el("td",{class:"num", text: fmtAmt(x.amt, x.su.unit)}),
-              el("td",{class:"num"}, x.have ? el("span",{class:"mini", text:"On hand"}) : el("b",{text: x.cases + " " + packWord(x.su) + (x.cases === 1 ? "" : "s")})),
+              el("td",{class:"num"}, x.have ? el("span",{class:"mini", text:"On hand"}) : el("b",{text: x.su.eventOnly ? fmtAmt(x.amt, x.su.unit) : x.cases + " " + packWord(x.su) + (x.cases === 1 ? "" : "s")})),
               el("td",{class:"num"}, x.have ? el("s",{class:"mini", text:$$(x.cost)}) : (x.su.estimated ? "\u2248" : "") + $$(x.cost), el("div",{class:"mini", text:"uses " + $$(x.used)}))))))));
       }),
       res.loose.length ? el("section",{class:"os-vendor card"}, el("h3",{style:"margin:0 0 6px", text:"Not linked to a supply yet"}), el("p",{class:"mini", text:"These have no supply or a unit that doesn't match, so they're not in a vendor's order. Link them on the recipe to include them."}),
@@ -5337,7 +5571,7 @@ function openOrderSummary(entries, title){
       i.oninput = () => { e.qty = n(i.value) || 0; draw(); };
       return el("label",{class:"os-plan-row"}, el("span",{text:e.name}), i, el("span",{class:"mini", text: e.unitWord || "servings"})); }));
   const vendorText = (v, list, vi) => [((ACCT && ACCT.name) || "Our kitchen") + " order for " + v + (vi && vi.account ? " (account " + vi.account + ")" : ""), ""]
-    .concat(list.map(x => "- " + x.cases + " x " + (x.su.code ? x.su.code + "  " : "") + x.su.name + (packText(x.su) ? " (" + packText(x.su) + ")" : ""))).concat(["", "Thank you!"]).join("\n");
+    .concat(list.map(x => x.su.eventOnly ? "- " + fmtAmt(x.amt, x.su.unit) + " " + x.su.name : "- " + x.cases + " x " + (x.su.code ? x.su.code + "  " : "") + x.su.name + (packText(x.su) ? " (" + packText(x.su) + ")" : ""))).concat(["", "Thank you!"]).join("\n");
   const csv = () => { const rows = [["Vendor","Item","Code","Pack","Need","Unit","Order","Est. cost","For"]];
     const ro = orderOnly(res); ro.vendors.forEach(v => ro.groups[v].forEach(x => rows.push([v, x.su.name, x.su.code || "", packText(x.su), Math.round(x.amt * 100) / 100, x.su.unit, x.cases, (Math.round(x.cost * 100) / 100).toFixed(2), x.recipes.join("; ")])));
     const text = rows.map(r2 => r2.map(c => /[",\n]/.test(String(c)) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(",")).join("\n");
@@ -5459,6 +5693,81 @@ function events(m){
         : edit && it.kind === "feed" ? el("button",{class:"btn quiet", type:"button", text: it.plan ? "Edit plan" : "Plan it", title:"Add a menu and notes for this booking", onclick:() => editBookingPlan(r, it)}) : null))) : el("p",{class:"mini", text:"Nothing on the calendar."})));
 }
 
+/* ---------- Event-only dishes: a recipe made for one event. It's costed and ordered like any other, but never goes on the menu or the Test kitchen board ---------- */
+const isEventDish = i => !!(i && i.eventOnly);
+const eventDishes = r => (r.ideas || []).filter(isEventDish);
+// holder: the event (or booking plan) being edited; back(): reopens that editor with what was typed so far.
+function editEventDish(r, idea, holder, back){
+  const dr = JSON.parse(JSON.stringify(idea ? idea.draft : { name:"", kind:"food", section:"Event", desc:"", price:null, servings: 10, est:{}, lines:[] }));
+  dr.est = dr.est || {}; dr.lines = dr.lines || [];
+  if (!dr.lines.length) dr.lines.push({ s:null, qty:"", unit:"oz", have:true });
+  const name = el("input",{class:"inp", value: dr.name, placeholder:"e.g. Mini crab cakes, Carving station, Signature punch"});
+  const kind = el("select",{class:"inp"}, el("option",{value:"food", text:"Food"}), el("option",{value:"drink", text:"Drink"})); kind.value = dr.kind === "food" ? "food" : "drink";
+  const makes = el("input",{class:"inp", type:"number", min:"1", step:"1", inputmode:"numeric", value: dr.servings || 1});
+  const desc = el("input",{class:"inp", value: dr.desc || "", placeholder:"Optional, for the event sheet"});
+  const linesBox = el("div"), costBox = el("div",{class:"cost"});
+  const sups = Object.values(r.supplies || {}).filter(su => !su.altOf).sort((a, b) => supName(a).localeCompare(supName(b)));
+  const vendors = [...new Set(Object.values(r.supplies || {}).map(su => canonVendor(su.supplier, r)).filter(Boolean))].sort();
+  const paint = () => {
+    dr.servings = Math.max(1, n(makes.value) || 1);
+    const x = labStats(dr, r), per = x.st.plate || 0, g = n(holder && holder.guests) || 0;
+    costBox.replaceChildren(
+      el("div",null, el("span",{text:"Whole recipe"}), el("b",{text:$$(per * dr.servings)})),
+      el("div",null, el("span",{text:"Per serving"}), el("b",{text:$$(per)})),
+      g ? el("div",null, el("span",{text:"For " + g + " guests"}), el("b",{text:$$(per * g)})) : null);
+  };
+  const drawLines = () => {
+    linesBox.replaceChildren(el("div",{class:"line mini"}, el("span",{text:"Ingredient"}), el("span",{text:"Amount"}), el("span",{text:"Unit"}), el("span",{style:"text-align:right", text:"Cost"}), el("span")));
+    dr.lines.forEach((l, i) => {
+      const est = l.s && dr.est[l.s], su = l.s && !est ? r.supplies[l.s] : null;
+      const sel = el("select",{"aria-label":"Ingredient"}, el("option",{value:"", text:"Pick a supply"}), el("option",{value:"+new", text:"+ Something we don't stock"}),
+        sups.map(s => el("option",{value:s.id, text: supName(s) + (s.supplier ? " (" + s.supplier + ")" : "")})));
+      sel.value = est ? "+new" : (l.s || "");
+      const q = el("input",{type:"number", inputmode:"decimal", min:"0", step:"0.25", "aria-label":"Amount", value: l.qty ?? ""});
+      const base = est || su;
+      const un = el("select",{"aria-label":"Unit"}, UNIT_NAMES.filter(u => !base || UNITS[u][0] === UNITS[base.unit][0]).map(u => el("option",{value:u, text:u})));
+      un.value = l.unit || (base ? base.unit : "oz");
+      const c = base ? lineCost(l, r, Object.assign({}, r.supplies, dr.est)) : null;
+      const lc = el("span",{class:"lc", text: c != null ? $$(c) : "—"});
+      sel.onchange = () => {
+        if (sel.value === "+new"){ const id = "e" + uid("x").slice(-6); dr.est[id] = { id, name:"", unit: un.value || "oz", price: 0, caseQty: 1, supplier:"", estimated: true, eventOnly: true }; l.s = id; l.unit = dr.est[id].unit; }
+        else { if (est) delete dr.est[l.s]; l.s = sel.value || null; const s2 = r.supplies[l.s]; l.unit = s2 ? s2.unit : l.unit; }
+        drawLines(); paint(); };
+      q.oninput = () => { l.qty = n(q.value); const c2 = base ? lineCost(l, r, Object.assign({}, r.supplies, dr.est)) : null; lc.textContent = c2 != null ? $$(c2) : "—"; paint(); };
+      un.onchange = () => { l.unit = un.value; if (est && !n(est.price)) est.unit = un.value; drawLines(); paint(); };
+      linesBox.append(el("div",{class:"line"}, sel, q, un, lc, el("button",{class:"ix", type:"button", "aria-label":"Remove", text:"×", onclick:() => { if (est) delete dr.est[l.s]; dr.lines.splice(i, 1); drawLines(); paint(); }})));
+      if (est){
+        const nm = el("input",{class:"inp", value: est.name, placeholder:"What is it? e.g. Lump crab meat"}); nm.oninput = () => { est.name = nm.value; l.label = nm.value; };
+        const pr = el("input",{class:"inp", type:"number", min:"0", step:"0.01", inputmode:"decimal", value: n(est.price) || "", placeholder:"0.00"});
+        const pu = el("select",{class:"inp", "aria-label":"Priced per"}, UNIT_NAMES.map(u => el("option",{value:u, text:"per " + u}))); pu.value = est.unit;
+        const vd = el("input",{class:"inp", list:"evd-vendors", value: est.supplier || "", placeholder:"Who you buy it from"}); vd.oninput = () => { est.supplier = vd.value.trim(); };
+        pr.oninput = () => { est.price = n(pr.value); const c2 = lineCost(l, r, Object.assign({}, r.supplies, dr.est)); lc.textContent = c2 != null ? $$(c2) : "—"; paint(); };
+        pu.onchange = () => { est.unit = pu.value; if (UNITS[l.unit][0] !== UNITS[est.unit][0]) l.unit = est.unit; drawLines(); paint(); };
+        linesBox.append(el("div",{class:"evd-new"}, fld("Name", nm), el("div",{class:"g2"}, fld("Price ($)", pr), fld("Priced", pu)), fld("Vendor", vd)));
+      }
+    });
+    linesBox.append(el("button",{class:"btn quiet", type:"button", text:"+ Add an ingredient", onclick:() => { dr.lines.push({ s:null, qty:"", unit:"oz", have:true }); drawLines(); }}));
+  };
+  makes.oninput = paint;
+  drawLines(); paint();
+  openDlg(idea ? "Edit event dish" : "New dish for this event", [
+    el("p",{class:"lead", text:"Only for this event. It's costed and goes on the vendor order, but it won't show up on your menu."}),
+    fld("Dish or drink", name), el("div",{class:"g3"}, fld("Food or drink", kind), fld("Recipe makes (servings)", makes), el("span")), fld("Description", desc),
+    el("h3",{style:"margin:10px 0 6px", text:"Ingredients for the whole recipe"}), linesBox, costBox,
+    el("datalist",{id:"evd-vendors"}, vendors.map(v => el("option",{value:v})))],
+    [el("button",{class:"btn quiet", text:"Back to the event", onclick:() => back()}),
+     el("button",{class:"btn primary", text: idea ? "Save dish" : "Add to the event menu", onclick:() => {
+       if (!name.value.trim()) return name.focus();
+       dr.lines = dr.lines.filter(l => l.s && n(l.qty) > 0);
+       Object.keys(dr.est).forEach(k => { if (!dr.lines.some(l => l.s === k)) delete dr.est[k]; else if (!dr.est[k].name) dr.est[k].name = "Ingredient"; });
+       if (!dr.lines.length) return toast("Add at least one ingredient with an amount.");
+       Object.assign(dr, { name: name.value.trim(), kind: kind.value, section:"Event", desc: desc.value.trim(), servings: Math.max(1, n(makes.value) || 1) });
+       r.ideas = r.ideas || [];
+       if (idea){ idea.draft = dr; holder.menu.forEach(x => { if (x.refId === idea.id) x.name = dr.name; }); }
+       else { const ni = { id: uid("idea"), stage:"event", eventOnly: true, from:"event", saved: today(), notes: [], draft: dr }; r.ideas.push(ni);
+         holder.quoteId = null; holder.menu.push({ type:"idea", refId: ni.id, name: dr.name, qty: 1, per:"guest" }); }
+       save(); back(); toast(dr.name + (idea ? " saved." : " is on this event's menu. Set how many per guest.")); }})]);
+}
 /* ---------- Menus on events: chosen items, or a linked event quote; bookings get a "plan" stored here ---------- */
 const bookingKey = e => e.date + "|" + (e.time || "") + "|" + e.title;
 function eventMenu(r, e){
@@ -5524,13 +5833,13 @@ function eventNeeds(r, e){
 }
 const menuLine = (mm, hasGuests) => mm.map(x => (x.perGuest && !hasGuests ? x.qty + " per guest " : x.count + " \u00d7 ") + x.name).join(", ");
 // The menu picker used by events and booking plans: items or ideas, per guest or total, or a linked quote.
-function menuPicker(r, holder){
+function menuPicker(r, holder, back){
   holder.menu = holder.menu || [];
   const box = el("div",{class:"q-items"});
   const quoteSel = el("select",{class:"inp"}, el("option",{value:"", text:"No quote: choose the menu below"}), (r.quotes || []).map(q => el("option",{value:q.id, text: q.title + (q.date ? " (" + nice(q.date) + ")" : "") + ", " + (q.items || []).length + " items"})));
   quoteSel.value = holder.quoteId || "";
   const opts = [...Object.values(r.items).filter(it => !SUMMARY_SECTION.test(it.section || "")).sort((a, b) => a.name.localeCompare(b.name)).map(it => ({ v: "i:" + it.id, t: it.name + " (" + (it.section || "Menu") + ")" })),
-    ...(r.ideas || []).filter(i => i.stage !== "menu" && !Object.values(r.items).some(it => it.name.trim().toLowerCase() === String(i.draft.name || "").trim().toLowerCase())).map(i => ({ v: "d:" + i.id, t: i.draft.name + " (Test kitchen idea)" }))];
+    ...(r.ideas || []).filter(i => i.stage !== "menu" && !Object.values(r.items).some(it => it.name.trim().toLowerCase() === String(i.draft.name || "").trim().toLowerCase())).map(i => ({ v: "d:" + i.id, t: i.draft.name + (i.eventOnly ? " (event dish)" : " (Test kitchen idea)") }))];
   const pick = el("select",{class:"inp"}, el("option",{value:"", text:"Add a menu item or idea\u2026"}), opts.map(o => el("option",{value:o.v, text:o.t})));
   const draw = () => {
     if (holder.quoteId){ const q = (r.quotes || []).find(x => x.id === holder.quoteId);
@@ -5542,14 +5851,14 @@ function menuPicker(r, holder){
       const mv = d => { const j = i + d; if (j < 0 || j >= holder.menu.length) return; [holder.menu[i], holder.menu[j]] = [holder.menu[j], holder.menu[i]]; draw(); };
       return el("div",{class:"q-item q-item-o"}, el("div",{class:"q-ord"}, el("button",{class:"btn quiet", type:"button", text:"\u2191", "aria-label":"Move " + x.name + " up", disabled: i === 0 ? "" : null, onclick:() => mv(-1)}),
           el("button",{class:"btn quiet", type:"button", text:"\u2193", "aria-label":"Move " + x.name + " down", disabled: i === holder.menu.length - 1 ? "" : null, onclick:() => mv(1)})),
-        el("b",{text:x.name}), qty, per, el("button",{class:"btn quiet lab-x", type:"button", text:"\u00d7", "aria-label":"Remove " + x.name, onclick:() => { holder.menu.splice(i, 1); draw(); }})); })
+        el("b",null, x.name, (() => { const ed = x.type === "idea" && (r.ideas || []).find(i => i.id === x.refId && i.eventOnly); return ed ? [el("span",{class:"pill evd-pill", text:"Event only"}), back ? el("button",{class:"linkbtn", type:"button", text:"Edit", onclick:() => editEventDish(r, ed, holder, back)}) : null] : null; })()), qty, per, el("button",{class:"btn quiet lab-x", type:"button", text:"\u00d7", "aria-label":"Remove " + x.name, onclick:() => { holder.menu.splice(i, 1); draw(); }})); })
       : [el("p",{class:"mini", style:"margin:0", text:"No menu yet."})]));
   };
   quoteSel.onchange = () => { holder.quoteId = quoteSel.value || null; draw(); };
   pick.onchange = () => { const v = pick.value; if (!v) return; const ty = v.startsWith("i:") ? "item" : "idea", id = v.slice(2);
     holder.menu.push({ type: ty, refId: id, name: ty === "item" ? r.items[id].name : r.ideas.find(i => i.id === id).draft.name, qty: 1, per: "guest" }); pick.value = ""; draw(); };
   draw();
-  return el("div",{class:"menu-pick"}, fld("Event quote", quoteSel), box, pick);
+  return el("div",{class:"menu-pick"}, fld("Event quote", quoteSel), box, pick, back ? el("button",{class:"btn quiet evd-add", type:"button", text:"+ New dish just for this event", onclick:() => editEventDish(r, null, holder, back)}) : null);
 }
 // Plan a booking from a connected calendar: menu, quote and staff notes, kept in the app (Google stays as it is).
 
@@ -5580,24 +5889,28 @@ function eventPhotoBox(holder, title){
   draw();
   return el("div",null, box, file, el("p",{class:"mini", style:"margin:4px 0 0", text:"Cake design, room setup, a flyer or the customer's picture. Staff see them on the tablet."}));
 }
-function editBookingPlan(r, it){
+function editBookingPlan(r, it, draft){
   r.bookingPlans = r.bookingPlans || {};
-  const key = it.key, cur = JSON.parse(JSON.stringify(r.bookingPlans[key] || { menu: [], quoteId: null, notes: "", guests: null }));
-  const guests = el("input",{class:"inp", type:"number", min:"0", value: cur.guests || ""}), notes = el("textarea",{class:"inp", rows:"3", placeholder:"What the staff should know"}); notes.value = cur.notes || "";
+  const key = it.key, cur = draft || JSON.parse(JSON.stringify(r.bookingPlans[key] || { menu: [], quoteId: null, notes: "", guests: null }));
+  const guests = el("input",{class:"inp", type:"number", min:"0", value: cur.guests || "", oninput:ev2 => { cur.guests = n(ev2.target.value) || null; }}), notes = el("textarea",{class:"inp", rows:"3", placeholder:"What the staff should know"}); notes.value = cur.notes || "";
   openDlg("Plan: " + it.title, [el("p",{class:"lead", text:"Add the menu and notes for this booking. It stays as it is in your Google calendar."}),
-    el("div",{class:"g2"}, fld("Guests", guests), el("span")), el("h3",{style:"margin:6px 0", text:"Menu"}), menuPicker(r, cur), fld("Notes for staff", notes), el("h3",{style:"margin:10px 0 6px", text:"Photos"}), eventPhotoBox(cur, it.title)],
+    el("div",{class:"g2"}, fld("Guests", guests), el("span")), el("h3",{style:"margin:6px 0", text:"Menu"}), menuPicker(r, cur, () => { cur.guests = n(guests.value) || null; cur.notes = notes.value; editBookingPlan(r, it, cur); }), fld("Notes for staff", notes), el("h3",{style:"margin:10px 0 6px", text:"Photos"}), eventPhotoBox(cur, it.title)],
     [r.bookingPlans[key] ? el("button",{class:"btn danger", text:"Remove plan", onclick:() => { delete r.bookingPlans[key]; save(); dlg.close(); }}) : el("span"),
+     el("button",{class:"btn quiet evd-vbtn", text:"Vendor order", onclick:ev2 => { ev2.target.parentElement.querySelector(".btn.primary").click(); const pl = r.bookingPlans[key]; if (pl && !dlg.open){ render(); const e2 = Object.assign({ title: it.title, date: it.date }, pl); if (eventMenu(r, e2).length) eventOrder(r, e2); else toast("Add a menu to this booking first."); } }}),
      el("button",{class:"btn primary", text:"Save", onclick:() => { cur.guests = n(guests.value) || null; cur.notes = notes.value.trim(); cur.date = it.date; r.bookingPlans[key] = cur; save(); dlg.close(); }})]);
 }
-function editEvent(r, ev, day){
-  const e = Object.assign({ id: uid("ev"), title:"", date: day || localDay(new Date()), start:"", end:"", where:"", guests:"", notes:"" }, ev || {});
+function editEvent(r, ev, day, draft){
+  const e = Object.assign({ id: uid("ev"), title:"", date: day || localDay(new Date()), start:"", end:"", where:"", guests:"", notes:"" }, ev || {}, draft || {});
   const f = { title: el("input",{class:"inp", value:e.title, placeholder:"e.g. Smith birthday party, Live music, Closing at 2"}), date: el("input",{class:"inp", type:"date", value:e.date}),
     start: el("input",{class:"inp", type:"time", value:e.start || ""}), end: el("input",{class:"inp", type:"time", value:e.end || ""}), where: el("input",{class:"inp", value:e.where || "", placeholder:"e.g. Back room"}),
     guests: el("input",{class:"inp", type:"number", min:"0", value:e.guests || ""}), notes: el("textarea",{class:"inp", rows:"3", placeholder:"What the staff should know"}) }; f.notes.value = e.notes || "";
-  const mh = { menu: JSON.parse(JSON.stringify(e.menu || [])), quoteId: e.quoteId || null }, ph = { photos: (e.photos || []).slice() };
+  const mh = { menu: JSON.parse(JSON.stringify(e.menu || [])), quoteId: e.quoteId || null, guests: n(e.guests) }, ph = { photos: (e.photos || []).slice() };
+  f.guests.oninput = () => { mh.guests = n(f.guests.value); };
+  const back = () => editEvent(r, ev, day, { title: f.title.value, date: f.date.value || e.date, start: f.start.value, end: f.end.value, where: f.where.value, guests: f.guests.value, notes: f.notes.value, menu: mh.menu, quoteId: mh.quoteId, photos: ph.photos });
   openDlg(ev ? "Edit event" : "New event", [fld("What", f.title), el("div",{class:"g3"}, fld("Day", f.date), fld("Starts", f.start), fld("Ends", f.end)), el("div",{class:"g2"}, fld("Where", f.where), fld("Guests", f.guests)),
-    el("h3",{style:"margin:6px 0", text:"Menu"}), menuPicker(r, mh), fld("Notes for staff", f.notes), el("h3",{style:"margin:10px 0 6px", text:"Photos"}), eventPhotoBox(ph, e.title || "Event")],
+    el("h3",{style:"margin:6px 0", text:"Menu"}), menuPicker(r, mh, back), fld("Notes for staff", f.notes), el("h3",{style:"margin:10px 0 6px", text:"Photos"}), eventPhotoBox(ph, e.title || "Event")],
     [ev ? el("button",{class:"btn danger", text:"Delete", onclick:() => { if (!confirm("Delete this event?")) return; r.events = r.events.filter(x => x.id !== e.id); save(); dlg.close(); }}) : el("span"),
+     el("button",{class:"btn quiet evd-vbtn", text:"Vendor order", title:"Saves the event, then shows what to order from each vendor", onclick:ev2 => { ev2.target.parentElement.querySelector(".btn.primary").click(); const sv = r.events.find(x => x.id === e.id); if (sv && !dlg.open){ render(); if (eventMenu(r, sv).length) eventOrder(r, sv); else toast("Add a menu to this event first."); } }}),
      el("button",{class:"btn primary", text:"Save", onclick:() => { if (!f.title.value.trim()) return f.title.focus();
        Object.assign(e, { title: f.title.value.trim(), date: f.date.value || e.date, start: f.start.value || null, end: f.end.value || null, where: f.where.value.trim(), guests: n(f.guests.value) || null, notes: f.notes.value.trim(), menu: mh.menu.filter(x => n(x.qty) > 0), quoteId: mh.quoteId || null, photos: ph.photos });
        r.events = r.events.filter(x => x.id !== e.id).concat([e]); EVV.day = e.date; save(); dlg.close(); }})]);
@@ -5702,7 +6015,7 @@ function editOrderReq(r, q){
   const title = el("input",{class:"inp", value:req.title, placeholder:"e.g. Friday catering, Weekend specials"}), need = el("input",{class:"inp", type:"date", value:req.neededBy || ""}), note = el("input",{class:"inp", value:req.note || "", placeholder:"Anything purchasing should know"});
   const list = el("div",{class:"oreq-ents"});
   const opts = [...Object.values(r.items).filter(it => (it.lines || []).length && !SUMMARY_SECTION.test(it.section || "")).sort((a, b) => a.name.localeCompare(b.name)).map(it => ({ v: "i:" + it.id, t: it.name + " (" + (it.section || "Menu") + ")" })),
-    ...(r.ideas || []).filter(i => i.stage !== "menu").map(i => ({ v: "d:" + i.id, t: i.draft.name + " (Test kitchen idea)" }))];
+    ...(r.ideas || []).filter(i => i.stage !== "menu").map(i => ({ v: "d:" + i.id, t: i.draft.name + (i.eventOnly ? " (event dish)" : " (Test kitchen idea)") }))];
   const draw = () => list.replaceChildren(...req.entries.map((e, i) => { const qn = el("input",{class:"inp", type:"number", min:"0", step:"1", value:e.qty, style:"max-width:110px"}); qn.oninput = () => e.qty = n(qn.value) || 0;
       return el("div",{class:"oreq-ent"}, el("b",{text: e.name || (r.items[e.refId] || {}).name || "Recipe"}), e.type === "idea" ? el("span",{class:"pill", text:"Test kitchen"}) : el("span"), qn, el("span",{class:"mini", text: e.unitWord || "servings"}),
         el("button",{class:"btn quiet lab-x", type:"button", text:"\u00d7", "aria-label":"Remove", onclick:() => { req.entries.splice(i, 1); draw(); }})); }),
@@ -5818,7 +6131,7 @@ function consolidated(m, r, boss){
           sel.value = x.su.id; sel.onchange = () => { PV.override[x.key] = sel.value; render(); };
           return el("tr",{style:"cursor:default", class: x.have ? "have-row" : ""}, el("td",{style:"white-space:normal"}, haveBox(r, x, () => render()), el("b",{text:supName(x.su)}), el("div",{class:"mini", text:"For: " + x.recipes.join(", ")}),
               c && c.pick.id === c.best.id && c.all.length > 1 ? el("div",{class:"mini", style:"color:var(--good);font-weight:700", text:"Best of " + c.all.length + " vendors" + (x.switched ? ", saves " + $$(c.usualCost - x.cost) : "")}) : null),
-            el("td",{class:"num"}, x.have ? el("span",{class:"mini", text:"On hand"}) : el("b",{text: x.cases + " " + packWord(x.su) + (x.cases === 1 ? "" : "s")})), el("td",{class:"num"}, x.have ? el("s",{class:"mini", text:$$(x.cost)}) : (x.su.estimated ? "\u2248" : "") + $$(x.cost)),
+            el("td",{class:"num"}, x.have ? el("span",{class:"mini", text:"On hand"}) : el("b",{text: x.su.eventOnly ? fmtAmt(x.amt, x.su.unit) : x.cases + " " + packWord(x.su) + (x.cases === 1 ? "" : "s")})), el("td",{class:"num"}, x.have ? el("s",{class:"mini", text:$$(x.cost)}) : (x.su.estimated ? "\u2248" : "") + $$(x.cost)),
             el("td",null, c && c.all.length > 1 ? sel : el("span",{class:"mini", text: c && c.all.length === 1 ? "Only vendor with a price" : ""}))); }))))));
   });
   if (res.loose.length) m.append(el("div",{class:"card"}, el("h3",{style:"margin:0 0 6px", text:"Not linked to a supply"}), el("ul",{class:"duty-items"}, res.loose.map(x => el("li",{text: x.name + " for " + x.recipe})))));
@@ -5906,7 +6219,7 @@ function quoteEditor(m, r, q){
       : [el("p",{class:"mini", text:"Nothing added yet. Pick from your menu or Test kitchen ideas below."})]));
   };
   const opts = [...Object.values(r.items).filter(it => (it.lines || []).length && !SUMMARY_SECTION.test(it.section || "")).sort((a, b) => a.name.localeCompare(b.name)).map(it => ({ v: "i:" + it.id, t: it.name + " (" + (it.section || "Menu") + ")" })),
-    ...(r.ideas || []).filter(i => i.stage !== "menu").map(i => ({ v: "d:" + i.id, t: i.draft.name + " (Test kitchen idea)" }))];
+    ...(r.ideas || []).filter(i => i.stage !== "menu").map(i => ({ v: "d:" + i.id, t: i.draft.name + (i.eventOnly ? " (event dish)" : " (Test kitchen idea)") }))];
   const pick = el("select",{class:"inp"}, el("option",{value:"", text:"Add a menu item or idea\u2026"}), opts.map(o => el("option",{value:o.v, text:o.t})));
   pick.onchange = () => { const v = pick.value; if (!v) return; const ty = v.startsWith("i:") ? "item" : "idea", id = v.slice(2);
     const nm = ty === "item" ? r.items[id].name : (r.ideas.find(i => i.id === id) || {}).draft.name;
