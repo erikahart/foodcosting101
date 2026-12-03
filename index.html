@@ -1702,7 +1702,14 @@ body.gated aside .acctrow, body.gated aside .qsearch, body.gated aside #userbox,
 .spx-more{margin-top:10px}
 @media (max-width:600px){.spx-list{grid-template-columns:1fr}.spx-acts .btn{min-height:44px}}
 
-.evd-add{margin-top:8px}
+.evd-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.evd-btns .btn{flex:1 1 220px}
+.evd-est{margin:-2px 0 8px}
+.flyer-list{display:grid;gap:8px}
+.flyer-row{display:grid;grid-template-columns:auto minmax(0,1fr) 170px;gap:10px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.flyer-row>input[type=checkbox]{margin-top:12px}
+.flyer-row .pill{margin-top:4px;display:inline-block}
+.flyer-per{display:flex;gap:6px;align-items:center;white-space:nowrap}.flyer-per .inp{width:80px}
+@media (max-width:600px){.flyer-row{grid-template-columns:auto minmax(0,1fr)}.flyer-per{grid-column:2}}
 .evd-pill{margin-left:6px;font-size:11px;vertical-align:middle}
 .q-item b .linkbtn{margin-left:8px;font-size:13px;font-weight:600}
 .evd-new{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:-2px 0 8px}
@@ -2214,7 +2221,7 @@ function dutyChecksCached(from, to){
   if (hit && Date.now() - hit.at < 60000) return hit.p;
   const p = sb.rpc("duty_checks_list", { p_account: ACCT.id, p_from: from, p_to: to }); DCL.set(k, { at: Date.now(), p }); return p;
 }
-const APP_VERSION = "Dec 3, 2026 \u00b7 Event-only dishes";
+const APP_VERSION = "Dec 3, 2026 \u00b7 Event menus from flyers";
 
 /* ================= Install the app on a phone (home-screen icon, opens full screen) ================= */
 let INSTALL_EVT = null;
@@ -5722,7 +5729,10 @@ function editEventDish(r, idea, holder, back){
       const est = l.s && dr.est[l.s], su = l.s && !est ? r.supplies[l.s] : null;
       const sel = el("select",{"aria-label":"Ingredient"}, el("option",{value:"", text:"Pick a supply"}), el("option",{value:"+new", text:"+ Something we don't stock"}),
         sups.map(s => el("option",{value:s.id, text: supName(s) + (s.supplier ? " (" + s.supplier + ")" : "")})));
-      sel.value = est ? "+new" : (l.s || "");
+      const aiEst = est && !est.eventOnly;
+      if (aiEst) sel.prepend(el("option",{value:"=keep", text:"\u2248 " + (est.name || l.label) + " (estimate)"}));
+      if (!l.s && l.label) sel.firstChild.textContent = "Pick a supply for: " + l.label;
+      sel.value = aiEst ? "=keep" : est ? "+new" : (l.s || "");
       const q = el("input",{type:"number", inputmode:"decimal", min:"0", step:"0.25", "aria-label":"Amount", value: l.qty ?? ""});
       const base = est || su;
       const un = el("select",{"aria-label":"Unit"}, UNIT_NAMES.filter(u => !base || UNITS[u][0] === UNITS[base.unit][0]).map(u => el("option",{value:u, text:u})));
@@ -5730,13 +5740,15 @@ function editEventDish(r, idea, holder, back){
       const c = base ? lineCost(l, r, Object.assign({}, r.supplies, dr.est)) : null;
       const lc = el("span",{class:"lc", text: c != null ? $$(c) : "—"});
       sel.onchange = () => {
+        if (sel.value === "=keep") return;
         if (sel.value === "+new"){ const id = "e" + uid("x").slice(-6); dr.est[id] = { id, name:"", unit: un.value || "oz", price: 0, caseQty: 1, supplier:"", estimated: true, eventOnly: true }; l.s = id; l.unit = dr.est[id].unit; }
         else { if (est) delete dr.est[l.s]; l.s = sel.value || null; const s2 = r.supplies[l.s]; l.unit = s2 ? s2.unit : l.unit; }
         drawLines(); paint(); };
       q.oninput = () => { l.qty = n(q.value); const c2 = base ? lineCost(l, r, Object.assign({}, r.supplies, dr.est)) : null; lc.textContent = c2 != null ? $$(c2) : "—"; paint(); };
       un.onchange = () => { l.unit = un.value; if (est && !n(est.price)) est.unit = un.value; drawLines(); paint(); };
       linesBox.append(el("div",{class:"line"}, sel, q, un, lc, el("button",{class:"ix", type:"button", "aria-label":"Remove", text:"×", onclick:() => { if (est) delete dr.est[l.s]; dr.lines.splice(i, 1); drawLines(); paint(); }})));
-      if (est){
+      if (aiEst) linesBox.append(el("p",{class:"mini evd-est", text:"Estimated price: " + $$(n(est.price)) + " for " + fmtAmt(n(est.caseQty), est.unit) + (est.supplier ? " from " + est.supplier : "") + ". Pick the real supply above if you stock it."}));
+      if (est && !aiEst){
         const nm = el("input",{class:"inp", value: est.name, placeholder:"What is it? e.g. Lump crab meat"}); nm.oninput = () => { est.name = nm.value; l.label = nm.value; };
         const pr = el("input",{class:"inp", type:"number", min:"0", step:"0.01", inputmode:"decimal", value: n(est.price) || "", placeholder:"0.00"});
         const pu = el("select",{class:"inp", "aria-label":"Priced per"}, UNIT_NAMES.map(u => el("option",{value:u, text:"per " + u}))); pu.value = est.unit;
@@ -5767,6 +5779,86 @@ function editEventDish(r, idea, holder, back){
        else { const ni = { id: uid("idea"), stage:"event", eventOnly: true, from:"event", saved: today(), notes: [], draft: dr }; r.ideas.push(ni);
          holder.quoteId = null; holder.menu.push({ type:"idea", refId: ni.id, name: dr.name, qty: 1, per:"guest" }); }
        save(); back(); toast(dr.name + (idea ? " saved." : " is on this event's menu. Set how many per guest.")); }})]);
+}
+/* ---------- Event menu from a flyer, menu card or file: the AI reads it, menu items are matched, new dishes become event-only dishes ---------- */
+const FLYER_PROMPT = 'This is a flyer, menu card, banquet order or note for a restaurant event. Return ONLY JSON: {"title": the event name or "", "date": "YYYY-MM-DD" or "", "start": "HH:MM" 24-hour or "", "guests": number or null, "where": string or "", ' +
+  '"items": [{"name": the dish or drink as written, "desc": short description or "", "kind": "food" or "drink", "perGuest": how many each guest gets if it says (pieces, drinks), otherwise null}]}. ' +
+  'List every food and drink item on it, in order. Leave out prices, headings, dates and anything that is not something to eat or drink.';
+// Match a name to a menu item: exact first, then a close spelling.
+function flyerMatch(r, name){
+  const k = String(name || "").trim().toLowerCase(), items = Object.values(r.items).filter(it => !SUMMARY_SECTION.test(it.section || ""));
+  return items.find(it => it.name.trim().toLowerCase() === k) || items.map(it => ({ it, s: simScore(it.name, name) })).filter(x => x.s >= 0.85).sort((a, b) => b.s - a.s).map(x => x.it)[0] || null;
+}
+function eventFromFlyer(r, holder, back, fill){
+  const file = el("input",{type:"file", accept:"image/*,.pdf,.txt", hidden:""});
+  const paste = el("textarea",{class:"inp", rows:"4", placeholder:"Or paste the menu text here (from an email, a document or a text)"});
+  const status = el("div");
+  const pick = el("label",{class:"btn primary", style:"width:100%;min-height:60px;font-size:1.05rem"}, "📄 Photo, PDF or file of the flyer or menu", file);
+  const readBtn = el("button",{class:"btn quiet", type:"button", text:"Read pasted text"});
+  const busy = t => { pick.hidden = true; readBtn.disabled = true; status.replaceChildren(el("div",{class:"spin"}), el("p",{style:"text-align:center", text:t})); };
+  const fail = e => { pick.hidden = false; readBtn.disabled = false; status.replaceChildren(el("div",{class:"msg bad", text: e && e.code === "too_big" ? "That file is over 4 MB. Try a smaller photo or a shorter PDF." : aiProblem(e) || "Couldn't read that. Try a clearer photo, or paste the text."})); };
+  const go2 = d => { const items = (d && d.items) || []; if (!items.length) return fail({ code:"none" }); flyerReview(r, holder, back, fill, d); };
+  file.onchange = async () => { const f = file.files && file.files[0]; file.value = ""; if (!f) return;
+    busy("Reading " + f.name + "…");
+    try { go2(/\.txt$/i.test(f.name) || f.type === "text/plain" ? await aiJSON(FLYER_PROMPT + "\n\nText:\n" + (await f.text()).slice(0, 20000)) : await aiJSON(FLYER_PROMPT, f)); } catch(e){ fail(e); } };
+  readBtn.onclick = async () => { const t = paste.value.trim(); if (!t) return paste.focus(); busy("Reading the menu…");
+    try { go2(await aiJSON(FLYER_PROMPT + "\n\nText:\n" + t.slice(0, 20000))); } catch(e){ fail(e); } };
+  openDlg("Menu from a flyer or file", [
+    el("p",{class:"lead", text:"Upload the flyer, menu card or the customer's order. The app lists every dish, matches what's already on your menu, and makes the rest event-only dishes."}),
+    pick, el("div",{style:"margin:14px 0 6px"}, paste), readBtn, status],
+    [el("button",{class:"btn quiet", text:"Back to the event", onclick:() => back()}), el("span")]);
+}
+function flyerReview(r, holder, back, fill, d){
+  const rows = (d.items || []).map(x => ({ name: String(x.name || "").trim(), desc: String(x.desc || "").trim(), kind: x.kind === "drink" ? "drink" : "food", per: n(x.perGuest) > 0 && n(x.perGuest) <= 8 ? n(x.perGuest) : 1, keep: true }))
+    .filter(x => x.name).map(x => Object.assign(x, { match: flyerMatch(r, x.name) }));
+  const ai = el("input",{type:"checkbox"}); ai.checked = true;
+  const addBtn = el("button",{class:"btn primary"});
+  const count = () => { const k = rows.filter(x => x.keep).length; addBtn.textContent = "Add " + k + (k === 1 ? " dish" : " dishes") + " to the event"; addBtn.disabled = !k; };
+  const list = el("div",{class:"flyer-list"}, rows.map(x => {
+    const cb = el("input",{type:"checkbox", "aria-label":"Include " + x.name}); cb.checked = true; cb.onchange = () => { x.keep = cb.checked; count(); };
+    const nm = el("input",{class:"inp", value: x.name}); nm.oninput = () => { x.name = nm.value; };
+    const per = el("input",{class:"inp", type:"number", min:"0", step:"0.5", value: x.per, "aria-label":"Per guest"}); per.oninput = () => { x.per = n(per.value); };
+    return el("div",{class:"flyer-row"}, cb, el("div",null, nm, x.desc ? el("div",{class:"mini", text: x.desc}) : null,
+        el("span",{class:"pill " + (x.match ? "good" : ""), text: x.match ? "On your menu: " + x.match.name : "New: event-only dish"})),
+      el("label",{class:"flyer-per"}, per, el("span",{class:"mini", text:"per guest"}))); }));
+  const found = [d.title, d.date ? nice(d.date) : "", n(d.guests) ? n(d.guests) + " guests" : "", d.where].filter(Boolean).join("  |  ");
+  addBtn.onclick = () => flyerCommit(r, holder, back, fill, d, rows.filter(x => x.keep && x.name.trim()), ai.checked);
+  count();
+  openDlg("Check the event menu", [
+    el("p",{class:"lead", text:"Found " + rows.length + " item" + (rows.length === 1 ? "" : "s") + ". Fix any names, set how many each guest gets, and untick anything you don't want."}),
+    found ? el("p",{class:"mini", text:"Also on it: " + found + ". Empty event details will be filled in."}) : null,
+    list,
+    rows.some(x => !x.match) ? el("label",{class:"row", style:"margin-top:12px;font-weight:700;gap:8px"}, ai, "Draft recipes for the new dishes with AI, so they're costed and on the vendor order") : null],
+    [el("button",{class:"btn quiet", text:"Back to the event", onclick:() => back()}), addBtn]);
+}
+async function flyerCommit(r, holder, back, fill, d, rows, draftThem){
+  fill(d); holder.quoteId = null;
+  const fresh = rows.filter(x => !x.match);
+  rows.filter(x => x.match).forEach(x => { if (!holder.menu.some(m => m.type === "item" && m.refId === x.match.id)) holder.menu.push({ type:"item", refId: x.match.id, name: x.match.name, qty: x.per || 1, per:"guest" }); });
+  r.ideas = r.ideas || [];
+  const made = fresh.map(x => { const idea = { id: uid("idea"), stage:"event", eventOnly: true, from:"flyer", saved: today(), notes: [],
+      draft: { name: x.name.trim(), kind: x.kind, section:"Event", desc: x.desc, price: null, servings: 1, est: {}, lines: [] } };
+    r.ideas.push(idea); holder.menu.push({ type:"idea", refId: idea.id, name: idea.draft.name, qty: x.per || 1, per:"guest" }); return idea; });
+  save();
+  let missing = made.length;
+  if (draftThem && made.length){
+    const bar = el("div",{style:"height:10px;background:var(--line);border-radius:999px;overflow:hidden"}, el("div",{style:"height:100%;width:0%;background:var(--brand);transition:width .3s"}));
+    const label = el("p",{style:"text-align:center"});
+    openDlg("Drafting recipes", [label, bar, el("p",{class:"mini", style:"margin-top:10px", text:"One dish at a time. Keep this open; it saves as it goes."})], []);
+    missing = 0;
+    for (let k = 0; k < made.length; k++){
+      const idea = made[k]; label.textContent = "Drafting " + idea.draft.name + " (" + (k + 1) + " of " + made.length + ")…"; bar.firstChild.style.width = Math.round(k / made.length * 100) + "%";
+      try {
+        const g = await labAsk("This is for a catered event, not the regular menu. The dish: “" + idea.draft.name + "”" + (idea.draft.desc ? " (" + idea.draft.desc + ")" : "") + ". Type: " + (idea.draft.kind === "food" ? "food" : "a drink") + ". Make it for 10 servings unless it's a single drink.", true);
+        const p = labPrepare(g, r);
+        idea.draft = Object.assign(p, { name: idea.draft.name, desc: idea.draft.desc || p.desc, section:"Event", price: null, kind: idea.draft.kind === "food" ? "food" : (p.kind === "food" ? "drink" : p.kind) });
+        if (!idea.draft.lines.some(l => l.s)) missing++;
+        save();
+      } catch(e){ missing++; if (e && (e.code === "unavailable" || e.code === "signin")) { missing += made.length - k - 1; break; } }
+    }
+  }
+  back();
+  toast(missing ? "Added " + rows.length + ". " + missing + " new dish" + (missing === 1 ? " needs" : "es need") + " a recipe: tap Edit next to it." : "Added " + rows.length + " to the menu. Tap Vendor order when you're ready.");
 }
 /* ---------- Menus on events: chosen items, or a linked event quote; bookings get a "plan" stored here ---------- */
 const bookingKey = e => e.date + "|" + (e.time || "") + "|" + e.title;
@@ -5833,7 +5925,7 @@ function eventNeeds(r, e){
 }
 const menuLine = (mm, hasGuests) => mm.map(x => (x.perGuest && !hasGuests ? x.qty + " per guest " : x.count + " \u00d7 ") + x.name).join(", ");
 // The menu picker used by events and booking plans: items or ideas, per guest or total, or a linked quote.
-function menuPicker(r, holder, back){
+function menuPicker(r, holder, back, fill){
   holder.menu = holder.menu || [];
   const box = el("div",{class:"q-items"});
   const quoteSel = el("select",{class:"inp"}, el("option",{value:"", text:"No quote: choose the menu below"}), (r.quotes || []).map(q => el("option",{value:q.id, text: q.title + (q.date ? " (" + nice(q.date) + ")" : "") + ", " + (q.items || []).length + " items"})));
@@ -5858,7 +5950,7 @@ function menuPicker(r, holder, back){
   pick.onchange = () => { const v = pick.value; if (!v) return; const ty = v.startsWith("i:") ? "item" : "idea", id = v.slice(2);
     holder.menu.push({ type: ty, refId: id, name: ty === "item" ? r.items[id].name : r.ideas.find(i => i.id === id).draft.name, qty: 1, per: "guest" }); pick.value = ""; draw(); };
   draw();
-  return el("div",{class:"menu-pick"}, fld("Event quote", quoteSel), box, pick, back ? el("button",{class:"btn quiet evd-add", type:"button", text:"+ New dish just for this event", onclick:() => editEventDish(r, null, holder, back)}) : null);
+  return el("div",{class:"menu-pick"}, fld("Event quote", quoteSel), box, pick, back ? el("div",{class:"evd-btns"}, el("button",{class:"btn quiet evd-add", type:"button", text:"+ New dish just for this event", onclick:() => editEventDish(r, null, holder, back)}), typeof eventFromFlyer === "function" ? el("button",{class:"btn quiet evd-add", type:"button", text:"\ud83d\udcc4 Menu from a flyer or file", onclick:() => eventFromFlyer(r, holder, back, fill || (() => {}))}) : null) : null);
 }
 // Plan a booking from a connected calendar: menu, quote and staff notes, kept in the app (Google stays as it is).
 
@@ -5894,7 +5986,7 @@ function editBookingPlan(r, it, draft){
   const key = it.key, cur = draft || JSON.parse(JSON.stringify(r.bookingPlans[key] || { menu: [], quoteId: null, notes: "", guests: null }));
   const guests = el("input",{class:"inp", type:"number", min:"0", value: cur.guests || "", oninput:ev2 => { cur.guests = n(ev2.target.value) || null; }}), notes = el("textarea",{class:"inp", rows:"3", placeholder:"What the staff should know"}); notes.value = cur.notes || "";
   openDlg("Plan: " + it.title, [el("p",{class:"lead", text:"Add the menu and notes for this booking. It stays as it is in your Google calendar."}),
-    el("div",{class:"g2"}, fld("Guests", guests), el("span")), el("h3",{style:"margin:6px 0", text:"Menu"}), menuPicker(r, cur, () => { cur.guests = n(guests.value) || null; cur.notes = notes.value; editBookingPlan(r, it, cur); }), fld("Notes for staff", notes), el("h3",{style:"margin:10px 0 6px", text:"Photos"}), eventPhotoBox(cur, it.title)],
+    el("div",{class:"g2"}, fld("Guests", guests), el("span")), el("h3",{style:"margin:6px 0", text:"Menu"}), menuPicker(r, cur, () => { cur.guests = n(guests.value) || null; cur.notes = notes.value; editBookingPlan(r, it, cur); }, d => { if (n(d.guests) && !n(guests.value)){ guests.value = n(d.guests); cur.guests = n(d.guests); } }), fld("Notes for staff", notes), el("h3",{style:"margin:10px 0 6px", text:"Photos"}), eventPhotoBox(cur, it.title)],
     [r.bookingPlans[key] ? el("button",{class:"btn danger", text:"Remove plan", onclick:() => { delete r.bookingPlans[key]; save(); dlg.close(); }}) : el("span"),
      el("button",{class:"btn quiet evd-vbtn", text:"Vendor order", onclick:ev2 => { ev2.target.parentElement.querySelector(".btn.primary").click(); const pl = r.bookingPlans[key]; if (pl && !dlg.open){ render(); const e2 = Object.assign({ title: it.title, date: it.date }, pl); if (eventMenu(r, e2).length) eventOrder(r, e2); else toast("Add a menu to this booking first."); } }}),
      el("button",{class:"btn primary", text:"Save", onclick:() => { cur.guests = n(guests.value) || null; cur.notes = notes.value.trim(); cur.date = it.date; r.bookingPlans[key] = cur; save(); dlg.close(); }})]);
@@ -5908,7 +6000,7 @@ function editEvent(r, ev, day, draft){
   f.guests.oninput = () => { mh.guests = n(f.guests.value); };
   const back = () => editEvent(r, ev, day, { title: f.title.value, date: f.date.value || e.date, start: f.start.value, end: f.end.value, where: f.where.value, guests: f.guests.value, notes: f.notes.value, menu: mh.menu, quoteId: mh.quoteId, photos: ph.photos });
   openDlg(ev ? "Edit event" : "New event", [fld("What", f.title), el("div",{class:"g3"}, fld("Day", f.date), fld("Starts", f.start), fld("Ends", f.end)), el("div",{class:"g2"}, fld("Where", f.where), fld("Guests", f.guests)),
-    el("h3",{style:"margin:6px 0", text:"Menu"}), menuPicker(r, mh, back), fld("Notes for staff", f.notes), el("h3",{style:"margin:10px 0 6px", text:"Photos"}), eventPhotoBox(ph, e.title || "Event")],
+    el("h3",{style:"margin:6px 0", text:"Menu"}), menuPicker(r, mh, back, d => { if (d.title && !f.title.value.trim()) f.title.value = d.title; if (!ev && /^\d{4}-\d\d-\d\d$/.test(d.date || "")) f.date.value = d.date; if (/^\d\d:\d\d$/.test(d.start || "") && !f.start.value) f.start.value = d.start; if (n(d.guests) && !n(f.guests.value)){ f.guests.value = n(d.guests); mh.guests = n(d.guests); } if (d.where && !f.where.value.trim()) f.where.value = d.where; }), fld("Notes for staff", f.notes), el("h3",{style:"margin:10px 0 6px", text:"Photos"}), eventPhotoBox(ph, e.title || "Event")],
     [ev ? el("button",{class:"btn danger", text:"Delete", onclick:() => { if (!confirm("Delete this event?")) return; r.events = r.events.filter(x => x.id !== e.id); save(); dlg.close(); }}) : el("span"),
      el("button",{class:"btn quiet evd-vbtn", text:"Vendor order", title:"Saves the event, then shows what to order from each vendor", onclick:ev2 => { ev2.target.parentElement.querySelector(".btn.primary").click(); const sv = r.events.find(x => x.id === e.id); if (sv && !dlg.open){ render(); if (eventMenu(r, sv).length) eventOrder(r, sv); else toast("Add a menu to this event first."); } }}),
      el("button",{class:"btn primary", text:"Save", onclick:() => { if (!f.title.value.trim()) return f.title.focus();
