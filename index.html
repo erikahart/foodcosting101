@@ -1704,6 +1704,13 @@ body.gated aside .acctrow, body.gated aside .qsearch, body.gated aside #userbox,
 
 .evd-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.evd-btns .btn{flex:1 1 220px}
 .evd-est{margin:-2px 0 8px}
+.ev-money{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:700px){.ev-money{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ev-sup-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ev-sup-l li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.ev-prep{margin-top:10px}.ev-prep summary{cursor:pointer;font-weight:700}
+.ev-prep-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px}.ev-prep-g ul{margin:4px 0 0;padding-left:18px}
+@media (max-width:600px){.ev-prep-g{grid-template-columns:1fr}}
 .ev-est{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--panel)}
 .ev-est .os-money{margin-top:8px}
 .flyer-why{margin-top:3px;color:var(--ink)}
@@ -2230,7 +2237,7 @@ function dutyChecksCached(from, to){
   if (hit && Date.now() - hit.at < 60000) return hit.p;
   const p = sb.rpc("duty_checks_list", { p_account: ACCT.id, p_from: from, p_to: to }); DCL.set(k, { at: Date.now(), p }); return p;
 }
-const APP_VERSION = "Dec 3, 2026 \u00b7 One-step event planner";
+const APP_VERSION = "Dec 3, 2026 \u00b7 Event planner: supplies, sizes, days, prep";
 
 /* ================= Install the app on a phone (home-screen icon, opens full screen) ================= */
 let INSTALL_EVT = null;
@@ -5502,7 +5509,7 @@ function orderNeeds(entries, r, swap){
     const su = alt || x.su, amt = alt ? x.amt * UNITS[x.su.unit][1] / UNITS[alt.unit][1] : x.amt;
     const v = canonVendor(su.supplier, r) || "No vendor yet", caseQty = n(su.caseQty) || 1;
     const cases = Math.max(1, Math.ceil(amt / caseQty - 1e-9));
-    const used = n(su.price) && n(su.caseQty) ? amt * su.price / su.caseQty : 0, have = !!((r.haveIt || {})[key]);
+    const used = n(su.price) && n(su.caseQty) ? amt * su.price / su.caseQty : 0, have = !!((r.haveIt || {})[key]) || (isStaple(su) && !((r.stapleOff || {})[key]));
     (groups[v] = groups[v] || []).push({ key, su, orig: x.su, amt, origAmt: x.amt, cases, cost: cases * (n(su.price) || 0), used, have, recipes: [...x.recipes], switched: !!alt }); });
   Object.values(groups).forEach(list => list.sort((p, q) => supName(p.su).localeCompare(supName(q.su))));
   const vendors = Object.keys(groups).sort((p, q) => (p === "No vendor yet") - (q === "No vendor yet") || p.localeCompare(q));
@@ -5515,13 +5522,17 @@ const packText = su => (su.eventOnly ? "" : n(su.caseQty) ? fmtAmt(n(su.caseQty)
 function orderOnly(res){ const groups = {}; res.vendors.forEach(v => { const l = res.groups[v].filter(x => !x.have); if (l.length) groups[v] = l; }); return { vendors: res.vendors.filter(v => groups[v]), groups, loose: res.loose }; }
 function haveList(r, items, after){
   if (!items.length) return null;
+  const back1 = x => { r.haveIt = r.haveIt || {}; delete r.haveIt[x.key]; if (isStaple(x.su)){ r.stapleOff = r.stapleOff || {}; r.stapleOff[x.key] = true; } save(); after(); };
   return el("details",{class:"card have-list"}, el("summary",null, "Already have (" + items.length + ")"),
-    el("p",{class:"mini", style:"margin:6px 0 0", text:"Taken off the order. Tap Put back if you need to order it after all."}),
-    el("ul",null, items.map(x => el("li",null, el("span",null, el("b",{text: supName(x.su)}), el("span",{class:"mini", text: "  " + fmtAmt(x.amt, x.su.unit) + " for " + x.recipes.join(", ")})),
-      el("button",{class:"btn quiet sm", type:"button", text:"Put back", onclick:() => { r.haveIt = r.haveIt || {}; delete r.haveIt[x.key]; save(); after(); }})))));
+    el("p",{class:"mini", style:"margin:6px 0 0", text:"Taken off the order: what you ticked, plus pantry staples like salt, pepper, oil and spices. Tap Put back if you need to order it after all."}),
+    el("ul",null, items.map(x => el("li",null, el("span",null, el("b",{text: supName(x.su)}), el("span",{class:"mini", text: "  " + fmtAmt(x.amt, x.su.unit) + " for " + x.recipes.join(", ") + (isStaple(x.su) ? " (pantry staple, always on hand)" : "")})),
+      el("button",{class:"btn quiet sm", type:"button", text:"Put back", onclick:() => back1(x)})))));
 }
+// Pantry staples: always assumed on hand. Put back on an order turns that off for that supply.
+const STAPLE_RE = /\b(salt|black pepper|ground pepper|white pepper|peppercorns?|spices?|seasoning|paprika|garlic powder|onion powder|oregano|thyme|cumin|chili powder|cayenne|cinnamon|nutmeg|pan coating|cooking spray|fryer oil|frying oil|vegetable oil|canola|olive oil|soybean oil|shortening|flour|granulated sugar|brown sugar|baking soda|baking powder|cornstarch|vanilla extract|bouillon|base)\b/i;
+const isStaple = su => !!su && STAPLE_RE.test(supName(su) + " " + (su.name || "")) && !/syrup|rim|liqueur|sauce/i.test(supName(su));
 function haveBox(r, x, after){ const cb = el("input",{type:"checkbox", "aria-label":"Already have " + supName(x.su)}); cb.checked = !!x.have;
-  cb.onchange = () => { r.haveIt = r.haveIt || {}; if (cb.checked) r.haveIt[x.key] = true; else delete r.haveIt[x.key]; save(); after(); if (cb.checked) toast(supName(x.su) + " is off the order. It's under Already have at the bottom."); };
+  cb.onchange = () => { r.haveIt = r.haveIt || {}; if (cb.checked){ r.haveIt[x.key] = true; if (r.stapleOff) delete r.stapleOff[x.key]; } else delete r.haveIt[x.key]; save(); after(); if (cb.checked) toast(supName(x.su) + " is off the order. It's under Already have at the bottom."); };
   return el("label",{class:"have-it"}, cb, "Have it"); }
 function openOrderSummary(entries, title, estFn){
   const r = R();
@@ -5592,7 +5603,7 @@ function openOrderSummary(entries, title, estFn){
     return null;
   }
   plan.replaceChildren(el("div",{class:"os-plan-h"}, el("b",{text:"Plan"}), el("span",{class:"mini", text:"How many of each are you making?"})),
-    ...entries.map(e => { const i = el("input",{class:"inp", type:"number", min:"0", step:"1", inputmode:"numeric", value: e.qty || "", "aria-label":"How many " + e.name});
+    ...entries.filter(e => !e.pkg).map(e => { const i = el("input",{class:"inp", type:"number", min:"0", step:"1", inputmode:"numeric", value: e.qty || "", "aria-label":"How many " + e.name});
       i.oninput = () => { e.qty = n(i.value) || 0; draw(); };
       return el("label",{class:"os-plan-row"}, el("span",{text:e.name}), i, el("span",{class:"mini", text: e.unitWord || "servings"})); }));
   const vendorText = (v, list, vi) => [((ACCT && ACCT.name) || "Our kitchen") + " order for " + v + (vi && vi.account ? " (account " + vi.account + ")" : ""), ""]
@@ -5634,7 +5645,7 @@ function dayItems(r, d){
   const out = [];
   EVV.feed.events.filter(e => e.date <= d && e.endDate >= d).forEach(e => { const key = bookingKey(e), plan = (r.bookingPlans || {})[key];
     out.push({ kind:"feed", key, date: e.date, time: e.date === d ? e.time : null, endTime: e.endTime, title: e.title, where: e.location, desc: [e.desc, plan && plan.notes].filter(Boolean).join("\n"), guests: plan && plan.guests, plan, menu: plan ? eventMenu(r, plan) : [], quoteId: plan && plan.quoteId, photos: (plan && plan.photos) || [], color: e.color || "#3D6E9E", src: e.feedName }); });
-  r.events.filter(e => e.date === d).forEach(e => out.push({ kind:"event", ref:e, time: e.start || null, endTime: e.end || null, title: e.title, where: e.where, desc: e.notes, guests: e.guests, menu: eventMenu(r, e), quoteId: e.quoteId, photos: e.photos || [], color:"#1F6F5C", src:"Added here" }));
+  r.events.filter(e => e.date === d || (n(e.days) > 1 && e.date < d && d < addDays(e.date, n(e.days)))).forEach(e => out.push({ kind:"event", ref:e, time: e.start || null, endTime: e.end || null, title: e.title, where: e.where, desc: e.notes, guests: e.guests, menu: eventMenu(r, e), quoteId: e.quoteId, photos: e.photos || [], color:"#1F6F5C", src:"Added here" }));
   r.specials.filter(sp => specialOn(sp, d)).forEach(sp => out.push({ kind:"special", ref:sp, long: isLongSpecial(sp), title: sp.title, desc: sp.desc, price: sp.price, color:"#D99A1E", src: (sp.kind === "drink" ? "Drink special" : "Food special") + (isLongSpecial(sp) ? ", " + (sp.start ? nice(sp.start) : "") + (sp.end ? " to " + nice(sp.end) : " on") : "") }));
   if ((r.dayNotes || {})[d]) out.push({ kind:"note", title: r.dayNotes[d], color:"#8A8577", src:"Schedule note" });
   return out.sort((a, b) => ({ special:0, note:1 }[a.kind] ?? 2) - ({ special:0, note:1 }[b.kind] ?? 2) || (a.time || "00").localeCompare(b.time || "00"));
@@ -5876,12 +5887,14 @@ async function flyerCommit(r, holder, back, fill, d, rows, draftThem){
   rows = rows.filter(x => !x.done);
   const fresh = rows.filter(x => !x.match);
   rows.filter(x => x.match).forEach(x => { if (!holder.menu.some(m => m.type === "item" && m.refId === x.match.id)) holder.menu.push({ type:"item", refId: x.match.id, name: x.match.name, qty: x.per || 1, per: x.total ? "total" : "guest" }); });
+  (d.items || []).forEach(it => { if (n(it.largePrice) > 0){ const m = holder.menu.find(y => String(y.name || "").trim().toLowerCase() === String(it.name || "").trim().toLowerCase()); if (m) m.sizes = { large: n(it.largePrice) }; } });
   r.ideas = r.ideas || [];
   const made = fresh.map(x => { const idea = { id: uid("idea"), stage:"event", eventOnly: true, from:"flyer", saved: today(), notes: [],
       draft: { name: x.name.trim(), kind: x.kind, section:"Event", desc: x.desc, price: null, servings: 1, est: {}, lines: [] } };
     if (x.asIs){ const su = flyerSupply(r, x.name); if (su) idea.draft.lines = [{ s: su.id, label: x.name, qty: 1, unit: su.unit, have: true }]; }
     idea.asIs = !!x.asIs;
     r.ideas.push(idea); holder.menu.push({ type:"idea", refId: idea.id, name: idea.draft.name, qty: x.per || 1, per: x.total ? "total" : "guest" }); return idea; });
+  (d.items || []).forEach(it => { if (n(it.largePrice) > 0){ const m = holder.menu.find(y => String(y.name || "").trim().toLowerCase() === String(it.name || "").trim().toLowerCase()); if (m) m.sizes = { large: n(it.largePrice) }; } });
   save();
   let missing = made.length;
   if (draftThem && made.length){
@@ -5914,9 +5927,10 @@ function eventPlanPrompt(r, menuNow, holder, t){
       "\nRules: keep everything already on this event's menu. Use items from their menu with the exact names when they fit. Only add new items the owner asks for or that clearly belong. " +
       "If guests order or choose (a booth, expo, counter, menu board), style is \"pick\" and give \"total\": how many servings to make, based on how many people will actually buy (not everyone who walks by), with a little extra for best sellers. " +
       "If every guest gets each item (a banquet, plated or buffet meal), style is \"set\" and give \"perGuest\". Be realistic and say why briefly." +
-      "\nReturn ONLY JSON: {\"title\": string or \"\", \"date\": \"YYYY-MM-DD\" or \"\", \"start\": \"HH:MM\" or \"\", \"guests\": number or null, \"where\": string or \"\", \"style\": \"pick\" or \"set\", " +
-      "\"items\": [{\"name\": string, \"desc\": string or \"\", \"kind\": \"food\" or \"drink\", \"asIs\": true if bought and sold as it comes (bottled drinks, a banana), \"total\": number or null, \"perGuest\": number or null, \"price\": what to charge each if it is sold and not on their menu (use the owner's prices if given), else null, \"why\": under 12 words}], " +
-      "\"tips\": [up to 4 short, practical tips for this event: expected sales, what to prep ahead, what runs out], \"estimate\": one sentence on how you got the amounts (people, share who buy, items each)}";
+      " If the event runs more than one day, \"total\" is for all days together and \"guests\" is people per day." +
+      "\nReturn ONLY JSON: {\"title\": string or \"\", \"date\": \"YYYY-MM-DD\" or \"\", \"start\": \"HH:MM\" or \"\", \"days\": how many days it runs (1 if not said), \"guests\": number or null, \"where\": string or \"\", \"style\": \"pick\" or \"set\", " +
+      "\"items\": [{\"name\": string, \"desc\": string or \"\", \"kind\": \"food\" or \"drink\", \"asIs\": true if bought and sold as it comes (bottled drinks, a banana), \"total\": number or null, \"perGuest\": number or null, \"price\": what to charge each if it is sold and not on their menu (use the owner's prices if given; the small size if it has sizes), else null, \"largePrice\": the large size price if it comes in sizes, else null, \"largeShare\": percent expected to sell as large if it has sizes, else null, \"why\": under 12 words}], " +
+      "\"supplies\": [to-go containers, lids, cups, utensils and napkins the items need (unless the owner says they have them): {\"name\": what to buy, \"for\": \"food\", \"drinks\", \"all\" or a list of item names, \"perItem\": how many per item sold, \"pack\": how many in a case, \"price\": typical case price, \"from\": which of their suppliers}], \"tips\": [up to 4 short, practical tips for this event: expected sales, what to prep ahead, what runs out], \"estimate\": one sentence on how you got the amounts (people, share who buy, items each)}";
 }
 /* ---------- Plan it with AI: describe the event in plain words; the AI picks the menu and how many of each, then the usual check screen ---------- */
 function eventAIPlan(r, holder, back, fill){
@@ -5961,13 +5975,16 @@ function eventQuickPlan(r, day){
       e.guests = n(d.guests) || null; e.where = String(d.where || "");
       e.notes = [t, d.estimate ? "AI estimate: " + d.estimate : ""].filter(Boolean).join("\n\n");
       e.aiTips = (d.tips || []).map(String).slice(0, 4);
-      const pick = d.style !== "set", holder = { menu: e.menu, quoteId: null, guests: e.guests };
+      e.days = Math.max(1, Math.min(7, Math.round(n(d.days)) || 1)); e.supplies = planSupplies(r, d.supplies);
+      const shares = (d.items || []).map(x => n(x.largeShare)).filter(v => v > 0); e.largeShare = shares.length ? Math.round(shares.reduce((a, b) => a + b, 0) / shares.length) : null;
+      const pick = d.style !== "set", holder = { menu: e.menu, quoteId: null, guests: e.guests, days: e.days };
       const rows = d.items.map(x => ({ name: String(x.name || "").trim(), desc: String(x.desc || ""), kind: x.kind === "drink" ? "drink" : "food", asIs: !!x.asIs,
         per: pick ? Math.max(1, Math.round(n(x.total) || 1)) : (n(x.perGuest) > 0 ? n(x.perGuest) : 1), total: pick, price: n(x.price) || null })).filter(x => x.name);
       rows.forEach(x => { x.match = flyerMatch(r, x.name); });
       r.events = (r.events || []).concat([e]); if (typeof EVV !== "undefined") EVV.day = e.date; save();
       await flyerCommit(r, holder, () => {
         e.menu = holder.menu.filter(x => n(x.qty) > 0);
+        if (!pick) e.menu.forEach(x => { if (x.per === "guest") x.qty = x.qty * e.days; });
         rows.filter(x => x.price && !x.match).forEach(x => { const m = e.menu.find(y => y.type === "idea" && y.name === x.name); const idea = m && (r.ideas || []).find(i => i.id === m.refId); if (idea) idea.draft.price = x.price; });
         save(); render();
         eventEstimate(r, e);
@@ -5980,28 +5997,82 @@ function eventQuickPlan(r, day){
     el("p",{class:"mini", text:"The more it knows, the better the numbers: what kind of event, the day and hours, how many people, what you're serving or selling and at what price, and how it went last time."}),
     box, el("div",{class:"row", style:"justify-content:flex-end;margin-top:8px"}, goBtn), status], []);
 }
-// The money side of an event: what it could bring in, what the food costs, what's left. Then the vendor order below it.
+/* ---------- Event extras: days, small and large sizes, to-go supplies, prep per day ---------- */
+const EV_LARGE = 1.5;   // a large uses 1.5 times the food of a small
+const evShare = e => (n(e.largeShare) > 0 ? n(e.largeShare) : 40) / 100;
+// The AI's to-go supply list, matched to the owner's own disposables where it can be.
+function planSupplies(r, list){
+  const disp = Object.values(r.supplies || {}).filter(su => !su.altOf && UNITS[su.unit] && UNITS[su.unit][0] === "c" && n(su.price) > 0);
+  return (list || []).filter(x => x && x.name).slice(0, 12).map(x => {
+    const nm = String(x.name).trim(), fo = Array.isArray(x.for) ? x.for.map(String) : ["food","drinks","all"].includes(x.for) ? x.for : "all";
+    const su = disp.map(o => ({ o, k: simScore(supName(o), nm) })).filter(o => o.k >= 0.72).sort((p, q) => q.k - p.k).map(o => o.o)[0];
+    return su ? { name: nm, s: su.id, per: n(x.perItem) || 1, for: fo }
+      : { name: nm, per: n(x.perItem) || 1, for: fo, est: { name: nm, unit:"each", caseQty: Math.max(1, Math.round(n(x.pack) || 100)), price: Math.round((n(x.price) || 0) * 100) / 100, supplier: String(x.from || ""), estimated: true } }; });
+}
+const evSupFor = p => Array.isArray(p.for) ? p.for.join(", ") : p.for === "food" ? "each food item" : p.for === "drinks" ? "each drink" : "everything sold";
+// The event's food entries (sized ones use more food), plus one entry per to-go supply that follows the food counts.
+function eventEntriesPlus(r, e){
+  const base = eventEntries(r, e), share = evShare(e);
+  base.forEach(x => { const m = (e.menu || []).find(y => String(y.name || "").trim().toLowerCase() === String(x.name).trim().toLowerCase());
+    if (m && m.sizes && n(m.sizes.large) > 0){ x.sized = m.sizes; x.portions = (n(x.portions) || 1) / ((1 - share) + share * EV_LARGE); } });
+  const food = base.slice();
+  (e.supplies || []).forEach((p, i) => {
+    const sups = Object.assign({}, r.supplies); let sid = p.s;
+    if (!sid || !r.supplies[sid]){ if (!p.est) return; sid = "pk" + i + "-" + e.id; sups[sid] = Object.assign({ id: sid }, p.est); }
+    const su = sups[sid], unit = UNITS[su.unit] && UNITS[su.unit][0] === "c" ? su.unit : "each";
+    const linked = () => food.filter(x => p.for === "all" || (p.for === "food" && x.unitWord !== "drinks") || (p.for === "drinks" && x.unitWord === "drinks") || (Array.isArray(p.for) && p.for.some(nm => nm.toLowerCase() === String(x.name).toLowerCase())));
+    base.push({ key:"pk:" + i, name:"To-go: " + p.name, pkg: true, lines:[{ s: sid, qty: 1, unit }], portions: 1, sups, unitWord:"each",
+      get qty(){ return Math.ceil(linked().reduce((t, x) => t + n(x.qty), 0) * (n(p.per) || 1)); }, set qty(v){} });
+  });
+  return base;
+}
+// The to-go supply list on the event editor: remove any, or add one of your own supplies.
+function evSuppliesBox(r, holder){
+  holder.supplies = holder.supplies || [];
+  const box = el("div",{class:"ev-sup"});
+  const draw = () => box.replaceChildren(el("h3",{style:"margin:10px 0 6px", text:"To-go supplies"}),
+    holder.supplies.length ? el("ul",{class:"ev-sup-l"}, holder.supplies.map((p, i) => el("li",null,
+      el("span",null, el("b",{text: p.s && r.supplies[p.s] ? supName(r.supplies[p.s]) : p.name}), el("span",{class:"mini", text: "  " + (n(p.per) || 1) + " for " + evSupFor(p)}), p.est ? el("span",{class:"pill warn", style:"margin-left:6px", text:"estimate"}) : null),
+      el("button",{class:"btn quiet lab-x", type:"button", text:"\u00d7", "aria-label":"Remove " + p.name, onclick:() => { holder.supplies.splice(i, 1); draw(); }})))) : el("p",{class:"mini", style:"margin:0", text:"None yet. Plan it with AI adds bowls, cups, lids and utensils, or add your own."}),
+    (() => { const opts = Object.values(r.supplies || {}).filter(su => !su.altOf && UNITS[su.unit] && UNITS[su.unit][0] === "c").sort((a, b) => supName(a).localeCompare(supName(b)));
+      const sel = el("select",{class:"inp", style:"margin-top:6px"}, el("option",{value:"", text:"+ Add a supply for every item sold\u2026"}), opts.map(su => el("option",{value: su.id, text: supName(su) + (su.supplier ? " (" + su.supplier + ")" : "")})));
+      sel.onchange = () => { const su = r.supplies[sel.value]; if (su){ holder.supplies.push({ name: supName(su), s: su.id, per: 1, for:"all" }); draw(); } };
+      return sel; })());
+  draw(); return box;
+}
+// The money side of an event: what it could bring in, what the food and to-go supplies cost, what's left. Then the vendor order below it.
 function eventEstimate(r, e){
-  const ents = eventEntries(r, e);
-  if (!ents.length) return toast("Add a menu to this event first.");
-  const priceOf = x => { if (x.key.startsWith("i:")){ const it = r.items[x.key.slice(2)]; return it ? n(it.price) : 0; }
+  const ents = eventEntriesPlus(r, e);
+  if (!ents.some(x => !x.pkg)) return toast("Add a menu to this event first.");
+  const days = Math.max(1, n(e.days) || 1), share = evShare(e);
+  const basePrice = x => { if (x.key.startsWith("i:")){ const it = r.items[x.key.slice(2)]; return it ? n(it.price) : 0; }
     const idea = (r.ideas || []).find(i => "d:" + i.id === x.key); return idea ? n(idea.draft.price) || (idea.asIs ? 0 : labStats(idea.draft, r).price) : 0; };
+  const priceOf = x => x.pkg ? 0 : x.sized ? (1 - share) * basePrice(x) + share * n(x.sized.large) : basePrice(x);
   const est = list => {
     const res = orderNeeds(list, r, {}), all = res.vendors.flatMap(v => res.groups[v]);
-    const food = all.reduce((t, x) => t + x.used, 0), buy = all.filter(x => !x.have).reduce((t, x) => t + x.cost, 0);
-    const sales = list.reduce((t, x) => t + n(x.qty) * priceOf(x), 0), noPrice = list.filter(x => n(x.qty) && !priceOf(x)).map(x => x.name);
-    const g = n(e.guests);
+    const isPkg = x => x.recipes.every(nm => /^To-go: /.test(nm));
+    const food = all.filter(x => !isPkg(x)).reduce((t, x) => t + x.used, 0), pkg = all.filter(isPkg).reduce((t, x) => t + x.used, 0), buy = all.filter(x => !x.have).reduce((t, x) => t + x.cost, 0);
+    const sold = list.filter(x => !x.pkg), sales = sold.reduce((t, x) => t + n(x.qty) * priceOf(x), 0), noPrice = sold.filter(x => n(x.qty) && !priceOf(x)).map(x => x.name);
+    const count = sold.reduce((t, x) => t + n(x.qty), 0), g = n(e.guests);
+    const sizeSel = sold.some(x => x.sized) ? (() => { const sl = el("select",{class:"inp", style:"width:auto;min-height:36px;padding:4px 8px", "aria-label":"Share sold as large"}, [20,30,40,50,60,70].map(v => el("option",{value:v, text:v + "%"})));
+      sl.value = String(Math.round(share * 100 / 10) * 10); sl.onchange = () => { e.largeShare = n(sl.value); save(); eventEstimate(r, e); }; return el("label",{class:"row mini", style:"gap:6px"}, "Sold as large:", sl); })() : null;
+    const prep = all.filter(x => !isPkg(x)).sort((p, q) => q.used - p.used).slice(0, 10);
     return el("div",{class:"ev-est"},
-      el("div",{class:"spread"}, el("h3",{style:"margin:0", text:"Event estimate"}), el("span",{class:"mini", text: list.reduce((t, x) => t + n(x.qty), 0) + " servings" + (g ? " for about " + g + " people" : "")})),
-      el("div",{class:"os-money"},
-        el("div",null, el("span",{text:"Sales if it all sells"}), el("b",{text:$$(sales)}), el("small",{text: noPrice.length ? "no price yet: " + noPrice.slice(0, 3).join(", ") : "at your menu prices"})),
-        el("div",null, el("span",{text:"Food and drink cost"}), el("b",{text:$$(food)}), el("small",{text: sales ? pc(food / sales) + " of sales" : "what the recipes use"})),
-        el("div",{class:"main"}, el("span",{text:"Left after food"}), el("b",{text:$$(sales - food)}), el("small",{text:"before staff and supplies like cups and boxes"}))),
+      el("div",{class:"spread"}, el("h3",{style:"margin:0", text:"Event estimate"}), el("span",{class:"mini", text: count + " items" + (days > 1 ? " over " + days + " days" : "") + (g ? " for about " + g + " people" + (days > 1 ? " a day" : "") : "")}), sizeSel),
+      el("div",{class:"os-money ev-money"},
+        el("div",null, el("span",{text:"Sales if it all sells"}), el("b",{text:$$(sales)}), el("small",{text: noPrice.length ? "no price yet: " + noPrice.slice(0, 3).join(", ") : "at your prices"})),
+        el("div",null, el("span",{text:"Food and drink"}), el("b",{text:$$(food)}), el("small",{text: sales ? pc(food / sales) + " of sales" : "what the recipes use"})),
+        el("div",null, el("span",{text:"To-go supplies"}), el("b",{text:$$(pkg)}), el("small",{text: (e.supplies || []).length ? "bowls, cups, lids, utensils" : "none added"})),
+        el("div",{class:"main"}, el("span",{text:"Left after both"}), el("b",{text:$$(sales - food - pkg)}), el("small",{text:"before staff and booth fees"}))),
       el("p",{class:"mini", style:"margin:8px 0 0", text:"You'll spend about " + $$(buy) + " on the order below, because vendors sell by the case. Leftovers go back on your shelves."}),
       (e.aiTips || []).length ? el("div",{class:"coachtip", style:"margin-top:10px"}, el("b",{text:"\u2728 Tips for this event"}), el("ul",{style:"margin:6px 0 0;padding-left:18px"}, e.aiTips.map(t => el("li",{text:t})))) : null,
-      el("p",{class:"mini", style:"margin:8px 0 0", text:"Change any amount in the Plan above and everything updates. To change the menu, close this and tap Edit on the event."}));
+      el("details",{class:"ev-prep"}, el("summary",null, "Prep " + (days > 1 ? "each day" : "list")),
+        el("div",{class:"ev-prep-g"},
+          el("div",null, el("b",{text:"Make" + (days > 1 ? " each day" : "")}), el("ul",null, sold.filter(x => n(x.qty)).map(x => el("li",{text: Math.ceil(n(x.qty) / days) + " " + x.name + (x.sized ? " (" + Math.round((1 - share) * 100) + "% small, " + Math.round(share * 100) + "% large)" : "")})))),
+          el("div",null, el("b",{text:"Main ingredients" + (days > 1 ? " each day" : "")}), el("ul",null, prep.map(x => el("li",{text: supName(x.su) + ": " + kitchenAmt(x.amt / days, x.su.unit)})))))),
+      el("p",{class:"mini", style:"margin:8px 0 0", text:"Change any amount in the Plan above and everything updates, to-go supplies too. To change the menu or supplies, close this and tap Edit on the event."}));
   };
-  openOrderSummary(ents, "Estimate and order: " + e.title + (e.date ? " (" + nice(e.date) + ")" : ""), est);
+  openOrderSummary(ents, "Estimate and order: " + e.title + (e.date ? " (" + nice(e.date) + (days > 1 ? ", " + days + " days" : "") + ")" : ""), est);
 }
 /* ---------- Menus on events: chosen items, or a linked event quote; bookings get a "plan" stored here ---------- */
 const bookingKey = e => e.date + "|" + (e.time || "") + "|" + e.title;
@@ -6139,16 +6210,16 @@ function editEvent(r, ev, day, draft){
   const e = Object.assign({ id: uid("ev"), title:"", date: day || localDay(new Date()), start:"", end:"", where:"", guests:"", notes:"" }, ev || {}, draft || {});
   const f = { title: el("input",{class:"inp", value:e.title, placeholder:"e.g. Smith birthday party, Live music, Closing at 2"}), date: el("input",{class:"inp", type:"date", value:e.date}),
     start: el("input",{class:"inp", type:"time", value:e.start || ""}), end: el("input",{class:"inp", type:"time", value:e.end || ""}), where: el("input",{class:"inp", value:e.where || "", placeholder:"e.g. Back room"}),
-    guests: el("input",{class:"inp", type:"number", min:"0", value:e.guests || ""}), notes: el("textarea",{class:"inp", rows:"3", placeholder:"What the staff should know"}) }; f.notes.value = e.notes || "";
-  const mh = { menu: JSON.parse(JSON.stringify(e.menu || [])), quoteId: e.quoteId || null, guests: n(e.guests) }, ph = { photos: (e.photos || []).slice() };
+    guests: el("input",{class:"inp", type:"number", min:"0", value:e.guests || ""}), days: el("input",{class:"inp", type:"number", min:"1", max:"7", value:e.days || 1}), notes: el("textarea",{class:"inp", rows:"3", placeholder:"What the staff should know"}) }; f.notes.value = e.notes || "";
+  const mh = { menu: JSON.parse(JSON.stringify(e.menu || [])), quoteId: e.quoteId || null, guests: n(e.guests), supplies: JSON.parse(JSON.stringify(e.supplies || [])), largeShare: e.largeShare || null }, ph = { photos: (e.photos || []).slice() };
   f.guests.oninput = () => { mh.guests = n(f.guests.value); };
-  const back = () => editEvent(r, ev, day, { title: f.title.value, date: f.date.value || e.date, start: f.start.value, end: f.end.value, where: f.where.value, guests: f.guests.value, notes: f.notes.value, menu: mh.menu, quoteId: mh.quoteId, photos: ph.photos });
-  openDlg(ev ? "Edit event" : "New event", [fld("What", f.title), el("div",{class:"g3"}, fld("Day", f.date), fld("Starts", f.start), fld("Ends", f.end)), el("div",{class:"g2"}, fld("Where", f.where), fld("Guests", f.guests)),
-    el("h3",{style:"margin:6px 0", text:"Menu"}), menuPicker(r, mh, back, d => { if (d.title && !f.title.value.trim()) f.title.value = d.title; if (!ev && /^\d{4}-\d\d-\d\d$/.test(d.date || "")) f.date.value = d.date; if (/^\d\d:\d\d$/.test(d.start || "") && !f.start.value) f.start.value = d.start; if (n(d.guests) && !n(f.guests.value)){ f.guests.value = n(d.guests); mh.guests = n(d.guests); } if (d.where && !f.where.value.trim()) f.where.value = d.where; }), fld("Notes for staff", f.notes), el("h3",{style:"margin:10px 0 6px", text:"Photos"}), eventPhotoBox(ph, e.title || "Event")],
+  const back = () => editEvent(r, ev, day, { title: f.title.value, date: f.date.value || e.date, start: f.start.value, end: f.end.value, where: f.where.value, guests: f.guests.value, notes: f.notes.value, menu: mh.menu, quoteId: mh.quoteId, photos: ph.photos, days: f.days.value, supplies: mh.supplies, largeShare: mh.largeShare });
+  openDlg(ev ? "Edit event" : "New event", [fld("What", f.title), el("div",{class:"g3"}, fld("Day", f.date), fld("Starts", f.start), fld("Ends", f.end)), el("div",{class:"g3"}, fld("Where", f.where), fld("Guests (a day)", f.guests), fld("Days", f.days)),
+    el("h3",{style:"margin:6px 0", text:"Menu"}), menuPicker(r, mh, back, d => { if (d.title && !f.title.value.trim()) f.title.value = d.title; if (!ev && /^\d{4}-\d\d-\d\d$/.test(d.date || "")) f.date.value = d.date; if (/^\d\d:\d\d$/.test(d.start || "") && !f.start.value) f.start.value = d.start; if (n(d.guests) && !n(f.guests.value)){ f.guests.value = n(d.guests); mh.guests = n(d.guests); } if (d.where && !f.where.value.trim()) f.where.value = d.where; if (n(d.days) > 1 && n(f.days.value) <= 1) f.days.value = Math.min(7, Math.round(n(d.days))); if ((d.supplies || []).length && !mh.supplies.length) mh.supplies = planSupplies(r, d.supplies); const sh = (d.items || []).map(x => n(x.largeShare)).filter(v => v > 0); if (sh.length) mh.largeShare = Math.round(sh.reduce((a, b) => a + b, 0) / sh.length); }), evSuppliesBox(r, mh), fld("Notes for staff", f.notes), el("h3",{style:"margin:10px 0 6px", text:"Photos"}), eventPhotoBox(ph, e.title || "Event")],
     [ev ? el("button",{class:"btn danger", text:"Delete", onclick:() => { if (!confirm("Delete this event?")) return; r.events = r.events.filter(x => x.id !== e.id); save(); dlg.close(); }}) : el("span"),
      el("button",{class:"btn quiet evd-vbtn", text:"Vendor order", title:"Saves the event, then shows what to order from each vendor", onclick:ev2 => { ev2.target.parentElement.querySelector(".btn.primary").click(); const sv = r.events.find(x => x.id === e.id); if (sv && !dlg.open){ render(); if (eventMenu(r, sv).length) eventOrder(r, sv); else toast("Add a menu to this event first."); } }}),
      el("button",{class:"btn primary", text:"Save", onclick:() => { if (!f.title.value.trim()) return f.title.focus();
-       Object.assign(e, { title: f.title.value.trim(), date: f.date.value || e.date, start: f.start.value || null, end: f.end.value || null, where: f.where.value.trim(), guests: n(f.guests.value) || null, notes: f.notes.value.trim(), menu: mh.menu.filter(x => n(x.qty) > 0), quoteId: mh.quoteId || null, photos: ph.photos });
+       Object.assign(e, { title: f.title.value.trim(), date: f.date.value || e.date, start: f.start.value || null, end: f.end.value || null, where: f.where.value.trim(), guests: n(f.guests.value) || null, notes: f.notes.value.trim(), menu: mh.menu.filter(x => n(x.qty) > 0), quoteId: mh.quoteId || null, photos: ph.photos, supplies: mh.supplies || [], days: Math.max(1, Math.min(7, Math.round(n(f.days.value)) || 1)), largeShare: mh.largeShare || null });
        r.events = r.events.filter(x => x.id !== e.id).concat([e]); EVV.day = e.date; save(); dlg.close(); }})]);
 }
 function editSpecial(r, sp, day){
