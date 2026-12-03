@@ -1704,6 +1704,8 @@ body.gated aside .acctrow, body.gated aside .qsearch, body.gated aside #userbox,
 
 .evd-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.evd-btns .btn{flex:1 1 220px}
 .evd-est{margin:-2px 0 8px}
+.plan-file{margin-top:8px}.plan-file-btn{width:100%;justify-content:center}
+.plan-file-on{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px dashed var(--line);border-radius:10px;padding:8px 12px}
 .ev-money{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:700px){.ev-money{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ev-sup-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -2237,7 +2239,7 @@ function dutyChecksCached(from, to){
   if (hit && Date.now() - hit.at < 60000) return hit.p;
   const p = sb.rpc("duty_checks_list", { p_account: ACCT.id, p_from: from, p_to: to }); DCL.set(k, { at: Date.now(), p }); return p;
 }
-const APP_VERSION = "Dec 3, 2026 \u00b7 Event planner: supplies, sizes, days, prep";
+const APP_VERSION = "Dec 3, 2026 \u00b7 AI planner reads flyers";
 
 /* ================= Install the app on a phone (home-screen icon, opens full screen) ================= */
 let INSTALL_EVT = null;
@@ -5932,26 +5934,41 @@ function eventPlanPrompt(r, menuNow, holder, t){
       "\"items\": [{\"name\": string, \"desc\": string or \"\", \"kind\": \"food\" or \"drink\", \"asIs\": true if bought and sold as it comes (bottled drinks, a banana), \"total\": number or null, \"perGuest\": number or null, \"price\": what to charge each if it is sold and not on their menu (use the owner's prices if given; the small size if it has sizes), else null, \"largePrice\": the large size price if it comes in sizes, else null, \"largeShare\": percent expected to sell as large if it has sizes, else null, \"why\": under 12 words}], " +
       "\"supplies\": [to-go containers, lids, cups, utensils and napkins the items need (unless the owner says they have them): {\"name\": what to buy, \"for\": \"food\", \"drinks\", \"all\" or a list of item names, \"perItem\": how many per item sold, \"pack\": how many in a case, \"price\": typical case price, \"from\": which of their suppliers}], \"tips\": [up to 4 short, practical tips for this event: expected sales, what to prep ahead, what runs out], \"estimate\": one sentence on how you got the amounts (people, share who buy, items each)}";
 }
+// A flyer or menu to send along with the description (photo, PDF or text file).
+function planFile(){
+  const st = { f: null }, input = el("input",{type:"file", accept:"image/*,.pdf,.txt", hidden:""});
+  const wrap = el("div",{class:"plan-file"});
+  const draw = () => wrap.replaceChildren(st.f
+    ? el("div",{class:"plan-file-on"}, el("span",null, "\ud83d\udcc4 ", el("b",{text: st.f.name})), el("button",{class:"linkbtn", type:"button", text:"Remove", onclick:() => { st.f = null; draw(); }}))
+    : el("label",{class:"btn quiet plan-file-btn"}, "\ud83d\udcc4 Add your menu or flyer (photo or PDF)", input));
+  input.onchange = () => { const f = input.files && input.files[0]; input.value = ""; if (f){ st.f = f; draw(); } };
+  draw();
+  return { el: wrap, get: () => st.f };
+}
+const FILE_NOTE = "\nThe attached file is their menu, flyer or order for this event. Use its items and prices; if it shows sizes, use them.";
+async function planAsk(r, menuNow, holder, t, f){
+  if (f && (/\.txt$/i.test(f.name) || f.type === "text/plain")) return aiJSON(eventPlanPrompt(r, menuNow, holder, (t ? t + "\n\n" : "") + "Their menu or flyer:\n" + (await f.text()).slice(0, 12000)), null, { maxTokens: 4000 });
+  return aiJSON(eventPlanPrompt(r, menuNow, holder, t || "(see the attached menu or flyer)") + (f ? FILE_NOTE : ""), f || null, { maxTokens: 4000 });
+}
 /* ---------- Plan it with AI: describe the event in plain words; the AI picks the menu and how many of each, then the usual check screen ---------- */
 function eventAIPlan(r, holder, back, fill){
   const box = el("textarea",{class:"inp", rows:"6", placeholder:"e.g. Wellington business expo Saturday Dec 13, 8am to 2pm. About 400 people walk through. We're selling power bowls, grab & go and drinks from our booth. Last year we sold out of bowls by noon."});
   try { box.value = sessionStorage.getItem("evAIplan") || ""; } catch(e){}
   box.oninput = () => { try { sessionStorage.setItem("evAIplan", box.value); } catch(e){} };
-  const status = el("div"), goBtn = el("button",{class:"btn primary", type:"button", text:"✨ Plan it"});
+  const pf = planFile(), status = el("div"), goBtn = el("button",{class:"btn primary", type:"button", text:"✨ Plan it"});
   const menuNow = eventMenu(r, holder);
   goBtn.onclick = async () => {
-    const t = box.value.trim(); if (!t) return box.focus();
+    const t = box.value.trim(), f = pf.get(); if (!t && !f) return box.focus();
     goBtn.disabled = true; status.replaceChildren(el("div",{class:"spin"}), el("p",{style:"text-align:center", text:"Planning the menu and amounts…"}));
-    const prompt = eventPlanPrompt(r, menuNow, holder, t);
-    try { const d = await aiJSON(prompt, null, { maxTokens: 4000 });
+    try { const d = await planAsk(r, menuNow, holder, t, f);
       if (!(d.items || []).length) throw { code:"none" };
       flyerReview(r, holder, back, fill, d);
-    } catch(e){ goBtn.disabled = false; status.replaceChildren(el("div",{class:"msg bad", text: aiProblem(e) || "Couldn't plan that right now. Add a little more detail and try again."})); }
+    } catch(e){ goBtn.disabled = false; status.replaceChildren(el("div",{class:"msg bad", text: e && e.code === "too_big" ? "That file is over 4 MB. Try a smaller photo or a shorter PDF." : aiProblem(e) || "Couldn't plan that right now. Add a little more detail and try again."})); }
   };
   openDlg("Plan it with AI", [
     el("p",{class:"lead", text:"Tell it about the event in your own words: what kind, when, how many people, what you're serving or selling, and anything from last time. It suggests the menu and how many of each to make. You check everything before the order is built."}),
     menuNow.length ? el("p",{class:"mini", text:"Already on this event: " + menuNow.map(x => x.name).join(", ") + ". It will keep these and set amounts."}) : null,
-    box, el("div",{class:"row", style:"justify-content:flex-end;margin-top:8px"}, goBtn), status],
+    box, pf.el, el("div",{class:"row", style:"justify-content:flex-end;margin-top:8px"}, goBtn), status],
     [el("button",{class:"btn quiet", text:"Back to the event", onclick:() => back()}), el("span")]);
 }
 
@@ -5960,14 +5977,14 @@ function eventQuickPlan(r, day){
   const box = el("textarea",{class:"inp", rows:"7", placeholder:"e.g. Wellington business expo Sat Dec 13, 8am to 2pm, about 400 people walk through. Our booth sells power bowls (small $8, large $13), fruit cups, parfaits, eggs, bagels, coffee, Gatorade and water. Last year bowls sold out by noon."});
   try { box.value = sessionStorage.getItem("evQuick") || ""; } catch(e){}
   box.oninput = () => { try { sessionStorage.setItem("evQuick", box.value); } catch(e){} };
-  const status = el("div"), goBtn = el("button",{class:"btn primary", type:"button", text:"\u2728 Plan it and build the order"});
+  const pf = planFile(), status = el("div"), goBtn = el("button",{class:"btn primary", type:"button", text:"\u2728 Plan it and build the order"});
   goBtn.onclick = async () => {
-    const t = box.value.trim(); if (!t) return box.focus();
+    const t = box.value.trim(), f = pf.get(); if (!t && !f) return box.focus();
     goBtn.disabled = true; box.disabled = true;
     status.replaceChildren(el("div",{class:"spin"}), el("p",{style:"text-align:center", text:"Planning the menu and how many of each\u2026"}));
     const e = { id: uid("ev"), title:"", date: day || localDay(new Date()), start:"", end:"", where:"", guests:null, notes:"", menu: [] };
     try {
-      const d = await aiJSON(eventPlanPrompt(r, [], {}, t), null, { maxTokens: 4000 });
+      const d = await planAsk(r, [], {}, t, f);
       if (!(d.items || []).length) throw { code:"none" };
       e.title = String(d.title || "").trim() || "Event";
       if (/^\d{4}-\d\d-\d\d$/.test(d.date || "")) e.date = d.date;
@@ -5990,12 +6007,12 @@ function eventQuickPlan(r, day){
         eventEstimate(r, e);
       }, () => {}, d, rows, true);
     } catch(err){ goBtn.disabled = false; box.disabled = false; r.events = (r.events || []).filter(x => x.id !== e.id);
-      status.replaceChildren(el("div",{class:"msg bad", text: aiProblem(err) || "Couldn't plan that right now. Add a little more detail (what you're serving and about how many people) and try again."})); }
+      status.replaceChildren(el("div",{class:"msg bad", text: err && err.code === "too_big" ? "That file is over 4 MB. Try a smaller photo or a shorter PDF." : aiProblem(err) || "Couldn't plan that right now. Add a little more detail (what you're serving and about how many people) and try again."})); }
   };
   openDlg("Plan an event with AI", [
     el("p",{class:"lead", text:"Describe the event and your idea in your own words. It makes the event, works out the menu and how many of each to make, costs it, and gives you everything to order by vendor."}),
-    el("p",{class:"mini", text:"The more it knows, the better the numbers: what kind of event, the day and hours, how many people, what you're serving or selling and at what price, and how it went last time."}),
-    box, el("div",{class:"row", style:"justify-content:flex-end;margin-top:8px"}, goBtn), status], []);
+    el("p",{class:"mini", text:"The more it knows, the better the numbers: what kind of event, the day and hours, how many people, what you're serving or selling and at what price, and how it went last time. You can also add your menu or flyer, and it uses those items and prices."}),
+    box, pf.el, el("div",{class:"row", style:"justify-content:flex-end;margin-top:8px"}, goBtn), status], []);
 }
 /* ---------- Event extras: days, small and large sizes, to-go supplies, prep per day ---------- */
 const EV_LARGE = 1.5;   // a large uses 1.5 times the food of a small
