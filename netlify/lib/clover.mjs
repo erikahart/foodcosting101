@@ -49,7 +49,7 @@ export async function cloverDay(env, date) {
   const [pay, emp, ord] = await Promise.all([
     list("payments", [["expand", "tender"], ["expand", "refunds"]], true),
     list("employees", [], false),
-    list("orders", [], true),
+    list("orders", [["expand", "payments"]], true),
   ]);
   if (!pay.ok) {
     if (pay.status === 401 || pay.status === 403) throw new CloverError(502, "Clover refused the API token. Check that it's still active and has Payments read permission.");
@@ -91,8 +91,16 @@ export async function cloverDay(env, date) {
   }
 
   const openOrders = ord.items
-    .filter((o) => (o.total || 0) > 0 && o.paymentState !== "PAID" && o.paymentState !== "REFUNDED" && o.state !== "deleted")
-    .map((o) => ({ time: o.createdTime, employeeId: (o.employee && o.employee.id) || null, employee: nameOf(o.employee && o.employee.id), total: usd(o.total), title: o.title || "" }))
+    // Open = money still owed: the ticket's total minus what's been paid on it. Paid, refunded,
+    // credited and deleted tickets don't count, nor do $0 tickets.
+    .filter((o) => {
+      if ((o.total || 0) <= 0 || o.state === "deleted" || o.deleted) return false;
+      if (["PAID", "REFUNDED", "CREDITED", "PARTIALLY_REFUNDED"].includes(o.paymentState)) return false;
+      const paid = ((o.payments && o.payments.elements) || []).filter((p) => !p.result || p.result === "SUCCESS").reduce((s, p) => s + (p.amount || 0), 0);
+      o._owed = o.total - paid;
+      return o._owed > 1;
+    })
+    .map((o) => ({ time: o.createdTime, employeeId: (o.employee && o.employee.id) || null, employee: nameOf(o.employee && o.employee.id), total: usd(o._owed), title: o.title || "" }))
     .sort((a, b) => b.total - a.total);
   for (const o of openOrders) empRow(o.employeeId).openOrders.push(o);
 
