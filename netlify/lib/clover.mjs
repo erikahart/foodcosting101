@@ -81,8 +81,8 @@ export async function cloverDay(env, date) {
     count++; cashSales += amt; cashTips += tip; cashRefunds += ref;
     e.cashSales += amt; e.cashTips += tip; e.refunds += ref; e.cashCount++;
     const did = (p.device && p.device.id) || "none";
-    if (!byDev.has(did)) byDev.set(did, { id: did, label: did === "none" ? "Unknown device" : "Device ending " + did.replace(/-/g, "").slice(-4).toUpperCase(), cashIn: 0, cashCount: 0 });
-    const d = byDev.get(did); d.cashIn += amt + tip - ref; d.cashCount++;
+    if (!byDev.has(did)) byDev.set(did, { id: did, label: did === "none" ? "Unknown device" : "Device ending " + did.replace(/-/g, "").slice(-4).toUpperCase(), cashIn: 0, cashSales: 0, cashTips: 0, refunds: 0, cashCount: 0 });
+    const d = byDev.get(did); d.cashIn += amt + tip - ref; d.cashSales += amt; d.cashTips += tip; d.refunds += ref; d.cashCount++;
     if (p.cashTendered && p.cashTendered > amt + tip) {
       const ch = { time: p.createdTime, employee: nameOf(eid), amount: usd(amt + tip), tendered: usd(p.cashTendered), change: usd(p.cashTendered - amt - tip) };
       changes.push(ch); e.changes.push(ch);
@@ -107,7 +107,7 @@ export async function cloverDay(env, date) {
     cashIn: usd(cashSales + cashTips - cashRefunds), cardTips: usd(cardTips),
     employees,
     staff: emp.items.filter((e) => !e.deletedTime).map((e) => ({ id: e.id, name: e.name || e.nickname || "" })).filter((e) => e.name),
-    devices: [...byDev.values()].map((d) => ({ ...d, cashIn: usd(d.cashIn) })).sort((a, b) => b.cashIn - a.cashIn),
+    devices: [...byDev.values()].map((d) => ({ ...d, cashIn: usd(d.cashIn), cashSales: usd(d.cashSales), cashTips: usd(d.cashTips), refunds: usd(d.refunds) })).sort((a, b) => b.cashIn - a.cashIn),
     bigChange: changes.sort((a, b) => b.change - a.change).slice(0, 8),
     noTendered, noTenderedTotal: usd(noTenderedTotal),
     openOrders: openOrders.slice(0, 15), openTotal: usd(openOrders.reduce((s, o) => s + o.total * 100, 0)),
