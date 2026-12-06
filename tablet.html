@@ -1113,7 +1113,7 @@ html, body{max-width:100%;overflow-x:hidden}
     m.replaceChildren(...parts, status());
     clearInterval(checkTimer); checkTimer = setInterval(() => { if (location.hash === "#duties") loadChecks(); else clearInterval(checkTimer); }, 60000);
   }
-  function markNav(){ const nd = $("nav-duty"); if (nd) nd.hidden = !!(BOOK && BOOK.dutiesPaused); const hsh = location.hash || "#", home = hsh === "#" || hsh === "#new" || hsh === "#events", rec = !home && !["#sched", "#duties"].includes(hsh);
+  function markNav(){ const nd = $("nav-duty"); if (nd) nd.hidden = !!(BOOK && BOOK.dutiesPaused); const hsh = location.hash || "#", home = hsh === "#" || hsh === "#new" || hsh === "#events" || hsh === "#cash", rec = !home && !["#sched", "#duties"].includes(hsh);
     $("nav-home").setAttribute("aria-current", home ? "page" : "false"); $("nav-rec").setAttribute("aria-current", rec ? "page" : "false");
     $("nav-sched").setAttribute("aria-current", hsh === "#sched" ? "page" : "false"); $("nav-duty").setAttribute("aria-current", hsh === "#duties" ? "page" : "false"); }
   const SEARCH = h("input", { class:"search-big", type:"search", placeholder:"Search recipes or ingredients", "aria-label":"Search recipes", autocomplete:"off" });
