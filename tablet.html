@@ -372,6 +372,18 @@ html, body{max-width:100%;overflow-x:hidden}
 .sec-i{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.75);margin-bottom:8px}
 .sec-btn b{font-family:var(--head);font-weight:800;font-size:1.55rem;line-height:1.05} .sec-s{font-weight:600;opacity:.75;font-size:.95rem}
 .sec-badge{position:absolute;top:12px;right:12px;min-width:28px;height:28px;display:grid;place-items:center;border-radius:999px;background:#B8352A;color:#fff;font-weight:800;font-size:.9rem;padding:0 8px}
+.c-cash{background:#D9EEF0}
+.co-hi{font-family:var(--head);font-weight:800;font-size:1.6rem;margin:0 0 12px}
+.co-f{display:grid;gap:2px;margin:0 0 14px;max-width:440px} .co-f span{font-weight:800;font-size:1.1rem} .co-f small{color:var(--muted)}
+.co-money{font-size:1.5rem;font-weight:700}
+.co-names button{min-height:64px}
+.co-box{border-radius:16px;padding:16px 18px;margin:0 0 14px;max-width:560px} .co-box p{margin:6px 0 0;font-size:1.05rem}
+.co-box.good{background:var(--jade-pale)} .co-box.bad{background:#F7D9D5;color:#5A1712} .co-box.warn{background:var(--warn-soft)}
+.co-big{display:block;font-family:var(--head);font-weight:800;font-size:2rem;line-height:1.1}
+.co-dl{display:grid;grid-template-columns:1fr auto;gap:6px 18px;max-width:560px;margin:0 0 14px;font-size:1.05rem} .co-dl dt{color:var(--ink-2)} .co-dl dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums} .co-dl .tot{border-top:1px solid var(--line);padding-top:6px;font-weight:800;color:var(--ink)}
+.co-why{max-width:560px} .co-why ul{margin:6px 0 0;padding-left:20px} .co-why li{margin:0 0 8px;font-size:1.02rem}
+.linkb{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;font-weight:700}
+@media (prefers-color-scheme: dark){ .c-cash{background:#D9EEF0} .co-box.bad{background:#4A2420;color:#F6D6D1} }
 .c-rec{background:#D6EEE3} .c-sched{background:#DCE6F7} .c-duty{background:#E3F0D9} .c-ev{background:#F6DCE4} .c-new{background:#FBE9B8} .c-low{background:#FCE0C8} .c-build{background:#E7E0F5}
 @media (max-width:640px){
   .sec-grid{grid-template-columns:1fr 1fr;gap:10px} .sec-btn{min-height:120px;padding:14px;border-radius:20px} .sec-btn b{font-size:1.3rem} .sec-i{width:46px;height:46px}
@@ -550,6 +562,7 @@ html, body{max-width:100%;overflow-x:hidden}
     b.append(i, h("span", { class:"bb-t" }, h("b", { text: title }), h("span", { text: sub }))); return b;
   }
   const SEC_ICONS = {"rec": "<svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z\"/><path d=\"M5 17a3 3 0 013-3h11\"/></svg>", "sched": "<svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>", "duty": "<svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M8 12l3 3 5-6\"/></svg>", "ev": "<svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z\"/></svg>", "new": "<svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.9 1.9 0 003.4 0\"/></svg>", "low": "<svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"7\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M22 11v2\"/><path d=\"M6 10v4\"/></svg>", "build": "<svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3\"/><path d=\"M7 15h10\"/></svg>"};
+  SEC_ICONS.cash = "<svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"6\" width=\"19\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2.6\"/><path d=\"M6 9.5v5M18 9.5v5\"/></svg>";
   function sectionButtons(){
     const lows = BOARD.filter(b => b.kind === "low"), newN = (ME ? unseen() : recentChanges(14)).length, today = localDay();
     const evN = itemsOn(today).filter(x => x.kind !== "note").length;
@@ -560,6 +573,7 @@ html, body{max-width:100%;overflow-x:hidden}
       btn("c-rec", "rec", "Recipes", BOOK.items.filter(x => !x.hidden).length + " cards", () => { location.hash = "recipes"; }),
       btn("c-sched", "sched", "Schedule", myToday ? "You're on today" : ME ? "Your shifts" : "Who's working", () => { location.hash = "sched"; }),
       BOOK.dutiesPaused ? null : btn("c-duty", "duty", "Duties", "Today's checklists", () => { location.hash = "duties"; }),
+      btn("c-cash", "cash", "Close out", "Tips and cash", () => { location.hash = "cash"; }),
       btn("c-ev", "ev", "Events", evN ? evN + " today" : "Coming up", () => { location.hash = "events"; }, evN || null),
       btn("c-new", "new", "What's new", newN ? newN + (ME ? " for you" : " this week") : "All caught up", () => { location.hash = "new"; }, newN || null),
       btn("c-low", "low", "Running low", lows.length ? lows.length + " reported" : "Warn a manager", () => boardPicker("low"), lows.length || null),
@@ -1116,11 +1130,136 @@ html, body{max-width:100%;overflow-x:hidden}
     m.replaceChildren(...[meHero(), sellBox, bigEventBanner(), boardStrip(), sectionButtons(), todayBox,
  ].filter(Boolean));
   }
+  // ---------- Close out: servers enter the card tips they took and the cash they're handing in; Clover checks both ----------
+  let CO = null;
+  const r2c = v => Math.round(v * 100) / 100;
+  const usd = v => (v < 0 ? "-$" : "$") + Math.abs(v).toFixed(2);
+  const coTime = ms => { if (!ms) return ""; try { return new Date(ms).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }); } catch(e){ return ""; } };
+  function coReasons(e, x){
+    const a = Math.abs(x.other), out = [], bill = [100,50,20,10,5,1].find(v => Math.abs(a - v) < 0.005);
+    if (x.other < 0){
+      if (e.noTendered > 0) out.push("Too much change. " + e.noTendered + " of your cash tables (" + usd(e.noTenderedTotal) + ") had no amount handed over typed into Clover, so the change was worked out by hand. That's where too much change usually goes out.");
+      if (bill) out.push("A round " + usd(a) + " usually means a bill went back by mistake, or two bills stuck together.");
+      if ((e.changes || [])[0]){ const c = e.changes[0]; out.push("Biggest change you gave: " + usd(c.change) + " back from " + usd(c.tendered) + " at " + coTime(c.time) + ". If the amount handed over was typed wrong, too much went back."); }
+      if (e.refunds > 0) out.push("A " + usd(e.refunds) + " cash refund was rung under your name. Make sure it was only paid once.");
+      out.push("Undercharged: a discount or comp given at the table but rung at full price leaves you short by the difference.");
+      out.push("Check your apron and checkbook for cash that didn't make it into the pile.");
+    } else {
+      const open = e.openOrders || [], exact = open.find(o => Math.abs(o.total - a) < 0.005);
+      if (exact) out.push("Ticket still open: " + (exact.title || "a ticket") + " for exactly " + usd(exact.total) + " is open in Clover under your name. It was almost certainly paid in cash but never closed out. Close it out as cash, then check again.");
+      else if (open.length) out.push(open.length + (open.length === 1 ? " ticket is" : " tickets are") + " still open in Clover under your name (" + open.map(o => (o.title ? o.title + " " : "") + usd(o.total)).join(", ") + "). One paid in cash but not closed out shows up as over.");
+      if (bill) out.push("A round " + usd(a) + " often means a customer got a bill too little in change.");
+      out.push("Overcharged: a customer may have paid more than the ticket or not gotten all their change.");
+      out.push("A cash table may have been closed out as card in Clover.");
+      out.push("Make sure none of your own money or cash tips is in the pile.");
+    }
+    return out;
+  }
+  async function coPost(action, extra){
+    const body = Object.assign({ token, action, day: CO.day, person: CO.person, personId: CO.personId || "", cloverId: CO.cloverId || null,
+      cardTips: CO.cardTips, cardTipsEntered: CO.entered, handIn: CO.handIn, bank: CO.bank || 0 }, extra || {});
+    const res = await fetch("/api/cash-closeout", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify(body) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || "Couldn't check right now. Try again.");
+    return j;
+  }
+  function cashView(m){
+    const today = localDay(), sc = S();
+    if (!CO || CO.day !== today) CO = { day: today, step: "who" };
+    if (CO.step === "who" && ME){ CO.person = ME.name; CO.personId = ME.key; CO.step = "form"; }
+    const head = h("div", { class:"crumbs" }, h("button", { class:"back", type:"button", text:"← Home", onclick: () => { CO = null; location.hash = ""; } }), h("h2", { text:"Close out" }));
+    const parts = [head];
+    if (CO.step === "who"){
+      const onToday = [...new Set(sc.shifts.filter(x => x.d === today && !x.off).map(x => x.p))];
+      const people = sc.people.slice().sort((a, b) => (onToday.includes(b.id) - onToday.includes(a.id)) || a.name.localeCompare(b.name));
+      parts.push(h("p", { class:"sub-note", text:"Who's closing out?" }),
+        h("div", { class:"names co-names" }, people.map(p => h("button", { type:"button", class: onToday.includes(p.id) ? "today" : "", text: p.name, onclick: () => { CO.person = p.name; CO.personId = p.id; CO.step = "form"; render(); } }))));
+      m.replaceChildren(...parts.filter(Boolean)); return;
+    }
+    if (CO.step === "form"){
+      const num = (v, ph) => { const i = h("input", { class:"why-in co-money", type:"number", inputmode:"decimal", step:"0.01", min:"0", placeholder: ph }); if (v != null) i.value = v; return i; };
+      const tips = num(CO.entered, "0.00"), cash = num(CO.handInEntered, "0.00"), bank = num(CO.bank || null, "0.00");
+      const err = h("div", { class:"miss" }), done = h("p", { class:"sub-note co-done" });
+      const btn = h("button", { class:"go", type:"button", text:"Check with Clover", onclick: async () => {
+        const t = parseFloat(tips.value), c = parseFloat(cash.value), b = bank.value === "" ? 0 : parseFloat(bank.value);
+        if (!(t >= 0)){ err.textContent = "Type the card tips you took. Type 0 if none."; return; }
+        if (!(c >= 0)){ err.textContent = "Count all your cash and type the total."; return; }
+        if (!(b >= 0)){ err.textContent = "Check the starting bank."; return; }
+        CO.entered = r2c(t); CO.cardTips = r2c(t); CO.handInEntered = r2c(c); CO.handIn = r2c(c); CO.bank = r2c(b);
+        btn.disabled = true; btn.textContent = "Checking Clover…"; err.textContent = "";
+        try { CO.res = await coPost("check"); CO.step = CO.res.reason === "pick" ? "pick" : "result"; render(); }
+        catch(x){ err.textContent = navigator.onLine ? x.message : "No internet right now. Try again when the Wi-Fi is back."; btn.disabled = false; btn.textContent = "Check with Clover"; }
+      } });
+      parts.push(h("p", { class:"co-hi", text:"Hi " + CO.person.split(" ")[0] + "." }),
+        h("label", { class:"co-f" }, h("span", { text:"Card tips you took" }), h("small", { text:"The cash you took out for your card tips tonight" }), tips),
+        h("label", { class:"co-f" }, h("span", { text:"Cash you're handing in" }), h("small", { text:"Count all of it" }), cash),
+        h("label", { class:"co-f" }, h("span", { text:"Starting bank" }), h("small", { text:"Only if you were given one" }), bank),
+        err, h("div", { class:"row", style:"margin-top:12px" }, btn, ME ? null : h("button", { class:"back", type:"button", text:"Not " + CO.person.split(" ")[0] + "?", onclick: () => { CO = null; render(); } })), done);
+      if (sb) sb.rpc("book_closeouts", { p_token: token, p_day: today }).then(({ data }) => { if (data && data.length) done.textContent = "Closed out today: " + data.map(x => x.person + (x.status === "good" ? " ✓" : "")).join(", "); });
+      m.replaceChildren(...parts.filter(Boolean)); setTimeout(() => tips.focus(), 50); return;
+    }
+    if (CO.step === "pick"){
+      parts.push(h("p", { class:"sub-note", text:"Which one is you in Clover? You only have to pick this once." }),
+        h("div", { class:"names co-names" }, (CO.res.staff || []).map(s => h("button", { type:"button", text: s.name, onclick: async () => { CO.cloverId = s.id; try { CO.res = await coPost("check"); CO.step = CO.res.reason === "pick" ? "pick" : "result"; } catch(x){ flash(x.message); } render(); } }))),
+        h("button", { class:"back", type:"button", text:"Back", onclick: () => { CO.step = "form"; render(); } }));
+      m.replaceChildren(...parts.filter(Boolean)); return;
+    }
+    if (CO.step === "result"){
+      const r = CO.res, e = r.emp, x = r.math;
+      const save = async (unresolved, btn) => {
+        if (btn){ btn.disabled = true; btn.textContent = "Saving…"; }
+        try { CO.res = await coPost("save", { unresolved: !!unresolved }); CO.step = "saved"; render(); }
+        catch(err){ flash(err.message); if (btn){ btn.disabled = false; btn.textContent = "Try again"; } }
+      };
+      if (!r.clover){
+        parts.push(h("div", { class:"co-box warn" }, h("b", { text:"Clover isn't connected yet" }), h("p", { text:"Your closeout will be saved so a manager can check it." })),
+          h("button", { class:"go", type:"button", text:"Finish closeout", onclick: ev => save(false, ev.currentTarget) }));
+        m.replaceChildren(...parts.filter(Boolean)); return;
+      }
+      if (!x.tipsOk){
+        const gap = Math.abs(x.tipsGap), over = x.tipsGap > 0;
+        parts.push(h("div", { class:"co-box bad" },
+            h("b", { class:"co-big", text: over ? "Put " + usd(gap) + " back" : "Take " + usd(gap) + " more" }),
+            h("p", { text: "Clover shows " + usd(e.cardTips) + " in card tips for you. You took " + usd(CO.cardTips) + "." }),
+            h("p", { text: over ? "Put " + usd(gap) + " back with the cash you're handing in." : "Take " + usd(gap) + " more out of the cash you're handing in. It's yours." })),
+          h("div", { class:"row", style:"margin-top:12px" },
+            h("button", { class:"go", type:"button", text: over ? "Done, I put " + usd(gap) + " back" : "Done, I took " + usd(gap), onclick: async ev => {
+              const b = ev.currentTarget; b.disabled = true; CO.cardTips = e.cardTips; CO.handIn = r2c(CO.handIn + x.tipsGap);
+              try { CO.res = await coPost("check"); render(); } catch(err){ flash(err.message); b.disabled = false; } } })),
+          h("p", { class:"sub-note", style:"margin-top:16px" }, "Think Clover is wrong? ",
+            h("button", { class:"linkb", type:"button", text:"Save it for a manager to check", onclick: ev => save(true, null) })));
+        m.replaceChildren(...parts.filter(Boolean)); return;
+      }
+      const reasons = x.cashOk ? [] : coReasons(e, x);
+      parts.push(h("div", { class:"co-box " + (x.cashOk ? "good" : "bad") },
+          h("b", { class:"co-big", text: x.cashOk ? "Balanced ✓" : (x.other < 0 ? "Short " : "Over ") + usd(Math.abs(x.other)) }),
+          h("p", { text: "You're handing in " + usd(x.handed) + (CO.bank ? " (after your " + usd(CO.bank) + " bank)" : "") + ". Clover says " + usd(x.expected) + "." })),
+        h("dl", { class:"co-dl" },
+          h("dt", { text:"Cash tables you rang (" + e.cashCount + ")" }), h("dd", { text: usd(e.cashSales) }),
+          e.refunds ? [h("dt", { text:"− Cash refunds" }), h("dd", { text: usd(e.refunds) })] : null,
+          h("dt", { text:"− Your card tips" }), h("dd", { text: usd(e.cardTips) }),
+          h("dt", { class:"tot", text:"= Hand in" }), h("dd", { class:"tot", text: usd(x.expected) }),
+          e.cashTips ? [h("dt", { text:"Cash tips rung in Clover (yours to keep)" }), h("dd", { text: usd(e.cashTips) })] : null),
+        reasons.length ? h("div", { class:"co-why" }, h("b", { text:"Most likely:" }), h("ul", null, reasons.map(t => h("li", { text: t })))) : null,
+        h("div", { class:"row", style:"margin-top:14px" },
+          h("button", { class:"go", type:"button", text:"Finish closeout", onclick: ev => save(false, ev.currentTarget) }),
+          x.cashOk ? null : h("button", { class:"back", type:"button", text:"Recount", onclick: () => { CO.step = "form"; CO.handInEntered = CO.handIn; render(); } })));
+      m.replaceChildren(...parts.filter(Boolean)); return;
+    }
+    if (CO.step === "saved"){
+      const x = CO.res.math;
+      parts.push(h("div", { class:"co-box " + (!x || (x.cashOk && x.tipsOk) ? "good" : "warn") }, h("b", { class:"co-big", text:"Closed out" }),
+          h("p", { text: x && !x.tipsOk ? "Saved for a manager to check your tips." : x && !x.cashOk ? "Saved. A manager will see you were " + (x.other < 0 ? "short " : "over ") + usd(Math.abs(x.other)) + "." : "Hand your cash to the manager. Thanks!" })),
+        h("button", { class:"go", type:"button", text:"Done", onclick: () => { CO = null; location.hash = ""; } }));
+      m.replaceChildren(...parts.filter(Boolean));
+    }
+  }
   function render(){
     const m = $("main"); if (!BOOK) return; markNav();
     if (!location.hash || location.hash === "#"){ $("kname").textContent = BOOK.name || "Staff app"; homeView(m); return; }
     if (location.hash === "#sched"){ $("kname").textContent = BOOK.name || "Staff app"; schedView(m); return; }
     if (location.hash === "#duties"){ $("kname").textContent = BOOK.name || "Staff app"; dutiesView(m); return; }
+    if (location.hash === "#cash"){ $("kname").textContent = BOOK.name || "Staff app"; cashView(m); return; }
     if (location.hash === "#events"){ $("kname").textContent = BOOK.name || "Staff app"; eventsView(m); return; }
     if (location.hash === "#new"){ $("kname").textContent = BOOK.name || "Staff app"; whatsNewView(m); return; }
     if (location.hash === "#build"){ $("kname").textContent = BOOK.name || "Staff app"; buildView(m); return; }
