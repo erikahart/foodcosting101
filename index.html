@@ -2514,6 +2514,23 @@ function cash(m){
   m.append(el("div",{class:"spread"}, el("div",null, el("h1",{text:"Cash"}), el("p",{class:"lead", text:"Server closeouts and the drawer, checked against Clover."})),
     el("div",{class:"row", style:"gap:8px"}, dayIn, el("button",{class:"btn quiet", type:"button", text: CASHV.cloverBusy[day] ? "Checking Clover…" : "Refresh from Clover", disabled: CASHV.cloverBusy[day] ? "" : null, onclick:() => { cloverLoad(day); cashLoad(true); }}))));
   if (!ACCT || !["owner","manager"].includes(ACCT.role)){ m.append(el("div",{class:"card empty"}, el("p",{text:"Only owners and managers can see cash."}))); return; }
+  // In-app guide: open until the manager hides it on this device.
+  let gShut = false; try { gShut = localStorage.getItem("pm-cash-guide") === "shut"; } catch(e){}
+  const gStep = (n, t, d) => el("li",{style:"display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;margin:0 0 10px"},
+    el("span",{style:"width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:" + (n === "W" ? "var(--warn-soft);color:var(--warn)" : "var(--good-soft);color:var(--good)"), text:n}),
+    el("span",null, el("b",{text:t}), " ", el("span",{class:"mini", style:"font-size:.95rem", text:d})));
+  const gBox = el("details",{class:"card", style:"margin-bottom:14px", open: gShut ? null : ""},
+    el("summary",{style:"cursor:pointer;font-weight:800", text:"How to close out the cash (5 minutes)"}),
+    el("ol",{style:"list-style:none;padding:0;margin:12px 0 4px"},
+      gStep("1", "Servers close out first.", "In the staff app: Close out. Tips must match Clover before they can finish."),
+      gStep("2", "Check the servers below.", "Everyone balanced? Anyone not closed out is listed in orange."),
+      gStep("3", "Count each drawer.", "Tap Count this drawer on each station and type the bills and coins."),
+      gStep("4", "Balanced? Save it.", "Drawer minus the till must match Clover's cash sales."),
+      gStep("5", "Off? Read Where to look.", "Fix what you can (close tickets in Clover, Refresh from Clover), then save anyway."),
+      gStep("W", "Once a week: Server report.", "Look for anyone short again and again. Download sends it to a spreadsheet.")),
+    el("p",{class:"mini", style:"margin:4px 0 0", text:"Most mismatches are tickets left open in Clover or paid-outs nobody wrote down."}));
+  gBox.addEventListener("toggle", () => { try { localStorage.setItem("pm-cash-guide", gBox.open ? "open" : "shut"); } catch(e){} });
+  m.append(gBox);
   if (CASHV.closeouts === null || CASHV.loadedFor !== ACCT.id){ cashLoad(true); m.append(el("div",{class:"card empty", text:"Loading…"})); return; }
   cashLoad(false);
   if (CASHV.err){ m.append(el("div",{class:"msg bad", text:CASHV.err})); return; }

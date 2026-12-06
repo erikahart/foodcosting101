@@ -376,6 +376,7 @@ html, body{max-width:100%;overflow-x:hidden}
 .co-hi{font-family:var(--head);font-weight:800;font-size:1.6rem;margin:0 0 12px}
 .co-f{display:grid;gap:2px;margin:0 0 14px;max-width:440px} .co-f span{font-weight:800;font-size:1.1rem} .co-f small{color:var(--muted)}
 .co-money{font-size:1.5rem;font-weight:700}
+.co-guide{background:var(--jade-pale);border-radius:14px;padding:12px 16px;margin:0 0 14px;max-width:440px} .co-guide ol{margin:6px 0 0;padding-left:22px} .co-guide li{margin:0 0 4px}
 .co-names button{min-height:64px}
 .co-box{border-radius:16px;padding:16px 18px;margin:0 0 14px;max-width:560px} .co-box p{margin:6px 0 0;font-size:1.05rem}
 .co-box.good{background:var(--jade-pale)} .co-box.bad{background:#F7D9D5;color:#5A1712} .co-box.warn{background:var(--warn-soft)}
@@ -1191,6 +1192,7 @@ html, body{max-width:100%;overflow-x:hidden}
         catch(x){ err.textContent = navigator.onLine ? x.message : "No internet right now. Try again when the Wi-Fi is back."; btn.disabled = false; btn.textContent = "Check with Clover"; }
       } });
       parts.push(h("p", { class:"co-hi", text:"Hi " + CO.person.split(" ")[0] + "." }),
+        h("div", { class:"co-guide" }, h("b", { text:"How to close out" }), h("ol", null, h("li", { text:"Close all your tickets in Clover." }), h("li", { text:"Take your card tips out of your cash." }), h("li", { text:"Count the rest and type both numbers here." }), h("li", { text:"Tap Check with Clover and do what it says." }))),
         h("label", { class:"co-f" }, h("span", { text:"Card tips you took" }), h("small", { text:"The cash you took out for your card tips tonight" }), tips),
         h("label", { class:"co-f" }, h("span", { text:"Cash you're handing in" }), h("small", { text:"Count all of it" }), cash),
         h("label", { class:"co-f" }, h("span", { text:"Starting bank" }), h("small", { text:"Only if you were given one" }), bank),
