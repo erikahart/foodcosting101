@@ -1733,6 +1733,42 @@ body.gated aside .acctrow, body.gated aside .qsearch, body.gated aside #userbox,
 .have-list summary{cursor:pointer;font-weight:700}
 .have-list ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .have-list li{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
+
+.sp{position:relative;min-width:200px}
+.sp-btn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;cursor:pointer;min-height:40px;background:var(--field,#fff)}
+.sp-btn .sp-lab{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.sp-btn .sp-sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
+.sp-btn.sp-empty .sp-lab{color:var(--muted);font-weight:500}
+.sp-caret{color:var(--muted)}
+.sp-q{width:100%;min-height:40px}
+.sp-list{margin-top:4px;border:1px solid var(--line);border-radius:10px;max-height:280px;overflow:auto;background:var(--panel,#fff);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.sp-opt{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 10px;cursor:pointer;font:inherit;color:inherit}
+.sp-opt:hover,.sp-opt:focus{background:var(--field,#f4f4f0)}
+.sp-opt.on{background:color-mix(in srgb,var(--brand,#4b5e2a) 12%,transparent)}
+.sp-opt b{display:block;font-weight:600}
+.sp-opt span{display:block;font-size:12px;color:var(--muted)}
+.sp-opt.sp-x b{color:var(--brand,#4b5e2a)}
+.sp-h{font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--muted);padding:8px 10px 4px;text-transform:uppercase}
+.sp-none{padding:10px;font-size:13px;color:var(--muted)}
+.line .sp{min-width:0}
+.dup-g{margin-bottom:10px;padding:10px 12px}
+.dup-rows{display:grid;gap:6px}
+.dup-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}
+.dup-row.keep{border-color:var(--brand,#4b5e2a);background:color-mix(in srgb,var(--brand,#4b5e2a) 7%,transparent)}
+.dup-main{display:grid;gap:2px;min-width:0}
+.dup-tag{font-size:12px;font-weight:700;color:var(--muted)}.dup-row.keep .dup-tag{color:var(--brand,#4b5e2a)}
+.cat-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:12px 0 4px}
+.cat-tile{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;min-height:72px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel,#fff);cursor:pointer;font:inherit;color:inherit;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.cat-tile:hover{border-color:var(--brand,#4b5e2a)}
+.cat-tile[aria-pressed=true]{background:var(--brand,#4b5e2a);border-color:var(--brand,#4b5e2a);color:#fff}
+.cat-tile[aria-pressed=true] .cat-meta{color:rgba(255,255,255,.8)}
+.cat-ic{grid-row:1/3;font-size:26px;line-height:1}
+.cat-name{padding-right:18px;font-weight:700;font-size:16px;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+.cat-meta{font-size:12px;color:var(--muted)}
+.cat-fix{position:absolute;top:8px;right:8px;min-width:22px;height:22px;border-radius:999px;background:var(--bad,#c0392b);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+@media (max-width:600px){.cat-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.cat-tile{min-height:64px;padding:10px}.cat-name{font-size:15px}}
+.guess-note{font-size:12px;color:var(--muted);margin-top:4px}
+.sec-new{margin-top:6px}
 </style>
 </head>
 <body>
@@ -2239,7 +2275,7 @@ function dutyChecksCached(from, to){
   if (hit && Date.now() - hit.at < 60000) return hit.p;
   const p = sb.rpc("duty_checks_list", { p_account: ACCT.id, p_from: from, p_to: to }); DCL.set(k, { at: Date.now(), p }); return p;
 }
-const APP_VERSION = "Dec 3, 2026 \u00b7 AI planner retry";
+const APP_VERSION = "Dec 11, 2026 \u00b7 Supply search, duplicates, category buttons";
 
 /* ================= Install the app on a phone (home-screen icon, opens full screen) ================= */
 let INSTALL_EVT = null;
@@ -2316,7 +2352,7 @@ const isPhone = () => window.matchMedia("(max-width: 700px)").matches;
 const isNarrow = () => window.matchMedia("(max-width: 900px)").matches;
 // Redraw when crossing the phone/desktop line (rotation, resizing a window).
 ["(max-width: 700px)", "(max-width: 900px)"].forEach(q => { const mq = window.matchMedia(q); const fn = () => { if (typeof ST !== "undefined" && ST) render(); }; mq.addEventListener ? mq.addEventListener("change", fn) : mq.addListener(fn); });
-const PAGES = [["home","Home"],["coach","Profit coach"],["menu","Menu & costs"],["book","Recipes"],["lab","Test kitchen"],["purch","Ordering"],["sched","Schedule"],["events","Events"],["cash","Cash"],["supplies","Supplies"],["inbox","Invoices & orders"],["suppliers","Suppliers"],["brand","Settings & team"]];
+const PAGES = [["home","Home"],["coach","Profit coach"],["menu","Menu & costs"],["book","Recipes"],["lab","Test kitchen"],["purch","Ordering"],["sched","Schedule"],["events","Events"],["supplies","Supplies"],["inbox","Invoices & orders"],["suppliers","Suppliers"],["brand","Settings & team"]];
 const NAV_ICONS = {
   home:'<path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   coach:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
@@ -2336,8 +2372,7 @@ Object.assign(NAV_ICONS, {
   print:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
   tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
-  sales:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-  cash:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>'
+  sales:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
 });
 const navIcon = id => { const sp = document.createElement("span"); sp.className = "ic"; sp.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NAV_ICONS[id] + '</svg>'; return sp; };
 function renderNav(){
@@ -2384,7 +2419,7 @@ function render(){ if (!ST) return; applyBrand(); renderNav(); renderUserBox(); 
     el("button",{class:"btn primary", type:"button", text:"Back to manager view", onclick:() => setViewAsStaff(false)}))); return; }
   if (gateLocked()){ pinScreen(m, null, true); return; }
   if (pinLocked() && !STAFF_PAGES.includes(ST.page)){ if (ST.page === "home") staffHome(m); else pinScreen(m, ST.page); pageHeader(m); return; }
-  ({ home, coach, menu, book, lab, purch, sched, events, cash, supplies, inbox, suppliers, brand })[ST.page](m);
+  ({ home, coach, menu, book, lab, purch, sched, events, supplies, inbox, suppliers, brand })[ST.page](m);
   if (ST.page === "brand"){ const pc = pinLockCard(); if (pc) m.append(pc); } pageHeader(m); labelTables(m); }
 // Group each page's title, description and main actions into one header with a fine rule under it.
 function pageHeader(m){
@@ -2397,328 +2432,6 @@ function pageHeader(m){
   }
 }
 
-
-
-/* ================= Cash: server closeouts and drawer counts, checked against Clover ================= */
-// Servers close out in the staff app (tips they took + cash they hand in). Managers count the drawer here.
-// Drawer rule: counted cash minus the till should equal Clover's cash sales minus refunds, card tips paid out,
-// paid-outs and drops. Anything else gets suggestions. Data: supabase/013_cash.sql. Clover: /api/clover-cash.
-const CASHV = { day: null, clover: {}, cloverErr: {}, cloverBusy: {}, closeouts: null, counts: null, err: null, loadedFor: null, at: 0 };
-const DENOMS = [["c100",100,"$100s"],["c50",50,"$50s"],["c20",20,"$20s"],["c10",10,"$10s"],["c5",5,"$5s"],["c1",1,"$1s"],["q",0.25,"Quarters"],["d",0.10,"Dimes"],["nk",0.05,"Nickels"],["p",0.01,"Pennies"]];
-const cr2 = v => Math.round(v * 100) / 100;
-const cashCfg = () => { const c = (R().cash = R().cash || {}); return { till: c.till ?? 200, drawerOk: c.drawerOk ?? 5 }; };
-const devName = (id, label) => ((R().cash || {}).deviceNames || {})[id] || label || "All devices";
-function nameDevice(id, nm){ const c = (R().cash = R().cash || {}); c.deviceNames = c.deviceNames || {}; if (nm && nm.trim()) c.deviceNames[id] = nm.trim().slice(0, 30); else delete c.deviceNames[id]; save(); }
-const cashTime = ms => { if (!ms) return ""; try { return new Date(ms).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }); } catch(e){ return ""; } };
-const cashSetupErr = error => /function|PGRST202|schema cache|does not exist/i.test((error.code || "") + " " + (error.message || "")) ? "One-time setup: run supabase/013_cash.sql in Supabase's SQL Editor." : plainErr(error);
-const signed = v => (v > 0 ? "+" : "") + $$(v);
-const normName = s => String(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
-
-async function cashLoad(force){
-  if (!ACCT || !sb) return;
-  if (!force && CASHV.loadedFor === ACCT.id && Date.now() - CASHV.at < 60000) return;
-  CASHV.loadedFor = ACCT.id; CASHV.at = Date.now();
-  const to = today(), from = addDays(to, -45);
-  const [a, b] = await Promise.all([sb.rpc("cash_closeouts_list", { p_account: ACCT.id, p_from: from, p_to: addDays(to, 1) }), sb.rpc("cash_counts_list", { p_account: ACCT.id, p_from: from, p_to: addDays(to, 1) })]);
-  CASHV.err = a.error ? cashSetupErr(a.error) : b.error ? cashSetupErr(b.error) : null;
-  CASHV.closeouts = a.data || []; CASHV.counts = b.data || [];
-  if (ST && ST.page === "cash" && !dlg.open) render();
-}
-async function cloverLoad(day, quiet){
-  if (CASHV.cloverBusy[day]) return; CASHV.cloverBusy[day] = true; delete CASHV.cloverErr[day];
-  if (!quiet && ST.page === "cash" && !dlg.open) render();
-  try {
-    const { data: { session } } = sb ? await sb.auth.getSession() : { data:{} };
-    const res = await fetch("/api/clover-cash?date=" + encodeURIComponent(day), { headers:{ authorization:"Bearer " + (session ? session.access_token : "") }, cache:"no-store" });
-    const j = await res.json().catch(() => null);
-    if (res.status === 404) CASHV.cloverErr[day] = "Clover isn't set up on this site yet. Add the files from the update and redeploy.";
-    else if (!res.ok || !j) CASHV.cloverErr[day] = (j && j.error) || "Couldn't reach Clover (error " + res.status + ").";
-    else CASHV.clover[day] = Object.assign(j, { at: Date.now() });
-  } catch(e){ CASHV.cloverErr[day] = "Couldn't reach Clover. Check the connection."; }
-  CASHV.cloverBusy[day] = false;
-  if (ST.page === "cash" && !dlg.open) render();
-}
-// Same math as the staff app's closeout (netlify/lib/clover.mjs).
-function closeoutMath(e, c){
-  const handed = cr2((+c.hand_in || 0) - (+c.bank || 0)), expected = cr2(e.cashSales - e.refunds - e.cardTips);
-  const tipsGap = cr2((+c.card_tips || 0) - e.cardTips), other = cr2(handed - expected + tipsGap);
-  const tipsOk = Math.abs(tipsGap) < 0.01, cashOk = Math.abs(other) <= 2;
-  return { handed, expected, tipsGap, other, tipsOk, cashOk, status: tipsOk && cashOk ? "good" : other < -2 ? "bad" : "warn" };
-}
-function closeoutReasons(e, x){
-  const a = Math.abs(x.other), out = [], bill = [100,50,20,10,5,1].find(v => Math.abs(a - v) < 0.005);
-  if (!e) return out;
-  if (x.other < 0){
-    if (e.noTendered > 0) out.push("Too much change: " + e.noTendered + " cash table" + (e.noTendered === 1 ? "" : "s") + " (" + $$(e.noTenderedTotal) + ") had no amount handed over typed into Clover, so change was worked out by hand.");
-    if (bill) out.push("A round " + $$(a) + " usually means a bill went back by mistake, or two bills stuck together.");
-    if ((e.changes || [])[0]){ const c = e.changes[0]; out.push("Biggest change given: " + $$(c.change) + " back from " + $$(c.tendered) + " at " + cashTime(c.time) + "."); }
-    if (e.refunds > 0) out.push("A " + $$(e.refunds) + " cash refund was rung under this login. Make sure it was paid once.");
-    out.push("Undercharged: a discount or comp given at the table but rung at full price.");
-    out.push("Cash left in an apron or checkbook.");
-  } else {
-    const open = e.openOrders || [], exact = open.find(o => Math.abs(o.total - a) < 0.005);
-    if (exact) out.push("Ticket still open: " + (exact.title || "a ticket") + " for exactly " + $$(exact.total) + ". Almost certainly paid in cash but never closed out.");
-    else if (open.length) out.push(open.length + " ticket" + (open.length === 1 ? " is" : "s are") + " still open under this login (" + open.map(o => (o.title ? o.title + " " : "") + $$(o.total)).join(", ") + ").");
-    if (bill) out.push("A round " + $$(a) + " often means a customer got a bill too little in change.");
-    out.push("Overcharged, or a customer didn't get all their change.");
-    out.push("A cash table closed out as card in Clover.");
-    out.push("The server's own money or cash tips mixed into the pile.");
-  }
-  return out;
-}
-// Drawer: counted - till should equal Clover cash sales - refunds - card tips paid out - paid-outs - drops.
-function drawerCalc(d){
-  const counted = cr2(DENOMS.reduce((s, [k, v]) => s + v * (+(d.bills || {})[k] || 0), 0) + (+d.rolls || 0));
-  const pos = (d.paidOuts || []).filter(p => +p.amt > 0), paid = cr2(pos.reduce((s, p) => s + +p.amt, 0)), noRcpt = cr2(pos.filter(p => !p.receipt).reduce((s, p) => s + +p.amt, 0));
-  const net = cr2(counted - (+d.till || 0));
-  const expected = cr2((+d.sales || 0) - (+d.refunds || 0) - (+d.tips || 0) - paid - (+d.drops || 0));
-  const diff = cr2(net - expected), ok = Math.abs(diff) <= cashCfg().drawerOk + 1e-9;
-  return { counted, net, paid, noRcpt, expected, diff, ok, status: ok ? "good" : Math.abs(diff) > Math.max(20, cashCfg().drawerOk * 4) ? "bad" : "warn" };
-}
-function drawerReasons(d, c, cl, outs){
-  const a = Math.abs(c.diff), short = c.diff < 0, tips = [];
-  if (a > 50) tips.push("Recount the whole drawer before anyone leaves. Being off by more than $50 is rarely a coin mistake.");
-  // Servers first: a server who's off explains the drawer.
-  const offServers = outs.filter(o => o.result && !o.result.cashOk && (o.result.other < 0) === short);
-  if (offServers.length) tips.push("Server closeouts: " + offServers.map(o => o.person + " " + signed(o.result.other)).join(", ") + ". That's " + $$(Math.abs(cr2(offServers.reduce((s, o) => s + o.result.other, 0)))) + " of it.");
-  const unresolved = outs.filter(o => o.result && o.result.unresolved);
-  if (unresolved.length) tips.push("Tips not settled: " + unresolved.map(o => o.person + " took " + $$(+o.card_tips) + ", Clover shows " + $$(o.clover ? o.clover.cardTips : 0)).join("; ") + ".");
-  if (cl){
-    const done = new Set(outs.map(o => o.clover_id).filter(Boolean)), doneN = new Set(outs.map(o => normName(o.person)));
-    const missing = (cl.employees || []).filter(e => (e.cashCount || e.cardTips) && !done.has(e.id) && !doneN.has(normName(e.name)));
-    if (missing.length) tips.push("Not closed out yet: " + missing.map(e => e.name + " (" + $$(e.cashSales - e.refunds) + " cash, " + $$(e.cardTips) + " card tips)").join(", ") + ". Their cash and tips may not be in the drawer yet.");
-    if (!short && (cl.openOrders || []).length){ const ex = cl.openOrders.find(o => Math.abs(o.total - a) < 0.005);
-      tips.push(ex ? "A ticket for exactly " + $$(ex.total) + " is still open in Clover (" + ex.employee + (ex.title ? ", " + ex.title : "") + "). Paid in cash but never closed out." : cl.openOrders.length + " ticket(s) still open in Clover (" + $$(cl.openTotal) + "). Any paid in cash make the drawer over."); }
-    if (short && cl.noTendered) tips.push(cl.noTendered + " cash payment(s) (" + $$(cl.noTenderedTotal) + ") had no amount handed over typed in, so change was worked out by hand.");
-    if (!d.device && (cl.devices || []).length > 1) tips.push("Cash came in on " + cl.devices.length + " devices (" + cl.devices.map(x => devName(x.id, x.label) + " " + $$(x.cashSales - x.refunds)).join(", ") + "). If each has its own drawer, count them one at a time.");
-    if (d.device){ const dev = (cl.devices || []).find(x => x.id === d.device); if (dev && dev.cashTips) tips.push("Cash tips rung on this device: " + $$(dev.cashTips) + ". If those stayed in the drawer instead of going to the server, it shows as over."); }
-  }
-  const bill = [100,50,20,10,5].find(v => Math.abs(a - v) < 0.005 || Math.abs(a - 2 * v) < 0.005);
-  if (bill) tips.push("A round " + $$(a) + " points to bills, not coins. Recount the $" + bill + "s and look under the tray.");
-  else if (a < 1) tips.push("Under a dollar is usually coins. Recount the coins.");
-  if (Math.abs((+d.till || 0) - cashCfg().till) > 0.004) tips.push("The till was entered as " + $$(+d.till || 0) + ", not the usual " + $$(cashCfg().till) + ".");
-  if (short){
-    if (!c.paid) tips.push("No paid-outs logged. If cash was taken for a store run, a vendor or a refund, add it with the receipt.");
-    if (c.noRcpt > 0) tips.push($$(c.noRcpt) + " of paid-outs have no receipt.");
-    if (!(+d.drops > 0)) tips.push("If cash went to the safe or a deposit during the day, enter it under Dropped to safe.");
-  } else {
-    if (c.paid) tips.push("Check every paid-out was actually taken from the drawer.");
-    tips.push("A cash payment rung up as card, or someone's own cash left in the drawer.");
-  }
-  return tips;
-}
-
-function cash(m){
-  const day = CASHV.day || (CASHV.day = today());
-  const dayIn = el("input",{class:"inp", type:"date", value: day, max: today(), style:"max-width:180px", onchange: e => { CASHV.day = e.target.value || today(); render(); }});
-  m.append(el("div",{class:"spread"}, el("div",null, el("h1",{text:"Cash"}), el("p",{class:"lead", text:"Server closeouts and the drawer, checked against Clover."})),
-    el("div",{class:"row", style:"gap:8px"}, dayIn, el("button",{class:"btn quiet", type:"button", text: CASHV.cloverBusy[day] ? "Checking Clover…" : "Refresh from Clover", disabled: CASHV.cloverBusy[day] ? "" : null, onclick:() => { cloverLoad(day); cashLoad(true); }}))));
-  if (!ACCT || !["owner","manager"].includes(ACCT.role)){ m.append(el("div",{class:"card empty"}, el("p",{text:"Only owners and managers can see cash."}))); return; }
-  // In-app guide: open until the manager hides it on this device.
-  let gShut = false; try { gShut = localStorage.getItem("pm-cash-guide") === "shut"; } catch(e){}
-  const gStep = (n, t, d) => el("li",{style:"display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;margin:0 0 10px"},
-    el("span",{style:"width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:" + (n === "W" ? "var(--warn-soft);color:var(--warn)" : "var(--good-soft);color:var(--good)"), text:n}),
-    el("span",null, el("b",{text:t}), " ", el("span",{class:"mini", style:"font-size:.95rem", text:d})));
-  const gBox = el("details",{class:"card", style:"margin-bottom:14px", open: gShut ? null : ""},
-    el("summary",{style:"cursor:pointer;font-weight:800", text:"How to close out the cash (5 minutes)"}),
-    el("ol",{style:"list-style:none;padding:0;margin:12px 0 4px"},
-      gStep("1", "Servers close out first.", "In the staff app: Close out. Tips must match Clover before they can finish."),
-      gStep("2", "Check the servers below.", "Everyone balanced? Anyone not closed out is listed in orange."),
-      gStep("3", "Count each drawer.", "Tap Count this drawer on each station and type the bills and coins."),
-      gStep("4", "Balanced? Save it.", "Drawer minus the till must match Clover's cash sales."),
-      gStep("5", "Off? Read Where to look.", "Fix what you can (close tickets in Clover, Refresh from Clover), then save anyway."),
-      gStep("W", "Once a week: Server report.", "Look for anyone short again and again. Download sends it to a spreadsheet.")),
-    el("p",{class:"mini", style:"margin:4px 0 0", text:"Most mismatches are tickets left open in Clover or paid-outs nobody wrote down."}));
-  gBox.addEventListener("toggle", () => { try { localStorage.setItem("pm-cash-guide", gBox.open ? "open" : "shut"); } catch(e){} });
-  m.append(gBox);
-  if (CASHV.closeouts === null || CASHV.loadedFor !== ACCT.id){ cashLoad(true); m.append(el("div",{class:"card empty", text:"Loading…"})); return; }
-  cashLoad(false);
-  if (CASHV.err){ m.append(el("div",{class:"msg bad", text:CASHV.err})); return; }
-  if (!CASHV.clover[day] && !CASHV.cloverErr[day] && !CASHV.cloverBusy[day]) cloverLoad(day, true);
-  const cl = CASHV.clover[day], outs = CASHV.closeouts.filter(o => o.day === day), counts = CASHV.counts.filter(c => c.day === day);
-  const balanced = outs.filter(o => o.result && o.result.cashOk && o.result.tipsOk).length;
-  const lastCount = counts[0], lcs = counts.map(c => drawerCalc(c.data)), lc = lcs.length ? { ok: lcs.every(k => k.ok), diff: cr2(lcs.reduce((t, k) => t + k.diff, 0)), status: lcs.every(k => k.ok) ? "good" : lcs.some(k => k.status === "bad") ? "bad" : "warn" } : null;
-  m.append(el("div",{class:"grid kpis", style:"margin-bottom:14px"},
-    el("div",{class:"kpi"}, el("div",{class:"n", text: cl ? $$(cl.cashSales - cl.cashRefunds) : "—"}), el("div",{class:"l", text:"Clover cash sales" + (cl && cl.cashRefunds ? " (after refunds)" : "")})),
-    el("div",{class:"kpi" + (outs.length && balanced < outs.length ? " warn" : "")}, el("div",{class:"n", text: outs.length ? balanced + " of " + outs.length : "0"}), el("div",{class:"l", text:"Servers balanced"})),
-    el("div",{class:"kpi " + (lc ? lc.status : "")}, el("div",{class:"n", text: lc ? (lc.ok ? "✓" : signed(lc.diff)) : "—"}), el("div",{class:"l", text: lc ? (counts.length > 1 ? counts.length + " drawers counted" : "Drawer (" + (lastCount.shift || "Close") + ")") : "Drawer not counted"})),
-    el("div",{class:"kpi"}, el("div",{class:"n", text: cl ? $$(cl.cardTips) : "—"}), el("div",{class:"l", text:"Card tips on Clover"}))));
-  if (CASHV.cloverErr[day]) m.append(el("div",{class:"msg bad", style:"margin-bottom:12px", text:CASHV.cloverErr[day]}));
-  (cl && cl.notes || []).forEach(t => m.append(el("div",{class:"msg", style:"margin-bottom:8px", text:t})));
-
-  // Server closeouts for the day
-  const missing = cl ? (cl.employees || []).filter(e => (e.cashCount || e.cardTips) && !outs.some(o => o.clover_id === e.id || normName(o.person) === normName(e.name))) : [];
-  const rowStatus = o => { const x = o.result; if (!x) return ["Not checked", ""]; if (x.unresolved) return ["Tips not settled", "bad"]; if (x.cashOk && x.tipsOk) return ["Balanced", "good"]; return [(x.other < 0 ? "Short " : "Over ") + $$(Math.abs(x.other)), x.status]; };
-  m.append(el("div",{class:"card", style:"margin-bottom:14px"}, el("h3",{style:"margin-top:0", text:"Server closeouts"}),
-    el("p",{class:"mini", style:"margin-top:-4px", text:"Servers close out in the staff app: Close out on the home screen. Tips have to match Clover before they can finish."}),
-    outs.length ? el("div",{class:"tw"}, el("table",null, el("thead",null, el("tr",null, ["Server","Tips taken","Clover tips","Handed in","Should hand in","Result",""].map(t => el("th",{text:t})))),
-      el("tbody",null, outs.map(o => { const x = o.result, [st, cls] = rowStatus(o);
-        return el("tr",null, el("td",{text:o.person}), el("td",{text: $$(+o.card_tips) + (x && x.tipsEntered != null && Math.abs(x.tipsEntered - o.card_tips) > 0.004 ? " (entered " + $$(x.tipsEntered) + ")" : "")}),
-          el("td",{text: o.clover ? $$(o.clover.cardTips) : "—"}), el("td",{text: $$((+o.hand_in || 0) - (+o.bank || 0))}), el("td",{text: x ? $$(x.expected) : "—"}),
-          el("td",null, el("span",{class:"pill " + cls, text:st})), el("td",null, el("button",{class:"btn quiet sm", type:"button", text:"Details", onclick:() => openCloseout(o)}))); })))) : el("p",{class:"empty", text:"No server has closed out for " + nice(day) + " yet."}),
-    missing.length ? el("p",{class:"mini", style:"margin:10px 0 0;color:var(--warn)", text:"On Clover but not closed out: " + missing.map(e => e.name).join(", ")}) : null));
-
-  // Drawers: one per Clover device, each with its own till
-  const devs = cl ? (cl.devices || []) : [];
-  const countRow = c => { const k = drawerCalc(c.data);
-    return el("tr",null, el("td",{text: c.data && c.data.device ? devName(c.data.device, c.data.deviceLabel) : "All devices"}), el("td",{text:c.shift}), el("td",{text:c.counted_by || ""}), el("td",{text:$$(k.counted)}), el("td",{text:$$(k.net)}), el("td",{text:$$(k.expected)}),
-      el("td",null, el("span",{class:"pill " + k.status, text: k.ok ? "Balanced" : (k.diff < 0 ? "Short " : "Over ") + $$(Math.abs(k.diff))})),
-      el("td",null, el("button",{class:"btn quiet sm", type:"button", text:"Open", onclick:() => openDrawer(c)}))); };
-  const devCards = devs.length > 1 ? el("div",{class:"grid", style:"grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0"}, devs.map(dv => {
-      const done = counts.find(c => c.data && c.data.device === dv.id), k = done ? drawerCalc(done.data) : null;
-      const nm = el("input",{class:"inp", value: devName(dv.id, ""), placeholder: dv.label, "aria-label":"Name this device", onchange: e => { nameDevice(dv.id, e.target.value); render(); }});
-      return el("div",{class:"kpi " + (k ? k.status : "")}, fld("Device name", nm, dv.label),
-        el("div",{class:"n", style:"font-size:1.4rem", text: k ? (k.ok ? "\u2713 Balanced" : signed(k.diff)) : $$(dv.cashSales - dv.refunds)}),
-        el("div",{class:"l", text: k ? "Counted" : dv.cashCount + " cash payment" + (dv.cashCount === 1 ? "" : "s") + " to count"}),
-        el("button",{class:"btn " + (k ? "quiet" : "primary") + " sm", style:"margin-top:8px", type:"button", text: k ? "Open count" : "Count this drawer", onclick:() => k ? openDrawer(done) : openDrawer(null, dv.id)})); })) : null;
-  m.append(el("div",{class:"card", style:"margin-bottom:14px"}, el("div",{class:"spread"}, el("h3",{style:"margin:0", text: devs.length > 1 ? "Drawers" : "Drawer"}),
-      el("button",{class:"btn " + (devs.length > 1 ? "quiet" : "primary"), type:"button", text: devs.length > 1 ? "Count all together" : "Count the drawer", onclick:() => openDrawer(null)})),
-    el("p",{class:"mini", text:"Each drawer: counted cash minus its " + $$(cashCfg().till) + " till should equal the cash sales rung on that device, less refunds, card tips paid out, paid-outs and drops." + (devs.length > 1 ? " Name each device once so you know which drawer is which." : "")}),
-    devCards,
-    counts.length ? el("div",{class:"tw"}, el("table",null, el("thead",null, el("tr",null, ["Drawer","Shift","Counted by","Counted","Less till","Should be","Result",""].map(t => el("th",{text:t})))), el("tbody",null, counts.map(countRow))))
-      : el("p",{class:"empty", text:"Not counted yet for " + nice(day) + "."})));
-
-  // Clover breakdown
-  if (cl) m.append(cloverBreakdown(cl, outs));
-
-  // Report
-  m.append(serverReport());
-
-  // Settings
-  const cfg = cashCfg();
-  const tillIn = el("input",{class:"inp", type:"number", min:"0", step:"1", value: cfg.till, onchange: e => { const v = parseFloat(e.target.value); if (v >= 0){ R().cash.till = v; save(); toast("Till set to " + $$(v)); } }});
-  const okIn = el("input",{class:"inp", type:"number", min:"0", step:"1", value: cfg.drawerOk, onchange: e => { const v = parseFloat(e.target.value); if (v >= 0){ R().cash.drawerOk = v; save(); } }});
-  m.append(el("div",{class:"card"}, el("h3",{style:"margin-top:0", text:"Cash settings"}), el("div",{class:"grid", style:"grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"},
-    fld("Till (starting cash in the drawer)", tillIn), fld("Drawer counts as balanced within", okIn, "Dollars either way")),
-    el("p",{class:"mini", text:"Servers balance within $2. Clover connection: CLOVER_API_TOKEN and CLOVER_MERCHANT_ID in Netlify. See CASH-SETUP.md."})));
-}
-function cloverBreakdown(cl, outs){
-  const tbl = (heads, rows) => el("div",{class:"tw", style:"margin-bottom:10px"}, el("table",null, el("thead",null, el("tr",null, heads.map(h => el("th",{text:h})))), el("tbody",null, rows)));
-  const sub = t => el("h4",{style:"margin:12px 0 6px", text:t});
-  const card = el("details",{class:"card", style:"margin-bottom:14px"}, el("summary",{style:"cursor:pointer;font-weight:800", text:"Clover breakdown for " + nice(cl.date) + " (" + cl.count + " cash payments)"}));
-  if ((cl.employees || []).length) card.append(sub("By server"), tbl(["Server","Cash tables","Cash taken","Card tips","Open tickets"], cl.employees.map(e => el("tr",null, el("td",{text:e.name}), el("td",{text:String(e.cashCount)}), el("td",{text:$$(e.cashSales - e.refunds)}), el("td",{text:$$(e.cardTips)}), el("td",{text: e.openOrders.length ? e.openOrders.length + " (" + $$(e.openOrders.reduce((s, o) => s + o.total, 0)) + ")" : "—"})))));
-  if ((cl.devices || []).length) card.append(sub("By device"), tbl(["Device","Cash payments","Cash sales","Refunds","Cash tips"], cl.devices.map(d => el("tr",null, el("td",{text:devName(d.id, d.label)}), el("td",{text:String(d.cashCount)}), el("td",{text:$$(d.cashSales)}), el("td",{text:$$(d.refunds)}), el("td",{text:$$(d.cashTips)})))));
-  if ((cl.openOrders || []).length) card.append(sub("Tickets still open (" + $$(cl.openTotal) + ")"), tbl(["Time","Server","Ticket","Total"], cl.openOrders.map(o => el("tr",null, el("td",{text:cashTime(o.time)}), el("td",{text:o.employee}), el("td",{text:o.title || "—"}), el("td",{text:$$(o.total)})))));
-  if ((cl.bigChange || []).length) card.append(sub("Largest change given"), tbl(["Time","Server","Ticket","Handed over","Change"], cl.bigChange.map(c => el("tr",null, el("td",{text:cashTime(c.time)}), el("td",{text:c.employee}), el("td",{text:$$(c.amount)}), el("td",{text:$$(c.tendered)}), el("td",{text:$$(c.change)})))));
-  if (cl.noTendered) card.append(el("p",{class:"mini", text: cl.noTendered + " cash payment(s) (" + $$(cl.noTenderedTotal) + ") had no amount handed over typed in."}));
-  if ((cl.refunds || []).length) card.append(sub("Cash refunds"), tbl(["Time","Server","Amount"], cl.refunds.map(x => el("tr",null, el("td",{text:cashTime(x.time)}), el("td",{text:x.employee}), el("td",{text:$$(x.amount)})))));
-  return card;
-}
-function serverReport(){
-  const since = addDays(today(), -29), rows = CASHV.closeouts.filter(o => o.day >= since), by = new Map();
-  rows.forEach(o => { const k = normName(o.person); if (!by.has(k)) by.set(k, { name:o.person, n:0, checked:0, net:0, short:0, over:0, tipsOver:0, unresolved:0 });
-    const x = by.get(k), r = o.result; x.n++; if (!r) return; x.checked++; x.net = cr2(x.net + r.other);
-    if (r.other < -2) x.short++; if (r.other > 2) x.over++; if (r.unresolved) x.unresolved++;
-    if (r.tipsEntered != null && o.clover && r.tipsEntered - o.clover.cardTips > 0.004) x.tipsOver = cr2(x.tipsOver + r.tipsEntered - o.clover.cardTips); });
-  const list = [...by.values()].sort((a, b) => a.net - b.net);
-  const card = el("div",{class:"card", style:"margin-bottom:14px"}, el("div",{class:"spread"}, el("h3",{style:"margin:0", text:"Server report: last 30 days"}),
-    list.length ? el("button",{class:"btn quiet sm", type:"button", text:"Download", onclick: downloadCash}) : null));
-  if (!list.length){ card.append(el("p",{class:"empty", text:"Closeouts will add up here."})); return card; }
-  card.append(el("div",{class:"tw", style:"margin-top:10px"}, el("table",null, el("thead",null, el("tr",null, ["Server","Closeouts","Net over/short","Times short","Times over","Took extra tips"].map(t => el("th",{text:t})))),
-    el("tbody",null, list.map(x => el("tr",null, el("td",{text:x.name}), el("td",{text:String(x.n)}), el("td",null, el("span",{class:"pill " + (x.net < -2 ? "bad" : x.net > 2 ? "warn" : "good"), text:signed(x.net)})),
-      el("td",{text:String(x.short)}), el("td",{text:String(x.over)}), el("td",{text: x.tipsOver ? $$(x.tipsOver) : "—"})))))));
-  const flags = [];
-  list.forEach(x => {
-    if (x.checked >= 3 && x.short >= 3 && x.short / x.checked >= 0.4) flags.push(x.name + " was short on " + x.short + " of " + x.checked + " closeouts (" + signed(x.net) + "). Watch their change-making and their cash tables.");
-    else if (x.net < -20) flags.push(x.name + " is " + $$(-x.net) + " short over 30 days.");
-    if (x.tipsOver > 5) flags.push(x.name + " entered " + $$(x.tipsOver) + " more in card tips than Clover showed before fixing it.");
-    if (x.unresolved) flags.push(x.name + " saved " + x.unresolved + " closeout(s) without settling tips.");
-    if (x.checked >= 3 && x.over >= 3) flags.push(x.name + " was over on " + x.over + " closeouts. Usually tickets left open or cash rung as card.");
-  });
-  if (flags.length) card.append(el("h4",{style:"margin:14px 0 6px", text:"Patterns to look at"}), el("ul",{style:"margin:0;padding-left:20px"}, flags.map(f => el("li",{style:"margin-bottom:6px", text:f}))));
-  return card;
-}
-function downloadCash(){
-  const q = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const lines = [["Date","Server","Tips entered","Tips taken","Clover card tips","Handed in","Bank","Clover cash sales","Refunds","Should hand in","Over/short","Tips settled"].join(",")];
-  CASHV.closeouts.slice().sort((a, b) => a.day.localeCompare(b.day)).forEach(o => { const r = o.result || {}, e = o.clover || {};
-    lines.push([o.day, o.person, r.tipsEntered ?? o.card_tips, o.card_tips, e.cardTips ?? "", o.hand_in, o.bank, e.cashSales ?? "", e.refunds ?? "", r.expected ?? "", r.other ?? "", r.unresolved ? "no" : "yes"].map(q).join(",")); });
-  const a = el("a",{ href: URL.createObjectURL(new Blob([lines.join("\n")], { type:"text/csv" })), download: "server-closeouts-" + today() + ".csv" });
-  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-}
-function openCloseout(o){
-  const x = o.result, e = o.clover;
-  const body = [];
-  if (!x || !e) body.push(el("p",{text:"This closeout wasn't checked against Clover. Re-check it below."}));
-  else {
-    body.push(el("div",{class:"msg " + (x.cashOk && x.tipsOk ? "good" : "bad"), text: x.unresolved ? "Tips not settled: took " + $$(+o.card_tips) + ", Clover shows " + $$(e.cardTips) + "." : x.cashOk ? "Balanced." : (x.other < 0 ? "Short " : "Over ") + $$(Math.abs(x.other)) + "."}),
-      el("div",{class:"tw"}, el("table",null, el("tbody",null,
-        [["Cash tables rung (" + e.cashCount + ")", $$(e.cashSales)], ["Cash refunds", e.refunds ? "−" + $$(e.refunds) : "—"], ["Card tips on Clover", "−" + $$(e.cardTips)], ["Should hand in", $$(x.expected)],
-         ["Tips entered", $$(x.tipsEntered ?? +o.card_tips)], ["Tips taken (final)", $$(+o.card_tips)], ["Handed in", $$(+o.hand_in) + (+o.bank ? " (less " + $$(+o.bank) + " bank)" : "")]].map(([k, v]) => el("tr",null, el("td",{text:k}), el("td",{text:v})))))));
-    const why = x.cashOk ? [] : closeoutReasons(e, x);
-    if (why.length) body.push(el("h4",{style:"margin:12px 0 4px", text:"Most likely"}), el("ul",{style:"margin:0;padding-left:20px"}, why.map(t => el("li",{style:"margin-bottom:6px", text:t}))));
-  }
-  body.push(el("p",{class:"mini", text:"Saved " + new Date(o.updated_at).toLocaleString(undefined, { month:"short", day:"numeric", hour:"numeric", minute:"2-digit" }) + ". Re-check after tickets are closed out in Clover."}));
-  openDlg(o.person + ", " + nice(o.day), body, [
-    el("button",{class:"btn danger", type:"button", text:"Delete", onclick: async () => { if (!confirm("Delete " + o.person + "'s closeout?")) return; const { error } = await sb.rpc("cash_closeout_delete", { p_account: ACCT.id, p_id: o.id }); if (error) return toast(plainErr(error)); dlg.close(); cashLoad(true); }}),
-    el("button",{class:"btn quiet", type:"button", text:"Re-check with Clover", onclick: async ev => {
-      ev.currentTarget.disabled = true; await cloverLoad(o.day, true); const cl = CASHV.clover[o.day]; if (!cl){ toast(CASHV.cloverErr[o.day] || "Couldn't reach Clover"); ev.currentTarget.disabled = false; return; }
-      const emp = cl.employees.find(z => z.id === o.clover_id) || cl.employees.find(z => normName(z.name) === normName(o.person)) || (o.clover_id ? { id:o.clover_id, name:o.person, cashSales:0, cashTips:0, cardTips:0, refunds:0, cashCount:0, noTendered:0, noTenderedTotal:0, changes:[], openOrders:[] } : null);
-      if (!emp){ toast("No one by that name in Clover that day."); ev.currentTarget.disabled = false; return; }
-      const nx = closeoutMath(emp, o), res = Object.assign({}, nx, { tipsEntered: x ? x.tipsEntered : +o.card_tips, unresolved: !nx.tipsOk });
-      const { error } = await sb.rpc("cash_closeout_recheck", { p_account: ACCT.id, p_id: o.id, p_clover_id: emp.id, p_clover: emp, p_result: res });
-      if (error) return toast(plainErr(error)); toast("Re-checked"); dlg.close(); cashLoad(true); }}),
-    el("button",{class:"btn primary", type:"button", text:"Done", onclick:() => dlg.close()})]);
-}
-function openDrawer(rec, deviceId){
-  const day = rec ? rec.day : CASHV.day || today(), cl = CASHV.clover[day], outs = CASHV.closeouts.filter(o => o.day === day);
-  const devs = cl ? (cl.devices || []) : [];
-  const tipsFromOuts = cr2(outs.reduce((s, o) => s + (+o.card_tips || 0), 0));
-  const fromClover = dev => dev ? { sales: dev.cashSales, refunds: dev.refunds } : cl ? { sales: cl.cashSales, refunds: cl.cashRefunds } : { sales: null, refunds: 0 };
-  const dev0 = deviceId ? devs.find(x => x.id === deviceId) : null;
-  const d = rec ? JSON.parse(JSON.stringify(rec.data)) : Object.assign({ bills:{}, rolls:null, till: cashCfg().till, device: dev0 ? dev0.id : null, deviceLabel: dev0 ? dev0.label : null,
-    tips: dev0 && devs.length > 1 ? null : outs.length ? tipsFromOuts : cl ? cl.cardTips : null, drops:null, paidOuts:[] }, fromClover(dev0));
-  d.bills = d.bills || {}; d.paidOuts = d.paidOuts || [];
-  let shift = rec ? rec.shift : "Close", by = rec ? rec.counted_by || "" : (USER && USER.email ? USER.email.split("@")[0] : "");
-  const result = el("div"), total = el("p",{class:"mini"});
-  const num = (v, on, step) => { const i = el("input",{class:"inp", type:"number", min:"0", step: step || "0.01", inputmode:"decimal"}); if (v != null) i.value = v; i.addEventListener("input", () => { on(i.value === "" ? null : parseFloat(i.value)); paint(); }); return i; };
-  const shiftSel = el("select",{class:"inp", onchange: e => { shift = e.target.value; }}, ["Close","Mid","Open"].map(s => el("option",{value:s, text:s}))); shiftSel.value = shift;
-  const byIn = el("input",{class:"inp", value: by, oninput: e => { by = e.target.value; }});
-  const salesIn = el("input",{class:"inp", type:"number", min:"0", step:"0.01", inputmode:"decimal"}), refIn = el("input",{class:"inp", type:"number", min:"0", step:"0.01", inputmode:"decimal"});
-  salesIn.value = d.sales ?? ""; refIn.value = d.refunds ?? "";
-  salesIn.addEventListener("input", () => { d.sales = salesIn.value === "" ? null : parseFloat(salesIn.value); paint(); }); refIn.addEventListener("input", () => { d.refunds = refIn.value === "" ? null : parseFloat(refIn.value); paint(); });
-  const devSel = devs.length > 1 || d.device ? el("select",{class:"inp", onchange: e => { const dv = devs.find(x => x.id === e.target.value) || null; d.device = dv ? dv.id : null; d.deviceLabel = dv ? dv.label : null;
-      const f = fromClover(dv); d.sales = f.sales; d.refunds = f.refunds; salesIn.value = d.sales ?? ""; refIn.value = d.refunds ?? ""; paint(); }},
-    el("option",{value:"", text:"All devices together"}), devs.map(dv => el("option",{value:dv.id, text: devName(dv.id, dv.label) + " (" + $$(dv.cashSales - dv.refunds) + ")"})),
-    d.device && !devs.some(x => x.id === d.device) ? el("option",{value:d.device, text: devName(d.device, d.deviceLabel)}) : null) : null;
-  if (devSel) devSel.value = d.device || "";
-  const denoms = el("div",{class:"grid", style:"grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px"}, DENOMS.map(([k, v, l]) => fld(l, num(d.bills[k], x => { d.bills[k] = x; }, "1"))));
-  const poBox = el("div");
-  const drawPO = () => { poBox.replaceChildren(...d.paidOuts.map((p, i) => el("div",{class:"row", style:"gap:8px;margin-bottom:6px;flex-wrap:nowrap"},
-      el("input",{class:"inp", type:"number", min:"0", step:"0.01", placeholder:"$", style:"max-width:110px", value: p.amt ?? "", oninput: e => { p.amt = parseFloat(e.target.value) || 0; paint(); }}),
-      el("input",{class:"inp", placeholder:"What for", value: p.what || "", oninput: e => { p.what = e.target.value; }}),
-      el("label",{class:"row", style:"gap:4px;white-space:nowrap;font-weight:600"}, el("input",{type:"checkbox", checked: p.receipt ? "" : null, onchange: e => { p.receipt = e.target.checked; paint(); }}), "Receipt"),
-      el("button",{class:"btn quiet sm", type:"button", text:"×", onclick:() => { d.paidOuts.splice(i, 1); drawPO(); paint(); }}))),
-    el("button",{class:"btn quiet sm", type:"button", text:"+ Add a paid-out", onclick:() => { d.paidOuts.push({ amt:null, what:"", receipt:false }); drawPO(); }})); };
-  function paint(){
-    const k = drawerCalc(d), why = d.sales == null ? [] : k.ok ? [] : drawerReasons(d, k, cl, outs);
-    total.textContent = "Drawer total: " + $$(k.counted);
-    result.replaceChildren(el("div",{class:"msg " + (d.sales == null ? "" : k.ok ? "good" : "bad"), text: d.sales == null ? "Enter Clover's cash sales (or refresh from Clover) to check it." : k.ok ? "Balanced" + (Math.abs(k.diff) >= 0.005 ? " (" + signed(k.diff) + ", within your " + $$(cashCfg().drawerOk) + ")" : "") + "." : (k.diff < 0 ? "Short " : "Over ") + $$(Math.abs(k.diff)) + "."}),
-      el("div",{class:"tw", style:"margin-top:8px"}, el("table",null, el("tbody",null, [["Counted", $$(k.counted)], ["− Till", $$(+d.till || 0)], ["= Cash from the day", $$(k.net)], ["Clover cash sales", $$(+d.sales || 0)], ["− Refunds", $$(+d.refunds || 0)], ["− Card tips paid out", $$(+d.tips || 0)], ["− Paid-outs", $$(k.paid)], ["− Dropped to safe", $$(+d.drops || 0)], ["= Should be", $$(k.expected)]].map(([a, b]) => el("tr",null, el("td",{text:a}), el("td",{text:b})))))),
-      why.length ? el("h4",{style:"margin:12px 0 4px", text:"Where to look"}) : null, why.length ? el("ul",{style:"margin:0;padding-left:20px"}, why.map(t => el("li",{style:"margin-bottom:6px", text:t}))) : null);
-  }
-  drawPO(); paint();
-  openDlg((rec ? "Drawer count, " : "Count the drawer, ") + (d.device ? devName(d.device, d.deviceLabel) + ", " : "") + nice(day), [
-    devSel ? fld("Which drawer", devSel, "Each Clover device's cash goes in its own drawer") : null,
-    el("div",{class:"grid", style:"grid-template-columns:1fr 1fr;gap:10px"}, fld("Shift", shiftSel), fld("Counted by", byIn)),
-    el("h4",{style:"margin:12px 0 6px", text:"1. Count the drawer"}), denoms, fld("Rolled coin or other cash ($)", num(d.rolls, x => { d.rolls = x; })), total,
-    el("h4",{style:"margin:12px 0 6px", text:"2. From Clover and the night"}),
-    el("div",{class:"grid", style:"grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"},
-      fld("Till", num(d.till, x => { d.till = x; }), "Usually " + $$(cashCfg().till)),
-      fld("Clover cash sales", salesIn, cl ? (d.device ? "Rung on this device" : "From Clover") : "From the Clover report"),
-      fld("Cash refunds", refIn),
-      fld("Card tips paid out in cash", num(d.tips, x => { d.tips = x; }), d.device && devs.length > 1 ? "Only tips paid out of this drawer" : outs.length ? "From " + outs.length + " server closeout" + (outs.length === 1 ? "" : "s") : cl ? "All card tips on Clover" : ""),
-      fld("Dropped to safe", num(d.drops, x => { d.drops = x; }))),
-    el("h4",{style:"margin:12px 0 6px", text:"3. Paid-outs"}), poBox,
-    el("h4",{style:"margin:14px 0 6px", text:"Result"}), result], [
-    rec ? el("button",{class:"btn danger", type:"button", text:"Delete", onclick: async () => { if (!confirm("Delete this count?")) return; const { error } = await sb.rpc("cash_count_delete", { p_account: ACCT.id, p_id: rec.id }); if (error) return toast(plainErr(error)); dlg.close(); cashLoad(true); }}) : null,
-    el("button",{class:"btn primary", type:"button", text:"Save count", onclick: async ev => {
-      const k = drawerCalc(d); ev.currentTarget.disabled = true;
-      const data = Object.assign({}, d, { result: { counted:k.counted, expected:k.expected, diff:k.diff, ok:k.ok }, clover: cl ? { cashSales: cl.cashSales, cashRefunds: cl.cashRefunds, cardTips: cl.cardTips, at: cl.at } : null });
-      const { error } = await sb.rpc("cash_count_save", { p_account: ACCT.id, p_id: rec ? rec.id : null, p_day: day, p_shift: shift, p_counted_by: by, p_data: data });
-      if (error){ ev.currentTarget.disabled = false; return toast(cashSetupErr(error)); }
-      toast(k.ok ? "Saved. The drawer balances." : "Saved. " + (k.diff < 0 ? "Short " : "Over ") + $$(Math.abs(k.diff)) + "."); dlg.close(); cashLoad(true); }})]);
-}
 
 /* ================= Manager PIN lock: staff mode on shared devices, manager mode with a PIN ================= */
 // Staff mode shows Recipes, Schedule (with checklists) and Events. Everything else needs a manager's PIN.
@@ -3287,6 +3000,8 @@ function menu(m){
   if (!MV.group) MV.group = all.some(it => GROUP_OF[stKey(it)] === "fix") ? "fix" : "all";
   const inSt = it => MV.group === "all" || GROUP_OF[stKey(it)] === MV.group;
   const shown = all.filter(it => inCat(it) && inQ(it) && inSt(it));
+  { const dd = sectionDupes(r); if (dd.length) m.append(el("div",{class:"card banner"}, el("div",{style:"flex:1 1 260px"}, el("b",{text:"Some categories are spelled two ways: "}), dd.map(g => g.join(" / ")).join("; ") + "."),
+      el("button",{class:"btn primary", text:"Merge them", onclick:() => { dd.forEach(g => Object.values(r.items).forEach(it => { if (g.includes(it.section || "Menu")) it.section = g[0]; })); save(); render(); toast("Categories merged"); }}))); }
 
   // Filters
   const search = el("input",{class:"search", type:"search", placeholder:"Search items or ingredients", "aria-label":"Search menu"}); search.value = MV.q;
@@ -3302,7 +3017,8 @@ function menu(m){
   const tabCount = k => all.filter(it => inCat(it) && inQ(it) && (k === "all" || GROUP_OF[stKey(it)] === k)).length;
   const tab = (k, label, cls) => el("button",{class:"st-tab " + cls, type:"button", "aria-pressed": String(MV.group === k), onclick:() => { MV.group = k; render(); }}, label, el("span",{class:"ct", text: tabCount(k)}));
   m.append(el("div",{class:"filters"},
-    el("div",{class:"row"}, search, secSel),
+    el("div",{class:"row"}, search),
+    menuTiles(r, all, order, statsOf, stKey),
     el("div",{class:"st-tabs", role:"group", "aria-label":"Show"}, tab("fix","Fix these","t-bad"), tab("eye","Keep an eye on","t-warn"), tab("good","All good","t-good"), tab("all","Everything",""))));
 
   // Bulk actions
@@ -6421,6 +6137,9 @@ function eventEstimate(r, e){
         el("div",{class:"main"}, el("span",{text:"Left after both"}), el("b",{text:$$(sales - food - pkg)}), el("small",{text:"before staff and booth fees"}))),
       el("p",{class:"mini", style:"margin:8px 0 0", text:"You'll spend about " + $$(buy) + " on the order below, because vendors sell by the case. Leftovers go back on your shelves."}),
       (e.aiTips || []).length ? el("div",{class:"coachtip", style:"margin-top:10px"}, el("b",{text:"\u2728 Tips for this event"}), el("ul",{style:"margin:6px 0 0;padding-left:18px"}, e.aiTips.map(t => el("li",{text:t})))) : null,
+      el("div",{class:"row", style:"gap:8px;margin-top:10px;flex-wrap:wrap"},
+        el("button",{class:"btn primary", type:"button", text:"\ud83d\udcd6 Recipes for this event", title:"An event sheet plus a recipe card for every dish, to print or save", onclick:() => eventPrint(r, e)}),
+        el("span",{class:"mini", text:"Every dish's recipe card: ingredients, amounts and steps. Tap Edit next to a dish on the event to change its recipe."})),
       el("details",{class:"ev-prep"}, el("summary",null, "Prep " + (days > 1 ? "each day" : "list")),
         el("div",{class:"ev-prep-g"},
           el("div",null, el("b",{text:"Make" + (days > 1 ? " each day" : "")}), el("ul",null, sold.filter(x => n(x.qty)).map(x => el("li",{text: Math.ceil(n(x.qty) / days) + " " + x.name + (x.sized ? " (" + Math.round((1 - share) * 100) + "% small, " + Math.round(share * 100) + "% large)" : "")})))),
@@ -7375,7 +7094,14 @@ function supplies(m){
   m.append(el("div",{class:"spread"}, el("div",null, el("h1",{text:"Supplies"}), el("p",{class:"lead", text:"Everything you buy. Prices update from approved invoices."})),
     el("div",{class:"row"}, el("button",{class:"btn quiet", text:"Import spreadsheet", onclick:() => openSheetImport()}),
       el("button",{class:"btn quiet", text:"\u2b07 Export", onclick:() => openExportSupplies(r, SV.lastShown || Object.values(r.supplies))}),
-      el("button",{class:"btn quiet", text:"\u2b06 Apply a fix file", onclick:() => applyFixFile(r)}), el("button",{class:"btn primary", text:"+ Add supply", onclick:() => openSupply(null)}))));
+      el("button",{class:"btn quiet", text:"\u2b06 Apply a fix file", onclick:() => applyFixFile(r)}), el("button",{class:"btn quiet", text:"Find duplicates", onclick:() => openDupSupplies(r)}), el("button",{class:"btn primary", text:"+ Add supply", onclick:() => openSupply(null)}))));
+  { const dg = dupSupplyGroups(r); r.hidden = r.hidden || {};
+    if (dg.length && r.hidden.dups !== String(dg.length)) m.append(el("div",{class:"card banner"}, el("div",{style:"flex:1 1 260px"}, el("b",{text: dg.length + (dg.length === 1 ? " supply looks" : " supplies look") + " entered twice"}), " (" + dg.slice(0, 3).map(g => supName(g[0])).join(", ") + (dg.length > 3 ? ", \u2026" : "") + "). Merging them makes invoices match the right one."),
+      el("div",{class:"row", style:"gap:6px"}, el("button",{class:"btn primary", text:"Review duplicates", onclick:() => openDupSupplies(r)}), el("button",{class:"ix", "aria-label":"Dismiss", text:"\u00d7", onclick:() => { r.hidden.dups = String(dg.length); save(); render(); }}))));
+    if (r.mergeUndo && Date.now() - Date.parse(r.mergeUndo.at) < 14 * 864e5) m.append(el("p",{class:"mini", style:"margin:-4px 0 10px"}, "Duplicates merged " + nice(r.mergeUndo.at.slice(0, 10)) + ". ",
+      el("button",{class:"linkbtn", type:"button", text:"Undo the merges", onclick:() => { if (!confirm("Put supplies, recipes and invoice matches back the way they were before merging?")) return;
+        const u = r.mergeUndo; r.supplies = u.supplies; r.items = u.items; r.ideas = u.ideas; const mm = new Map((u.inbox || []).map(x => [x.id, x.lines])); (r.inbox || []).forEach(d => { const ls = mm.get(d.id); if (ls) (d.lines || []).forEach((l, i) => { if (i < ls.length) l.match = ls[i]; }); });
+        delete r.mergeUndo; save(); render(); toast("Merges undone"); }}))); }
   { const ps = el("select",{class:"inp", style:"width:auto;min-height:38px", "aria-label":"Recipes use the price from"}, el("option",{value:"latest", text:"Your most recent order (any vendor)"}), el("option",{value:"usual", text:"The item's usual vendor"}));
     ps.value = r.priceSource || "latest"; ps.onchange = () => { r.priceSource = ps.value; save(); toast(ps.value === "latest" ? "Recipes will follow what you most recently ordered." : "Recipes stay on each item's usual vendor."); };
     const suspects = Object.values(r.supplies).filter(su => usedBy(su.id, r).length && caseSizeSuspect(su, r)).length;
@@ -7937,11 +7663,191 @@ new MutationObserver(() => labelTables($("dlg-b"))).observe($("dlg-b"), { childL
 const fld = (label, input, hint) => el("div",{class:"field"}, el("label",{text:label}), hint ? el("span",{class:"hint", text:hint}) : null, input);
 
 /* Recipe builder */
+/* ---------- Dec 11: searchable supply picker, duplicate supplies, case-size guesses, category tiles, category picker ---------- */
+// A supply picker you can type into: A to Z by the name you see, searches name, invoice name, vendor and item code.
+const supSort = (a, b) => supName(a).localeCompare(supName(b), undefined, { sensitivity:"base", numeric:true });
+function supPicker(r, cur, onPick, o = {}){
+  const wrap = el("div",{class:"sp"});
+  const label = v => v === "" || v == null ? (o.emptyLabel || "Skip") : v === "__new" ? "+ Add as a new supply" : r.supplies[v] ? supName(r.supplies[v]) : (o.emptyLabel || "Pick a supply");
+  const sub = su => [su.name && supName(su) !== su.name ? su.name : "", su.supplier || "", su.code ? "#" + su.code : "", n(su.price) ? $$(n(su.price)) + (n(su.caseQty) ? " / " + fmtAmt(n(su.caseQty), su.unit) : "") : ""].filter(Boolean).join(" · ");
+  const closed = () => {
+    const su = cur && r.supplies[cur];
+    wrap.replaceChildren(el("button",{type:"button", class:"inp sp-btn" + (cur ? "" : " sp-empty"), disabled: o.disabled ? "" : null, title: su ? sub(su) : null, onclick:() => open()},
+      el("span",{class:"sp-lab", text: label(cur)}), su && su.supplier ? el("span",{class:"sp-sub", text: su.supplier}) : null, el("span",{class:"sp-caret", text:"▾"})));
+  };
+  const open = () => {
+    const sups = Object.values(r.supplies).sort(supSort);
+    const q = el("input",{class:"inp sp-q", type:"search", placeholder:"Type to search: name, vendor or item #", autocomplete:"off", "aria-label":"Search supplies"});
+    const list = el("div",{class:"sp-list", role:"listbox"});
+    const hay = su => (supName(su) + " " + (su.name || "") + " " + (su.supplier || "") + " " + (su.code || "") + " " + (su.aka || []).join(" ") + " " + (su.codes || []).join(" ")).toLowerCase();
+    const pick = v => { cur = v; closed(); onPick(v); };
+    const item = (v, main, extra, cls) => el("button",{type:"button", class:"sp-opt" + (cls ? " " + cls : "") + (v === cur ? " on" : ""), onmousedown: e => e.preventDefault(), onclick:() => pick(v)},
+      el("b",{text: main}), extra ? el("span",{text: extra}) : null);
+    const draw = () => {
+      const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const hits = words.length ? sups.filter(su => { const h = hay(su); return words.every(w => h.includes(w)); }) : sups;
+      const out = [];
+      if (o.extras){ out.push(item("", "Skip this line", null, "sp-x")); out.push(item("__new", "+ Add as a new supply", null, "sp-x")); }
+      else if (o.allowEmpty) out.push(item("", o.emptyLabel || "Not priced", null, "sp-x"));
+      if (!words.length && o.hint){
+        const close = sups.map(su => ({ su, k: Math.max(simScore(o.hint, su.name || ""), simScore(o.hint, supName(su))) })).filter(x => x.k >= 0.45).sort((a, b) => b.k - a.k).slice(0, 4);
+        if (close.length){ out.push(el("div",{class:"sp-h", text:"Closest matches"})); close.forEach(x => out.push(item(x.su.id, supName(x.su), sub(x.su)))); out.push(el("div",{class:"sp-h", text:"Everything, A to Z"})); }
+      }
+      hits.slice(0, 60).forEach(su => out.push(item(su.id, supName(su), sub(su))));
+      if (!hits.length) out.push(el("div",{class:"sp-none", text:"Nothing matches “" + q.value + "”." + (o.extras ? " Pick + Add as a new supply." : "")}));
+      if (hits.length > 60) out.push(el("div",{class:"sp-none", text: (hits.length - 60) + " more. Keep typing to narrow it down."}));
+      list.replaceChildren(...out);
+    };
+    q.oninput = draw;
+    q.onkeydown = e => { if (e.key === "Escape"){ e.preventDefault(); closed(); } if (e.key === "Enter"){ e.preventDefault(); const f = list.querySelector(".sp-opt:not(.sp-x)") || list.querySelector(".sp-opt"); if (f) f.click(); } };
+    q.onblur = () => setTimeout(() => { if (wrap.contains(document.activeElement)) return; if (wrap.querySelector(".sp-q")) closed(); }, 150);
+    wrap.replaceChildren(q, list); draw(); setTimeout(() => q.focus(), 0);
+  };
+  closed();
+  return wrap;
+}
+
+// Duplicate supplies: same item code from the same vendor, the same name, or nearly the same name.
+const supKey = su => supName(su).toLowerCase().replace(/\([^)]*\)/g, " ").replace(/[^a-z0-9 ]/g, " ").replace(/\b(\w{3,}?)(es|s)\b/g, "$1").replace(/\s+/g, " ").trim();
+function dupSupplyGroups(r){
+  const all = Object.values(r.supplies || {}), skip = new Set(r.notDup || []), pk = (a, b) => [a, b].sort().join("|");
+  const parent = {}; all.forEach(s => parent[s.id] = s.id);
+  const find = x => parent[x] === x ? x : (parent[x] = find(parent[x]));
+  const join = (a, b) => { if (a.id === b.id || a.altOf === b.id || b.altOf === a.id || skip.has(pk(a.id, b.id))) return; parent[find(a.id)] = find(b.id); };
+  const bucket = (keyFn) => { const m = {}; all.forEach(s => { const k = keyFn(s); if (k) (m[k] = m[k] || []).push(s); }); Object.values(m).forEach(g => g.slice(1).forEach(s => join(g[0], s))); };
+  bucket(s => s.code ? String(s.code).trim().toLowerCase() + "|" + canonVendor(s.supplier || "", r).toLowerCase() : "");
+  bucket(s => supKey(s));
+  const dim = s => UNITS[s.unit] ? UNITS[s.unit][0] : "?";
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++){
+    const a = all[i], b = all[j]; if (dim(a) !== dim(b) || find(a.id) === find(b.id)) continue;
+    if (simScore(supName(a), supName(b)) >= 0.9){ join(a, b); continue; }
+    // One name is the other plus a word or two ("Salmon fillet" and "Salmon fillet, skin-on")
+    const ta = supKey(a).split(" ").filter(w => w.length > 1), tb = supKey(b).split(" ").filter(w => w.length > 1), [sh, lo] = ta.length <= tb.length ? [ta, tb] : [tb, ta];
+    if (sh.length >= 2 && lo.length - sh.length <= 2 && sh.every(w => lo.includes(w)) && sh[0] === lo[0]) join(a, b);
+  }
+  const groups = {}; all.forEach(s => { const k = find(s.id); (groups[k] = groups[k] || []).push(s); });
+  // Drop pairs someone already said aren't duplicates
+  return Object.values(groups).filter(g => g.length > 1 && g.some((a, i) => g.slice(i + 1).some(b => !skip.has(pk(a.id, b.id)))));
+}
+function mergeSupplies(r, keepId, dropIds){
+  const keep = r.supplies[keepId], drops = dropIds.map(id => r.supplies[id]).filter(s => s && s.id !== keepId);
+  if (!keep || !drops.length) return 0;
+  r.mergeUndo = { at: new Date().toISOString(), supplies: JSON.parse(JSON.stringify(r.supplies)), items: JSON.parse(JSON.stringify(r.items)), ideas: JSON.parse(JSON.stringify(r.ideas || [])),
+    inbox: JSON.parse(JSON.stringify((r.inbox || []).map(d => ({ id: d.id, lines: (d.lines || []).map(l => l.match) })))) };
+  const ids = new Set(drops.map(d => d.id)), KEYS = new Set(["s","match","supplyId","altOf","sid"]);
+  const walk = o => { if (!o || typeof o !== "object") return; if (Array.isArray(o)) return o.forEach(walk);
+    for (const k in o){ const v = o[k]; if (typeof v === "string" && KEYS.has(k) && ids.has(v)) o[k] = keepId; else if (v && typeof v === "object") walk(v); } };
+  for (const k in r){ if (["supplies","mergeUndo","repairUndo"].includes(k)) continue; walk(r[k]); }
+  Object.values(r.supplies).forEach(s => { if (ids.has(s.altOf)) s.altOf = keepId; });
+  if (keep.altOf === keepId || ids.has(keep.altOf)) delete keep.altOf;
+  drops.forEach(d => {
+    keep.history = (keep.history || []).concat(d.history || []);
+    keep.aka = [...new Set((keep.aka || []).concat(d.aka || [], [d.name, d.title || ""]).filter(x => x && x !== keep.name))];
+    if (d.code && String(d.code) !== String(keep.code || "")) keep.codes = [...new Set((keep.codes || []).concat([String(d.code)], d.codes || []))];
+    if (!keep.code && d.code) keep.code = d.code;
+    if (!keep.cat && d.cat) keep.cat = d.cat;
+    delete r.supplies[d.id];
+  });
+  const seen = new Set(); keep.history = keep.history.filter(h => { const k = (h.date || "") + "|" + h.price + "|" + (h.doc || ""); if (seen.has(k)) return false; seen.add(k); return true; })
+    .sort((p, q) => hkey(p).localeCompare(hkey(q)));
+  save();
+  return drops.length;
+}
+function openDupSupplies(r){
+  const box = el("div");
+  const draw = () => {
+    const groups = dupSupplyGroups(r);
+    if (!groups.length){ box.replaceChildren(el("div",{class:"msg good", text:"No duplicate supplies found. Each item is in your list once."})); return; }
+    box.replaceChildren(el("p",{class:"mini", style:"margin:0 0 10px", text: groups.length + (groups.length === 1 ? " group looks" : " groups look") + " like the same item entered more than once."}),
+      ...groups.map(g => {
+        const used = s => usedBy(s.id, r).length, last = s => ((s.history || []).slice().sort((p, q) => hkey(p).localeCompare(hkey(q))).pop() || {}).date || "";
+        const ranked = g.slice().sort((a, b) => used(b) - used(a) || last(b).localeCompare(last(a)));
+        let keepId = ranked[0].id;
+        const rows = el("div",{class:"dup-rows"});
+        const paint = () => rows.replaceChildren(...ranked.map(s => el("label",{class:"dup-row" + (s.id === keepId ? " keep" : "")},
+          el("input",{type:"radio", name:"keep-" + g[0].id, checked: s.id === keepId ? "" : null, onchange:() => { keepId = s.id; paint(); }}),
+          el("div",{class:"dup-main"}, el("b",{text: supName(s)}),
+            el("span",{class:"mini", text: [s.name && s.name !== supName(s) ? "Invoice name: " + s.name : "", s.supplier || "No vendor", s.code ? "#" + s.code : ""].filter(Boolean).join(" · ")}),
+            el("span",{class:"mini", text: [n(s.price) ? $$(n(s.price)) + (n(s.caseQty) ? " for " + fmtAmt(n(s.caseQty), s.unit) : " (no case size)") : "No price", "used in " + used(s) + (used(s) === 1 ? " recipe" : " recipes"), last(s) && last(s) > "0000" ? "last price " + nice(last(s)) : ""].filter(Boolean).join(" · ")})),
+          el("span",{class:"dup-tag", text: s.id === keepId ? "Keep" : "Merge in"}))));
+        paint();
+        return el("section",{class:"card dup-g"}, rows,
+          el("div",{class:"row", style:"justify-content:flex-end;gap:8px;margin-top:8px"},
+            el("button",{class:"btn quiet", type:"button", text:"Not duplicates", onclick:() => { r.notDup = r.notDup || []; g.forEach((a, i) => g.slice(i + 1).forEach(b => r.notDup.push([a.id, b.id].sort().join("|")))); save(); draw(); }}),
+            el("button",{class:"btn primary", type:"button", text:"Merge into the one marked Keep", onclick:() => { const k = mergeSupplies(r, keepId, g.map(s => s.id).filter(id => id !== keepId)); toast("Merged " + k + " into " + supName(r.supplies[keepId]) + ". Recipes and invoices now use it."); draw(); }})));
+      }));
+  };
+  draw();
+  openDlg("Duplicate supplies", [
+    el("p",{class:"lead", text:"Pick the one to keep in each group. Merging moves every recipe and invoice line to it, combines the price history, and remembers the other names and item codes so future invoices match it. It keeps the kept one's price, case size and vendor."}),
+    box], [el("span",{class:"mini", text:"You can undo merges from the Supplies page for 14 days."}), el("button",{class:"btn primary", text:"Done", onclick:() => { dlg.close(); render(); }})]);
+}
+
+// Case sizes the app doesn't know: a best guess instead of making you look it up.
+async function guessCaseSize(r, x){
+  const similar = Object.values(r.supplies || {}).filter(s => n(s.caseQty) > 0 && !s.packUnknown && (x.code && String(s.code) === String(x.code) || simScore(supName(s), x.desc) >= 0.82 || simScore(s.name || "", x.desc) >= 0.82)).slice(0, 3);
+  const prompt = "You know US foodservice distributor products (Sysco, US Foods, GFS, Restaurant Depot, produce houses). Estimate what one case of this item contains." +
+    "\nItem: " + x.desc + (x.code ? "\nItem code: " + x.code : "") + (x.vendor ? "\nVendor: " + x.vendor : "") + (n(x.price) ? "\nCase price: $" + n(x.price).toFixed(2) : "") +
+    (similar.length ? "\nThe restaurant's similar items: " + similar.map(s => supName(s) + " = " + s.caseQty + " " + s.unit + " for $" + n(s.price).toFixed(2)).join("; ") : "") +
+    "\nUse the case price to sanity-check the size. Return ONLY JSON: {\"qty\": total amount in one case as a number, \"unit\": one of \"each\",\"lb\",\"oz\",\"fl oz\",\"gal\",\"L\", \"pack\": how it's packed, e.g. \"6/#10 can\" or \"4/1 gal\", \"confidence\": \"high\", \"medium\" or \"low\", \"why\": under 12 words}";
+  const d = await aiJSON(prompt, null, { maxTokens: 400 });
+  const unit = ["each","lb","oz","fl oz","gal","L"].includes(d.unit) ? d.unit : null;
+  if (!(n(d.qty) > 0) || !unit) throw { code:"none" };
+  return { qty: n(d.qty), unit, pack: String(d.pack || ""), confidence: String(d.confidence || "low"), why: String(d.why || "") };
+}
+const casePackText = (qty, unit) => qty + " " + (unit === "each" ? "CT" : unit === "fl oz" ? "FL OZ" : unit.toUpperCase());
+// Invoice: guess every missing case size in one go.
+async function guessInvoicePacks(r, d, id, btn){
+  const need = (d.lines || []).filter(l => { const su = l.match && l.match !== "__new" && r.supplies[l.match]; return su && !parsePack(l.pack) && !parsePack(l.desc) && priceForSupply(l, su).check; });
+  if (!need.length) return toast("Every case size on this invoice is already known.");
+  btn.disabled = true; btn.textContent = "Guessing " + need.length + "…";
+  let done = 0;
+  for (const l of need){
+    try { const g = await guessCaseSize(r, { desc: l.desc, code: l.code, vendor: d.supplier, price: l.price });
+      l.pack = casePackText(g.qty, g.unit); l.packFrom = "an AI guess" + (g.pack ? " (" + g.pack + ")" : "") + ", check the box when it arrives"; l.packGuess = true; delete l.hold; done++; } catch(e){}
+  }
+  save(); openDoc(id);
+  toast(done ? "Filled " + done + " case size" + (done === 1 ? "" : "s") + " with a best guess. Check the boxes when they arrive." : "Couldn't guess those. Enter them by hand.");
+}
+// Menu categories: one spelling each.
+const secKey = s => String(s || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9 ]/g, " ").replace(/\b(\w{3,}?)s\b/g, "$1").replace(/\s+/g, " ").trim();
+function canonSection(r, s){
+  const t = String(s || "").replace(/\s+/g, " ").trim(); if (!t) return "Menu";
+  const k = secKey(t), hit = sectionOrder(r).find(x => secKey(x) === k);
+  return hit || t;
+}
+function sectionDupes(r){
+  const by = {}; Object.values(r.items).forEach(it => { const s = it.section || "Menu", k = secKey(s); (by[k] = by[k] || {}); by[k][s] = (by[k][s] || 0) + 1; });
+  return Object.values(by).filter(m => Object.keys(m).length > 1).map(m => Object.entries(m).sort((a, b) => b[1] - a[1]).map(([s]) => s));
+}
+const SEC_ICONS = [[/cocktail|martini|mule|margarita/i,"🍸"],[/beer|draft|draught|tap/i,"🍺"],[/wine/i,"🍷"],[/shot|liquor|spirit|whisk|bourbon/i,"🥃"],[/coffee|espresso|latte/i,"☕"],
+  [/drink|beverage|soda|n\/a|mocktail|juice/i,"🥤"],[/breakfast|brunch|egg/i,"🍳"],[/burger/i,"🍔"],[/sandwich|sub|wrap|melt/i,"🥪"],[/pizza/i,"🍕"],[/taco|mexican|burrito/i,"🌮"],
+  [/salad|bowl/i,"🥗"],[/soup|chili/i,"🍲"],[/app|starter|share|wing/i,"🍗"],[/side|fries/i,"🍟"],[/dessert|sweet|cake|pie/i,"🍰"],[/kid/i,"🧃"],[/fish|seafood/i,"🐟"],
+  [/steak|entree|entrée|dinner|plate/i,"🍽"],[/special|feature/i,"⭐"],[/lunch/i,"🥪"]];
+const secIcon = s => (SEC_ICONS.find(([re]) => re.test(s)) || [null,"🍴"])[1];
+function menuTiles(r, all, order, statsOf, stKey){
+  const tile = (key, name, items) => {
+    const fcs = items.map(it => statsOf.get(it.id)).filter(s => s && s.fc != null && s.plate > 0).map(s => s.fc);
+    const fix = items.filter(it => GROUP_OF[stKey(it)] === "fix").length, drinkish = items.length && items.filter(it => isDrink(it)).length > items.length / 2;
+    return el("button",{class:"cat-tile", type:"button", "aria-pressed": String(MV.cat === key), onclick:() => { MV.cat = key; MV.group = "all"; render(); }},
+      el("span",{class:"cat-ic", "aria-hidden":"true", text: key === "all" ? "📋" : secIcon(name)}),
+      el("span",{class:"cat-name", text: name}),
+      el("span",{class:"cat-meta", text: items.length + (items.length === 1 ? " item" : " items") + (fcs.length ? " · " + pc(fcs.reduce((a, b) => a + b, 0) / fcs.length) + (drinkish ? " avg pour" : " avg cost") : "")}),
+      fix ? el("span",{class:"cat-fix", title: fix + " to fix", text: fix}) : null);
+  };
+  return el("div",{class:"cat-tiles", role:"group", "aria-label":"Categories"}, tile("all", "Everything", all), ...order.map(c => tile(c, c, all.filter(i => (i.section || "Menu") === c))));
+}
 function openRecipe(id){
-  const r = R(); let it = id ? r.items[id] : { id: uid("m"), name:"", section:"Lunch", price:0, sold:0, portions:1, lines:[] }; const isNew = !id;
+  const r = R(); let it = id ? r.items[id] : { id: uid("m"), name:"", section: MV.cat && MV.cat !== "all" ? MV.cat : (sectionOrder(r)[0] || "Menu"), price:0, sold:0, portions:1, lines:[] }; const isNew = !id;
   it = JSON.parse(JSON.stringify(it));
   const nm = el("input",{class:"inp", placeholder:"e.g. Philly Cheesesteak"}); nm.value = it.name; nm.oninput = () => it.name = nm.value;
-  const sec = el("input",{class:"inp", list:"secs"}); sec.value = it.section || ""; sec.oninput = () => it.section = sec.value;
+  const secNames = sectionOrder(r).slice(); if (it.section && !secNames.some(x => secKey(x) === secKey(it.section))) secNames.push(it.section);
+  const sec = el("select",{class:"inp", "aria-label":"Category"}, secNames.map(x => el("option",{value:x, text:x})), el("option",{value:"__new", text:"+ New category\u2026"}));
+  const secNew = el("input",{class:"inp sec-new", placeholder:"New category name, e.g. Cocktails", hidden:""});
+  const setSec = v => { const c = canonSection(r, v); if (![...sec.options].some(o => o.value === c)) sec.insertBefore(el("option",{value:c, text:c}), sec.lastChild); sec.value = c; it.section = c; secNew.hidden = true; };
+  sec.value = secNames.find(x => secKey(x) === secKey(it.section)) || secNames[0] || "__new"; if (sec.value !== "__new") it.section = sec.value; else secNew.hidden = false;
+  sec.onchange = () => { if (sec.value === "__new"){ secNew.hidden = false; secNew.value = ""; secNew.focus(); } else { secNew.hidden = true; it.section = sec.value; } };
+  secNew.oninput = () => { it.section = secNew.value.trim(); };
   const secs = el("datalist",{id:"secs"}, [...new Set(sectionOrder(r).concat(["Breakfast","Lunch","Dinner","Sides","Desserts","Drinks"]))].map(s => el("option",{value:s})));
   const num = (k, step) => { const i = el("input",{class:"inp", type:"number", inputmode:"decimal", min:"0", step}); i.value = it[k] || ""; i.oninput = () => { it[k] = n(i.value) || 0; paint(); }; return i; };
   const costBox = el("div",{class:"cost"}), tip = el("div"), linesBox = el("div"); let choiceMode = false;
@@ -7960,9 +7866,9 @@ function openRecipe(id){
   }
   function drawLines(){
     linesBox.replaceChildren(el("div",{class:"line mini"}, el("span",{text:"Supply"}), el("span",{text:"Qty"}), el("span",{text:"Unit"}), el("span",{style:"text-align:right", text:"Cost"}), el("span")));
-    const opts = Object.values(r.supplies).sort((a,b) => a.name.localeCompare(b.name));
+    const opts = Object.values(r.supplies).sort(supSort);
     it.lines.forEach((l, i) => {
-      const sel = el("select",{"aria-label":"Supply"}, el("option",{value:"", text: l.s ? "Not priced" : n(l.cost) > 0 ? (l.label || "Item") + " (fixed " + $$(n(l.cost)) + ")" : (l.label ? l.label + " (not priced)" : "Pick a supply")}), opts.map(s => el("option",{value:s.id, text:supName(s)})));
+      const sel = supPicker(r, l.s || "", v => { l.s = v || null; l.unit = null; drawLines(); paint(); }, { allowEmpty: true, hint: l.s ? "" : l.label, emptyLabel: l.s ? "Not priced" : n(l.cost) > 0 ? (l.label || "Item") + " (fixed " + $$(n(l.cost)) + ")" : (l.label ? l.label + " (not priced)" : "Pick a supply") });
       sel.value = l.s || "";
       const q = el("input",{type:"number", inputmode:"decimal", min:"0", step:"0.25", "aria-label":"Quantity"}); q.value = l.qty ?? "";
       const su = l.s && r.supplies[l.s];
@@ -8001,7 +7907,7 @@ function openRecipe(id){
     try {
       const d = await sample.json(prompt);
       if (d.name && !it.name){ it.name = d.name; nm.value = d.name; }
-      if (d.section){ it.section = d.section; sec.value = d.section; }
+      if (d.section) setSec(d.section);
       if (n(d.portions) > 1) { it.portions = n(d.portions); }
       const byName = {}; Object.values(r.supplies).forEach(s => { byName[s.name.toLowerCase()] = s.id; byName[supName(s).toLowerCase()] = s.id; });
       it.lines = (d.lines || []).map(l => { const sid = l.supply ? byName[String(l.supply).toLowerCase()] : null; const su = sid && r.supplies[sid]; let unit = UNITS[l.unit] ? l.unit : null; if (su && unit && UNITS[unit][0] !== UNITS[su.unit][0]) unit = null; return { s: sid || null, label: l.label || l.supply, qty: n(l.qty) || 1, unit: su ? unit : null }; });
@@ -8020,14 +7926,14 @@ function openRecipe(id){
   openDlg(isNew ? "New recipe" : it.name, [
     isPhone() ? el("details",{class:"ai ai-fold"}, el("summary",{text:"Describe it and let the app draft it"}), aiIn, el("div",{class:"row", style:"margin-top:8px"}, aiBtn), aiMsg)
       : el("div",{class:"ai"}, el("div",{class:"q", style:"font-weight:800;margin-bottom:6px", text:"Describe it and let the app draft it"}), aiIn, el("div",{class:"row", style:"margin-top:8px"}, aiBtn), aiMsg),
-    el("div",{class:"g2"}, fld("Menu name", nm), fld("Section", sec)), secs,
+    el("div",{class:"g2"}, fld("Menu name", nm), fld("Category", el("div",null, sec, secNew))), secs,
     fld("Type", typeSel, "Drinks are judged by their own pour-cost target"),
     (() => { const names = Object.entries(r.posMap || {}).filter(([, v]) => v === it.id).map(([k]) => ((r.salesLast && r.salesLast.lines || []).find(l => l.name.toLowerCase() === k) || { name: k }).name);
       return names.length ? el("p",{class:"mini", style:"margin:-4px 0 10px"}, "Register buttons counted here: " + names.join(", ") + ". ", el("button",{class:"linkbtn", type:"button", text:"Change", onclick:() => openRegisterMatches()})) : null; })(),
     el("div",{class:"g3 nums3"}, fld("Menu price", num("price","0.25")), fld(isPhone() ? "Sold / " + (r.period === "month" ? "mo" : "wk") : "Plates sold / " + r.period, num("sold","1")), fld(isPhone() ? "Portions" : "Portions per batch", num("portions","1"), isPhone() ? null : "1 unless it's a batch")),
     costBox, tip, el("h2",{style:"margin-top:4px", text:"Ingredients"}), linesBox
   ], [ !isNew ? el("div",{class:"row"}, el("button",{class:"btn danger", text:"Delete", onclick:() => { if (confirm("Delete " + it.name + "?")){ delete r.items[it.id]; save(); dlg.close(); } }}), el("button",{class:"btn quiet", text:"Kitchen card", onclick:() => { r.items[it.id] = it; save(); openCard(it.id); }})) : el("span"),
-       el("button",{class:"btn primary", text:"Save recipe", onclick:() => { if (!it.name.trim()){ nm.focus(); toast("Give it a name"); return; } r.items[it.id] = it; save(); dlg.close(); toast("Saved"); }}) ]);
+       el("button",{class:"btn primary", text:"Save recipe", onclick:() => { if (!it.name.trim()){ nm.focus(); toast("Give it a name"); return; } if (sec.value === "__new" && !secNew.value.trim()){ secNew.focus(); toast("Name the new category"); return; } it.section = canonSection(r, it.section); r.items[it.id] = it; save(); dlg.close(); toast("Saved"); }}) ]);
 }
 /* Supply editor */
 function openSupply(id){
@@ -8053,6 +7959,13 @@ function openSupply(id){
     el("div",{class:"g2"}, fld("Display name", titleIn, "What you and your cooks see"), fld("Name on invoices", inp("name"), "Used to match invoices. Leave it as the supplier writes it.")),
     fld("Supplier", supIn), supList,
     el("div",{class:"g3"}, fld("Case price", inp("price","number","0.01")), fld("Case size", qtyIn), fld("Unit", un)),
+    (() => { const note = el("span",{class:"mini"}); const b = el("button",{class:"btn quiet sm", type:"button", text:"\u2728 Suggest a case size", onclick: async () => { if (!(s.name || s.title)) return toast("Add the name first");
+        b.disabled = true; b.textContent = "Thinking\u2026";
+        try { const g = await guessCaseSize(r, { desc: s.name || s.title, code: s.code, vendor: s.supplier, price: s.price }); s.caseQty = g.qty; s.unit = g.unit; qtyIn.value = g.qty; un.value = g.unit; calc();
+          note.textContent = "Best guess" + (g.pack ? ": " + g.pack : "") + " (" + g.confidence + " confidence). Check the box when it arrives."; }
+        catch(e){ note.textContent = aiProblem(e) || "Couldn't guess this one."; }
+        b.disabled = false; b.textContent = "\u2728 Suggest a case size"; }});
+      return el("div",{class:"row", style:"gap:8px;align-items:center;margin:-4px 0 10px;flex-wrap:wrap"}, b, note); })(),
     el("div",{class:"field"}, el("span",{class:"q", text:"Drink sizes: kegs, cases and bottles"}), el("div",{class:"row"}, PACKS.map(([lab, qty, yld]) => el("button",{class:"btn quiet", type:"button", style:"min-height:36px;padding:6px 10px", text:lab, onclick:() => { s.caseQty = qty; s.unit = "fl oz"; s.yield = yld; qtyIn.value = qty; un.value = "fl oz"; yl.value = Math.round(yld * 100); calc(); }})))),
     el("div",{class:"g2"}, fld("Yield %", yl, "Usable share after trimming or cooking"), fld("Item code", inp("code"), "Used to match supplier feeds")),
     fld("Category", catSel), catList,
@@ -8064,7 +7977,7 @@ function openSupply(id){
 const PACKS = [["\u00bd bbl keg", 1984, 0.9], ["\u00bc bbl keg", 992, 0.9], ["\u2159 bbl keg", 661, 0.9], ["24 \u00d7 12 oz", 288, 1], ["24 \u00d7 16 oz", 384, 1],
   ["750 ml bottle", 25.36, 1], ["1 L bottle", 33.81, 1], ["1.75 L bottle", 59.17, 1], ["12 \u00d7 750 ml", 304.3, 1], ["12 \u00d7 1 L", 405.7, 1], ["6 \u00d7 1.75 L", 355, 1]];
 /* Invoice / order review */
-function matchLine(l, r){ const all = Object.values(r.supplies); if (l.code){ const m = all.find(s => s.code && s.code === l.code); if (m) return m.id; }
+function matchLine(l, r){ const all = Object.values(r.supplies); if (l.code){ const m = all.find(s => (s.code && s.code === l.code) || (s.codes || []).includes(String(l.code))); if (m) return m.id; }
   const t = String(l.desc).toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).filter(w => w.length > 2);
   let best = null, bs = 0; all.forEach(s => { const w = s.name.toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).filter(x => x.length > 2); const hit = t.filter(a => w.some(b => b.startsWith(a.slice(0,4)) || a.startsWith(b.slice(0,4)) || (b.length > 3 && a.includes(b)) || (a.length > 3 && b.includes(a)))).length; const sc = hit / Math.max(w.length, 1); if (sc > bs){ bs = sc; best = s.id; } });
   return bs >= 0.5 ? best : null; }
@@ -8136,9 +8049,9 @@ function matchPriceSheet(d, r){
 }
 function strictMatch(l, r){
   const all = Object.values(r.supplies);
-  if (l.code){ const m = all.find(s2 => s2.code && String(s2.code).trim() === String(l.code).trim()); if (m) return m.id; }
+  if (l.code){ const m = all.find(s2 => (s2.code && String(s2.code).trim() === String(l.code).trim()) || (s2.codes || []).includes(String(l.code).trim())); if (m) return m.id; }
   const d0 = String(l.desc || "").trim().toLowerCase();
-  const ex = all.find(s2 => s2.name.trim().toLowerCase() === d0 || supName(s2).toLowerCase() === d0); if (ex) return ex.id;
+  const ex = all.find(s2 => s2.name.trim().toLowerCase() === d0 || supName(s2).toLowerCase() === d0 || (s2.aka || []).some(a => String(a).trim().toLowerCase() === d0)); if (ex) return ex.id;
   let best = null, bs = 0; all.forEach(s2 => { const sc = Math.max(simScore(l.desc, s2.name), simScore(l.desc, supName(s2))); if (sc > bs){ bs = sc; best = s2.id; } });
   return bs >= 0.85 ? best : null;
 }
@@ -8148,7 +8061,7 @@ function openDoc(id){
   if (isPL) matchPriceSheet(d, r);
   else d.lines.forEach(l => { if (l.match === undefined) l.match = matchLine(l, r) || (CHARGE_RE.test(l.desc) ? null : "__new"); });
   if (d.status === "new") d.lines.forEach(l => { if (l.hold === undefined && l.match && r.supplies[l.match]) l.hold = priceForSupply(l, r.supplies[l.match]).check; });
-  const opts = Object.values(r.supplies).sort((a,b) => a.name.localeCompare(b.name));
+  const opts = Object.values(r.supplies).sort(supSort);
   const body = [el("p",{class:"lead", text: d.supplier + ", " + nice(d.date) + ", via " + d.source + (d.kind === "order" ? ". Arriving " + (d.eta || "soon") + ". The invoice will follow when it's delivered." : ".")})];
   if (d.note) body.push(el("div",{class:"msg bad", text:d.note}));
   if (d.status === "new" && fillKnownPacks(r, d)) save();
@@ -8193,8 +8106,7 @@ function openDoc(id){
     const heldNow = d.status === "new" && su && isHeld(l, su, conv) && (conv.check || autoHold(l, su, conv));
     if (other){ const tw = Object.values(r.supplies).find(o => o.id !== su.id && sameVendor(o.supplier, d.supplier, r) && ((l.code && o.code && String(o.code) === String(l.code)) || o.altOf === su.id));
       ch = tw && tw.price && !tw.packUnknown ? (priceForSupply(l, tw).price - tw.price) / tw.price : null; }
-    const sel = el("select",{class:"inp", style:"min-width:180px", disabled: d.status !== "new" || d.kind === "order" ? "" : null}, el("option",{value:"", text:"Skip"}), el("option",{value:"__new", text:"+ Add as a new supply"}), opts.map(s => el("option",{value:s.id, text:supName(s) + (supName(s) !== s.name ? "  \u2014 " + s.name : "")}))); sel.value = l.match || "";
-    sel.onchange = () => { l.match = sel.value || null; save(); openDoc(id); };
+    const sel = supPicker(r, l.match || "", v => { l.match = v || null; save(); openDoc(id); }, { extras: true, hint: l.desc, disabled: d.status !== "new" || d.kind === "order" });
     const i = d.lines.indexOf(l), rep2 = l._k && lastIdx[l._k] !== firstIdx[l._k];
     const repNote = !rep2 ? null : lastIdx[l._k] === i ? "Repeated item: this last line's price is used" : "Repeated item: line " + (lastIdx[l._k] + 1) + "'s price is used instead";
     tb.append(el("tr",{style:"cursor:default"}, el("td",{class:"desc-cell"}, el("b",{text:l.desc}), el("div",{class:"mini", text:[l.code ? "#" + l.code : "", l.packFrom ? "pack " + (parsePack(l.pack) ? parsePack(l.pack).size + " " + parsePack(l.pack).unit : "") + " from " + l.packFrom : "", isPL && l.how === "similar" && l.match ? "similar name, check it" : ""].filter(Boolean).join(", ")}), repNote ? el("div",{class:"mini", style:"color:var(--warn);font-weight:700", text:repNote}) : null), el("td",{class:"num", text: isPL ? (l.pack || "\u2014") : l.qty}), el("td",{class:"num", text:$$(l.price)}),
@@ -8207,6 +8119,9 @@ function openDoc(id){
           heldNow ? (l.hold == null ? "Held: more than doubled and the pack size couldn't be checked. " : "Held: check the pack size first. ") : "Will update. ",
           el("button",{class:"linkbtn", type:"button", text: heldNow ? "Apply anyway" : "Hold it", onclick:() => { l.hold = heldNow ? false : true; save(); openDoc(id); }})) : null)));
   });
+  { const needPack = d.status === "new" ? (d.lines || []).filter(l => { const su = l.match && l.match !== "__new" && r.supplies[l.match]; return su && !parsePack(l.pack) && !parsePack(l.desc) && priceForSupply(l, su).check; }).length : 0;
+    if (needPack) body.push(el("div",{class:"msg", style:"display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"}, el("span",{text: needPack + (needPack === 1 ? " item needs its case size" : " items need their case size") + " before the price can update."}),
+      el("button",{class:"btn primary sm", type:"button", text:"\u2728 Fill in best guesses", onclick: ev => guessInvoicePacks(r, d, id, ev.currentTarget)}))); }
   if (shownLines.length) body.push(el("div",{class:"tw"}, el("table",null, el("thead",null, el("tr",null, ...["Line", isPL ? "Pack" : "Qty","Case price","Matches supply", d.status === "new" ? "vs. now" : "vs. before"].map((h, i) => el("th",{class: i === 1 || i === 2 || i === 4 ? "num" : "", text:h})))), tb)));
   const foot = [el("button",{class:"btn danger", text:"Delete", onclick:() => { if (confirm("Delete this document?")){ r.inbox = r.inbox.filter(x => x.id !== id); save(); dlg.close(); } }})];
   if ((d.kind === "invoice" || isPL) && d.status === "new") foot.push(el("button",{class:"btn primary", text: isPL ? "Update " + d.lines.filter(l => l.match && !l.hold).length + " prices" : "Approve & update prices", onclick:() => approve(d)}));
@@ -8247,7 +8162,12 @@ function packSetter(r, d, l, id){
       l.pack = txt; l.packFrom = "the size you entered"; delete l.hold;
       r.packMemory = r.packMemory || {}; r.packMemory[canonVendor(d.supplier, r).toLowerCase() + "|" + String(l.code)] = txt;
       save(); openDoc(id); }})),
-    el("span",{class:"mini", text:"Check the box or GFS order guide. It's remembered for item #" + l.code + "."}));
+    (() => { const note = el("div",{class:"guess-note"}); const b = el("button",{class:"btn quiet sm", type:"button", text:"\u2728 Suggest", onclick: async () => { b.disabled = true; b.textContent = "Thinking\u2026";
+        try { const g = await guessCaseSize(r, { desc: l.desc, code: l.code, vendor: d.supplier, price: l.price }); qty.value = g.qty; unit.value = g.unit;
+          note.textContent = "Best guess" + (g.pack ? ": " + g.pack : "") + " (" + g.confidence + " confidence). " + (g.why ? g.why + ". " : "") + "Tap Set to use it."; }
+        catch(e){ note.textContent = aiProblem(e) || "Couldn't guess this one. Check the box or the order guide."; }
+        b.disabled = false; b.textContent = "\u2728 Suggest"; }});
+      return el("div",null, el("div",{class:"row", style:"gap:6px;align-items:center"}, b, el("span",{class:"mini", text:"or check the box. It's remembered for item #" + l.code + "."})), note); })());
 }
 function fillKnownPacks(r, d){
   let n2 = 0;
