@@ -1769,6 +1769,119 @@ body.gated aside .acctrow, body.gated aside .qsearch, body.gated aside #userbox,
 @media (max-width:600px){.cat-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.cat-tile{min-height:64px;padding:10px}.cat-name{font-size:15px}}
 .guess-note{font-size:12px;color:var(--muted);margin-top:4px}
 .sec-new{margin-top:6px}
+
+.oh-sales{margin-bottom:6px}
+.oh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.oh-v{display:flex;flex-direction:column;min-height:170px}
+.oh-v.due{border-color:var(--warn,#b7791f);box-shadow:0 0 0 2px color-mix(in srgb,var(--warn,#b7791f) 25%,transparent)}
+.oh-num{display:flex;justify-content:space-between;font-size:18px}
+.bad-t{color:var(--bad,#c0392b);margin:4px 0 0}
+.oh-list{display:grid;gap:8px}
+.oh-row{padding:10px 14px}
+.oh-t td{vertical-align:middle}
+.oh-t tr.zero{opacity:.55}
+.oh-why{max-width:300px}
+.oh-qty{display:flex;align-items:center;gap:4px}
+.oh-q{width:64px;text-align:center;min-height:40px}
+.oh-step{min-width:36px;min-height:40px;padding:0}
+.oh-foot{margin:10px 0}
+.oh-foot b{font-size:20px}
+.oh-days{display:flex;flex-wrap:wrap;gap:6px}
+.oh-day{min-width:52px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel,#fff);font:inherit;font-weight:700;cursor:pointer;color:inherit}
+.oh-day[aria-pressed=true]{background:var(--brand,#4b5e2a);border-color:var(--brand,#4b5e2a);color:#fff}
+.oh-diffs{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:6px}
+.oh-diffs li{border-left:4px solid var(--line);padding:6px 10px;background:var(--field,#f6f6f2);border-radius:6px}
+.oh-diffs li.short{border-color:var(--bad,#c0392b)}.oh-diffs li.price{border-color:var(--warn,#b7791f)}.oh-diffs li.extra,.oh-diffs li.over{border-color:var(--brand,#4b5e2a)}
+.steps{padding-left:20px;margin:0 0 12px}.steps li{margin:4px 0}
+@media (max-width:600px){.oh-t th:nth-child(2),.oh-t td:nth-child(2){display:none}.oh-t th:nth-child(4),.oh-t td:nth-child(4){display:none}}
+
+.ow{max-width:900px;margin:0 auto}
+.ow-h{font-size:clamp(28px,6vw,40px);margin:4px 0 14px}
+.ow-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ow-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:120px;border:2px solid var(--line);border-radius:20px;background:var(--panel,#fff);color:inherit;font:inherit;cursor:pointer;padding:12px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.ow-btn:hover{border-color:var(--brand,#4b5e2a)}
+.ow-btn.on{background:var(--brand,#4b5e2a);border-color:var(--brand,#4b5e2a);color:#fff}
+.ow-btn.need{border-color:var(--warn,#b7791f);background:color-mix(in srgb,var(--warn,#b7791f) 10%,var(--panel,#fff))}
+.ow-ic{font-size:34px;line-height:1}
+.ow-l{font-size:19px;font-weight:800;text-align:center}
+.ow-s{font-size:13px;opacity:.8;text-align:center}
+.ow-out{margin-top:16px}
+.ow-when{font-size:15px;color:var(--muted);margin:0 0 8px}
+.ow-big{border-radius:22px;padding:22px 20px;text-align:center;color:#fff}
+.ow-big.up{background:var(--good,#2E6B3F)}.ow-big.down{background:var(--bad,#A4262C)}.ow-big.none{background:var(--field,#f1efe9);color:inherit}
+.ow-bl{display:block;font-size:20px;font-weight:700;opacity:.95}
+.ow-bn{display:block;font-size:clamp(48px,13vw,80px);line-height:1.05;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.ow-big.none span{font-size:22px;font-weight:800}
+.ow-sub{margin:6px 0 0;font-size:15px;opacity:.9}
+.ow-rows{margin-top:14px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel,#fff)}
+.ow-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:baseline}
+.ow-row:last-child{border-bottom:0}
+.ow-rl{font-size:19px;font-weight:600}
+.ow-ra{font-size:24px;white-space:nowrap}
+.ow-rn{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.ow-row.plus .ow-ra{color:var(--good,#2E6B3F)}
+.ow-row.total{background:var(--field,#f6f5f0)}.ow-row.total .ow-rl{font-weight:800}.ow-row.total.up .ow-ra{color:var(--good,#2E6B3F)}.ow-row.total.down .ow-ra{color:var(--bad,#A4262C)}
+.ow-tips{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.ow-tips li{background:var(--field,#f6f5f0);border-radius:12px;padding:12px 14px;font-size:16px}
+.ow-cta{width:100%;min-height:56px;font-size:17px;margin-top:14px;white-space:normal;line-height:1.3;padding:10px 14px}
+.ow-manual{margin-top:14px}.ow-mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ow-foot{display:grid;gap:8px;justify-items:center;text-align:center;margin:22px 0 10px}
+.ow-bills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.ow-bill{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;align-items:center;gap:8px;font-weight:600}
+label.ow-bill{grid-template-columns:minmax(0,1fr) 120px}
+.ow-in{font-size:18px;text-align:right;min-height:46px}
+.ow-dash{margin:0 0 14px;padding:12px 14px}.ow-dash summary{font-weight:700;cursor:pointer;min-height:32px}.ow-dash-list{display:grid;gap:4px;margin:4px 0}.ow-dash-row{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:4px 0;border-bottom:1px solid var(--line,#e6e3da)}.ow-chk{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:600;min-height:40px}.ow-chk input{width:22px;height:22px}.ow-code{display:block;margin:6px 0;padding:8px;border-radius:8px;background:var(--field,#f6f5f0);font-size:13px;word-break:break-all}.ow-warn{color:#8a5a00;margin:0 0 10px}
+.ow-tot{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--field,#f6f5f0);display:grid;gap:2px}.ow-tot b{font-size:22px}
+body.owner-simple aside,body.owner-simple #tabbar{display:none!important}
+body.owner-simple .app{grid-template-columns:1fr!important}
+body.owner-simple main{padding-bottom:24px!important}
+@media (max-width:700px){.ow-btns{grid-template-columns:repeat(2,minmax(0,1fr))}.ow-btn{min-height:104px}.ow-bills{grid-template-columns:1fr}.ow-row{padding:12px 14px}.ow-rl{font-size:17px}.ow-ra{font-size:21px}}
+
+.co{display:grid;gap:14px;max-width:680px}
+.co-tabs{display:flex;gap:8px;margin:0 0 14px;max-width:680px}
+.co-tab{flex:1;min-height:54px;border-radius:14px;border:2px solid var(--line,#ddd);background:var(--card,#fff);font:inherit;font-weight:700;font-size:17px;color:inherit;cursor:pointer}
+.co-tab.on{border-color:var(--accent,#0f766e);background:var(--accent,#0f766e);color:#fff}
+.co-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.co-day{width:auto;min-height:48px;font-size:17px;font-weight:700}
+.co-step h2{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:20px}
+.co-n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent,#0f766e);color:#fff;font-size:16px;flex:none}
+.co-hint{margin:0 0 10px}
+.co-grid{display:grid;gap:8px}
+.co-row{display:grid;grid-template-columns:7.5em 1fr 6.5em;gap:10px;align-items:center}
+.co-row1{grid-template-columns:9em 1fr;margin-top:8px}
+.co-den{font-weight:700;font-size:17px}
+.co-cnt,.co-in{font-size:20px!important;min-height:52px;text-align:right}
+.co-lt{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted,#667)}
+.co-sum{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding-top:10px;border-top:2px solid var(--line,#e6e3da);font-size:18px}
+.co-sum b{font-size:24px;font-variant-numeric:tabular-nums}
+.co-result{text-align:center}
+.co-verdict{font-size:22px;font-weight:800;padding:14px;border-radius:12px;background:var(--field,#f4f3ee);margin:0 0 6px}
+.co-verdict.good{background:#e3f3e8;color:#17663a}.co-verdict.bad{background:#fbe4e2;color:#a3261b}.co-verdict.warn{background:#fdf1d8;color:#8a5a00}
+.co-go{width:100%;min-height:64px;font-size:20px}
+.co-done{text-align:center;padding:26px 18px}
+.co-done h2{margin:6px 0 14px}
+.co-check{font-size:52px}
+.co-big{font-size:19px;margin:6px 0}
+.co-big b{font-size:24px}
+.co-home{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:14px 18px;margin:0 0 14px;border-radius:16px;border:2px solid var(--accent,#0f766e);background:var(--card,#fff);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.co-home b{display:block;font-size:20px}
+.co-home-i{font-size:34px}
+.co-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.co-kpi{display:grid;gap:4px;padding:12px}
+.co-kpi b{font-size:20px;font-variant-numeric:tabular-nums}
+.co-kpi.good b{color:#17663a}.co-kpi.bad b{color:#a3261b}.co-kpi.warn b{color:#8a5a00}
+.co-hlist{display:grid;gap:8px}
+.co-hrow{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:10px;align-items:center;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line,#e6e3da);background:var(--card,#fff);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.co-hd,.co-hm{display:grid;gap:2px}
+.co-hm b{font-variant-numeric:tabular-nums}
+.co-cl{grid-column:1/-1}
+.co-pill.good{background:#e3f3e8;color:#17663a}.co-pill.bad{background:#fbe4e2;color:#a3261b}.co-pill.warn{background:#fdf1d8;color:#8a5a00}
+.co-dlist{display:grid;gap:2px;margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--field,#f6f5f0)}
+.co-dl{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.co-dl b{font-variant-numeric:tabular-nums}
+.co-note{font-style:italic}
+.ow-wide{grid-column:1/-1}
+@media (max-width:700px){.co-kpis{grid-template-columns:1fr}.co-hrow{grid-template-columns:1fr 1fr;}.co-row{grid-template-columns:5.5em 1fr 5.5em}.co-row1{grid-template-columns:8em 1fr}}
 </style>
 </head>
 <body>
@@ -2083,6 +2196,8 @@ async function openAccount(id){
   try { localStorage.setItem(LAST_ACCT, id); } catch(e){}
   ST = null; await reloadState();
   if (!ST) return;
+  COV.mine = null; COV.list = null; COV.done = null; COV.day = null;
+  await Promise.all([closeCheck(), ownerPrivLoad()]);
   $("gate").hidden = true; $("app").hidden = false; render();
   setTimeout(() => readEmailedInvoices(false), 1500);
 }
@@ -2275,7 +2390,7 @@ function dutyChecksCached(from, to){
   if (hit && Date.now() - hit.at < 60000) return hit.p;
   const p = sb.rpc("duty_checks_list", { p_account: ACCT.id, p_from: from, p_to: to }); DCL.set(k, { at: Date.now(), p }); return p;
 }
-const APP_VERSION = "Dec 11, 2026 \u00b7 Supply search, duplicates, category buttons";
+const APP_VERSION = "Dec 23, 2026 \u00b7 Close out + owner-only money";
 
 /* ================= Install the app on a phone (home-screen icon, opens full screen) ================= */
 let INSTALL_EVT = null;
@@ -2352,7 +2467,7 @@ const isPhone = () => window.matchMedia("(max-width: 700px)").matches;
 const isNarrow = () => window.matchMedia("(max-width: 900px)").matches;
 // Redraw when crossing the phone/desktop line (rotation, resizing a window).
 ["(max-width: 700px)", "(max-width: 900px)"].forEach(q => { const mq = window.matchMedia(q); const fn = () => { if (typeof ST !== "undefined" && ST) render(); }; mq.addEventListener ? mq.addEventListener("change", fn) : mq.addListener(fn); });
-const PAGES = [["home","Home"],["coach","Profit coach"],["menu","Menu & costs"],["book","Recipes"],["lab","Test kitchen"],["purch","Ordering"],["sched","Schedule"],["events","Events"],["supplies","Supplies"],["inbox","Invoices & orders"],["suppliers","Suppliers"],["brand","Settings & team"]];
+const PAGES = [["home","Home"],["owner","Owner view"],["closeout","Close out"],["coach","Profit coach"],["menu","Menu & costs"],["book","Recipes"],["lab","Test kitchen"],["purch","Ordering"],["sched","Schedule"],["events","Events"],["supplies","Supplies"],["inbox","Invoices & orders"],["suppliers","Suppliers"],["brand","Settings & team"]];
 const NAV_ICONS = {
   home:'<path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   coach:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
@@ -2372,19 +2487,21 @@ Object.assign(NAV_ICONS, {
   print:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
   tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
-  sales:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+  sales:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  closeout:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',
+  owner:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .9 3 2.1-1.3 1.9-3 1.9c-1.4 0-2.6-.6-3.1-1.6M12 6.5v11"/>'
 });
 const navIcon = id => { const sp = document.createElement("span"); sp.className = "ic"; sp.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NAV_ICONS[id] + '</svg>'; return sp; };
 function renderNav(){
   const nav = $("nav"); nav.replaceChildren();
   const newDocs = R().inbox.filter(d => d.status === "new").length, bad = visibleInsights().filter(i => i.sev === "bad").length;
   const locked = pinLocked(), gated = gateLocked();
-  (gated ? [] : locked ? PAGES.filter(([id]) => id === "home" || STAFF_PAGES.includes(id)) : PAGES).forEach(([id, label]) => nav.append(el("button",{"aria-current": ST.page === id ? "page" : null, onclick:() => go(id)}, navIcon(id), el("span",{class:"lbl", text:label}),
+  (gated ? [] : locked ? PAGES.filter(([id]) => id === "home" || STAFF_PAGES.includes(id) || (id === "closeout" && canClose())) : PAGES.filter(([id]) => (!["owner","coach"].includes(id) || isOwnerNow()) && (id !== "closeout" || canClose()))).forEach(([id, label]) => nav.append(el("button",{"aria-current": ST.page === id ? "page" : null, onclick:() => go(id)}, navIcon(id), el("span",{class:"lbl", text:label}),
     id === "inbox" && newDocs ? el("span",{class:"badge", text:newDocs}) : null, id === "coach" && bad ? el("span",{class:"badge", text:bad}) : null)));
   // Phone tab bar: the five pages used most, plus More.
   const tbar = $("tabbar");
   if (tbar){
-    const MAIN = locked ? [["home","Home"],["book","Recipes"],["lab","Test"],["sched","Schedule"],["events","Events"]] : ACCT && ACCT.role === "member" ? [["book","Recipes"],["home","Home"],["menu","Menu"],["supplies","Supplies"],["inbox","Invoices"]] : [["home","Home"],["coach","Coach"],["menu","Menu"],["inbox","Invoices"]];
+    const MAIN = locked ? [["home","Home"],["book","Recipes"],canClose() ? ["closeout","Close out"] : ["lab","Test"],["sched","Schedule"],["events","Events"]] : ACCT && ACCT.role === "member" ? [["book","Recipes"],["home","Home"],["menu","Menu"],canClose() ? ["closeout","Close out"] : ["supplies","Supplies"],["inbox","Invoices"]] : isOwnerNow() ? [["home","Home"],["owner","Owner"],["menu","Menu"],["inbox","Invoices"]] : [["home","Home"],canClose() ? ["closeout","Close out"] : ["purch","Ordering"],["menu","Menu"],["inbox","Invoices"]];
     const moreIc = document.createElement("span"); moreIc.className = "ic"; moreIc.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
     const onMore = !MAIN.some(([id]) => id === ST.page);
     if (gated){ tbar.replaceChildren(); }
@@ -2411,15 +2528,450 @@ function labelTables(root){
     }));
   });
 }
+/* ---------- Owner view: big buttons, plain answers. Sales (Clover) - food & drink - labor - fixed bills - card fees = what you made ---------- */
+const OWV = { range: "yesterday" };
+const m0 = v => (v < 0 ? "\u2212$" : "$") + Math.abs(Math.round(n(v))).toLocaleString();
+const SIMPLE_KEY = "fd-owner-simple";
+const ownerSimple = () => { try { return localStorage.getItem(SIMPLE_KEY) === "1"; } catch(e){ return false; } };
+const setOwnerSimple = on => { try { on ? localStorage.setItem(SIMPLE_KEY, "1") : localStorage.removeItem(SIMPLE_KEY); } catch(e){} };
+const BILL_PRESETS = [["rent","Rent or mortgage"],["utilities","Electric, gas & water"],["insurance","Insurance"],["loans","Loan payments"],["phone","Phone & internet"],["software","Clover & software"],["trash","Trash & grease"],["books","Accountant & bookkeeping"],["licenses","Licenses & permits"],["marketing","Advertising"],["repairs","Repairs (average)"],["other","Everything else"]];
+function ownerCosts(r){
+  const c = OWNP.loaded && OWNP.acct === (ACCT && ACCT.id) ? (OWNP.data[r.id] = OWNP.data[r.id] || {}) : (r.ownerCosts = r.ownerCosts || {});
+  c.bills = c.bills || {}; c.extra = c.extra || [];
+  if (c.cardPct == null) c.cardPct = 3;
+  return c;
+}
+const typedBills = c => Object.values(c.bills).reduce((t, v) => t + n(v), 0) + c.extra.reduce((t, x) => t + n(x.amt), 0);
+// Bills come from the financial dashboard when it's linked (unless turned off), else from what was typed here.
+const useDash = c => !!(c.dash && c.dash.billsSaved && c.useDash !== false);
+const dashBills = c => (c.dash && c.dash.fixed || []).reduce((t, x) => t + n(x.monthly), 0);
+const monthlyBills = c => useDash(c) ? dashBills(c) : typedBills(c);
+const weeklyPayroll = c => useDash(c) && n(c.dash.payrollMonthly) > 0 && !n(c.weeklyPayroll) ? n(c.dash.payrollMonthly) * 12 / 52 : n(c.weeklyPayroll);
+const fixedPerDay = c => monthlyBills(c) * 12 / 365;
+// Ask the financial dashboard for the latest bills once per visit to this page.
+async function ownerFeed(r){
+  if (OWV.feedAt && Date.now() - OWV.feedAt < 10 * 60 * 1000) return;
+  OWV.feedAt = Date.now();
+  try {
+    const j = await apiPost("/api/owner-feed", { account: ACCT.id });
+    OWV.feedErr = null;
+    const c = ownerCosts(r), next = { billsSaved: j.billsSaved, fixed: j.fixed || [], payrollMonthly: n(j.payrollMonthly), updatedAt: j.updatedAt || null };
+    if (JSON.stringify(c.dash || {}) !== JSON.stringify(next)){ c.dash = next; ownerCostsSave(r, c); return true; }
+  } catch(e){ OWV.feedErr = e && (e.reason || e.code) || "other"; OWV.feedAcct = ACCT.id; }
+}
+// Labor for one day: scheduled hours x average hourly cost if set, else weekly payroll / 7.
+function laborOn(r, c, day){
+  if (n(c.hourly) > 0 && (r.shifts || []).some(x => x.date === day)){
+    const toM = t => { const [h, m] = String(t || "0:0").split(":").map(Number); return h * 60 + (m || 0); };
+    const hrs = r.shifts.filter(x => x.date === day && !x.off && x.start).reduce((t, x) => { let a = toM(x.start), b = x.end ? toM(x.end) : a + 6 * 60; if (b <= a) b += 1440; return t + (b - a) / 60; }, 0);
+    if (hrs > 0) return hrs * n(c.hourly);
+  }
+  return weeklyPayroll(c) / 7;
+}
+// Food and drink cost of what sold: recipe cost per plate for matched items, menu average for the rest.
+function costOfSales(r, day){
+  const d = OH.sales[day]; if (!d) return null;
+  const all = Object.values(r.items).filter(it => n(it.price) > 0);
+  const fcs = all.map(it => stats(it, r)).filter(s => s.fc != null && s.plate > 0), avg = fcs.length ? fcs.reduce((t, s) => t + s.fc, 0) / fcs.length : 0.3;
+  let cost = 0;
+  (d.lines || []).forEach(l => { const id = ohMatch(r, l.name), it = id && r.items[id], st = it && stats(it, r);
+    if (st && st.plate > 0) cost += st.plate * n(l.qty); else cost += n(l.amount) * avg; });
+  return cost;
+}
+function ownerRange(key){
+  const y = addDays(localDay(new Date()), -1);
+  if (key === "yesterday") return { from: y, to: y, label: "Yesterday", long: nice(y) };
+  if (key === "week") return { from: addDays(y, -6), to: y, label: "Last 7 days", long: nice(addDays(y, -6)) + " to " + nice(y) };
+  const first = y.slice(0, 8) + "01";
+  return { from: first, to: y, label: "This month", long: nice(first) + " to " + nice(y) };
+}
+function ownerNumbers(r, key){
+  const c = ownerCosts(r), rg = ownerRange(key), days = [];
+  for (let d = rg.from; d <= rg.to; d = addDays(d, 1)) days.push(d);
+  const manual = r.manualSales || {};
+  let sales = 0, food = 0, labor = 0, missing = [];
+  days.forEach(d => {
+    const s = OH.sales[d], m = manual[d];
+    if (s){ sales += n(s.total); food += costOfSales(r, d) || 0; }
+    else if (n(m) > 0){ sales += n(m); const fcAvg = (() => { const all = Object.values(r.items).map(it => stats(it, r)).filter(x => x.fc != null && x.plate > 0); return all.length ? all.reduce((t, x) => t + x.fc, 0) / all.length : 0.3; })(); food += n(m) * fcAvg; }
+    else missing.push(d);
+    labor += laborOn(r, c, d);
+  });
+  const fixed = fixedPerDay(c) * days.length, fees = sales * n(c.cardPct) / 100, left = sales - food - labor - fixed - fees;
+  const varPct = sales ? (food + fees) / sales : 0.33, perDayFixed = fixedPerDay(c) + labor / Math.max(1, days.length);
+  const breakEven = varPct < 0.95 ? perDayFixed / (1 - varPct) : null;
+  return { rg, days, sales, food, labor, fixed, fees, left, missing, breakEven, setUp: monthlyBills(c) > 0 && (weeklyPayroll(c) > 0 || n(c.hourly) > 0) };
+}
+function owner(m){
+  const r = R();
+  if (!isOwnerNow()) return m.append(el("div",{class:"card empty", text:"The owner view is for owners only."}));
+  const simple = ownerSimple();
+  const box = el("div",{class:"ow"});
+  m.append(box);
+  const big = (key, icon, label, sub) => el("button",{class:"ow-btn" + (OWV.range === key ? " on" : ""), type:"button", "aria-pressed": String(OWV.range === key), onclick:() => { OWV.range = key; render(); }},
+    el("span",{class:"ow-ic", "aria-hidden":"true", text: icon}), el("span",{class:"ow-l", text: label}), sub ? el("span",{class:"ow-s", text: sub}) : null);
+  box.append(el("h1",{class:"ow-h", text:"How are we doing?"}),
+    el("div",{class:"ow-btns"}, big("yesterday", "\ud83d\udcc5", "Yesterday"), big("week", "\ud83d\udcca", "Last 7 days"), big("month", "\ud83d\uddd3\ufe0f", "This month"),
+      el("button",{class:"ow-btn ow-set" + (ownerNumbers(r, "yesterday").setUp ? "" : " need"), type:"button", onclick:() => openOwnerSetup(r)}, el("span",{class:"ow-ic", "aria-hidden":"true", text:"\ud83d\udcb5"}), el("span",{class:"ow-l", text:"Monthly bills"}), el("span",{class:"ow-s", text: monthlyBills(ownerCosts(r)) ? m0(monthlyBills(ownerCosts(r))) + " a month" : "Set them up"}))),
+      el("button",{class:"ow-btn ow-wide", type:"button", onclick:() => { COV.tab = "history"; go("closeout"); }}, el("span",{class:"ow-ic", "aria-hidden":"true", text:"\ud83d\udcb0"}), el("span",{class:"ow-l", text:"Close outs"}), el("span",{class:"ow-s", text:"Drawer counts and over/short"})));
+  const out = el("div",{class:"ow-out"}, el("div",{class:"spin"}));
+  box.append(out);
+  (async () => {
+    const [st, changed] = await Promise.all([cloverStatus(), ownerFeed(r)]);
+    if (!document.body.contains(out)) return;
+    if (changed){ const b = box.querySelector(".ow-set"), t = monthlyBills(ownerCosts(r));
+      if (b){ b.classList.toggle("need", !ownerNumbers(r, "yesterday").setUp); const sEl = b.querySelector(".ow-s"); if (sEl) sEl.textContent = t ? m0(t) + " a month" : "Set them up"; } }
+    if (st.linked) await loadSales(70);
+    if (!document.body.contains(out)) return;
+    const x = ownerNumbers(r, OWV.range), made = x.left >= 0;
+    const noData = !x.sales;
+    const row = (label, amt, note, cls) => el("div",{class:"ow-row " + (cls || "")}, el("span",{class:"ow-rl", text: label}), el("b",{class:"ow-ra", text: amt}), note ? el("span",{class:"ow-rn", text: note}) : null);
+    const pct = v => x.sales ? Math.round(v / x.sales * 100) + "%" : "";
+    const verdict = [];
+    if (!noData){
+      if (x.breakEven) verdict.push((x.sales / x.days.length >= x.breakEven ? "Above" : "Below") + " break-even: you need about " + m0(x.breakEven) + " in sales a day to cover everything.");
+      if (x.sales && x.food / x.sales > 0.34) verdict.push("Food and drink cost is high (" + pct(x.food) + "). Open the Profit coach for the dishes causing it.");
+      if (x.sales && x.labor / x.sales > 0.35) verdict.push("Labor is " + pct(x.labor) + " of sales. Check the schedule for slow days.");
+    }
+    out.replaceChildren(
+      el("p",{class:"ow-when", text: x.rg.label + ": " + x.rg.long}),
+      noData ? el("div",{class:"ow-big none"}, el("span",{text:"No sales yet for " + x.rg.label.toLowerCase()}),
+          el("p",{class:"ow-sub", text: st.linked ? "Clover sends yesterday's sales overnight. Check back in the morning." : "Connect Clover in Settings, or type the sales below."}))
+        : !x.setUp ? el("div",{class:"ow-big none"}, el("span",{class:"ow-bl", text:"Before payroll and bills"}), el("b",{class:"ow-bn", text: m0(x.left)}),
+          el("p",{class:"ow-sub", text:"Not your real profit yet. Tap Monthly bills to add rent, payroll and the rest."}))
+        : el("div",{class:"ow-big " + (made ? "up" : "down")}, el("span",{class:"ow-bl", text: made ? "You made" : "You lost"}), el("b",{class:"ow-bn", text: m0(Math.abs(x.left))}),
+          el("p",{class:"ow-sub", text: "after food, labor, bills and card fees" + (x.days.length > 1 ? " \u00b7 about " + m0(x.left / x.days.length) + " a day" : "")})),
+      noData ? null : el("div",{class:"ow-rows"},
+        row("Sales", m0(x.sales), x.days.length > 1 ? m0(x.sales / x.days.length) + " a day" : "", "plus"),
+        row("Food & drink", "\u2212" + m0(x.food), pct(x.food) + " of sales"),
+        row("Labor", "\u2212" + m0(x.labor), x.labor ? pct(x.labor) + " of sales" : "not set up"),
+        row("Monthly bills", "\u2212" + m0(x.fixed), x.fixed ? (useDash(ownerCosts(r)) ? "from the financial dashboard, " : "rent, insurance and the rest, ") + m0(fixedPerDay(ownerCosts(r))) + " a day" : "not set up"),
+        row("Card fees", "\u2212" + m0(x.fees), n(ownerCosts(r).cardPct) + "% of sales"),
+        row(!x.setUp ? "Before payroll and bills" : made ? "You made" : "You lost", m0(Math.abs(x.left)), "", "total " + (!x.setUp ? "" : made ? "up" : "down"))),
+      verdict.length ? el("ul",{class:"ow-tips"}, verdict.map(v => el("li",{text: v}))) : null,
+      !x.setUp ? el("button",{class:"btn primary ow-cta", type:"button", text:"Add your monthly bills and payroll so this is right", onclick:() => openOwnerSetup(r)}) : null,
+      x.missing.length && x.missing.length <= 7 ? manualSalesBox(r, x.missing) : x.missing.length ? el("p",{class:"mini", text: x.missing.length + " days have no sales yet, so they count as $0."}) : null,
+      el("div",{class:"ow-foot"},
+        el("button",{class:"btn quiet", type:"button", text: simple ? "Open the full app" : "Make this phone show only this page", onclick:() => {
+          if (simple){ setOwnerSimple(false); render(); return; }
+          setOwnerSimple(true); ST.page = "owner"; render(); toast("This phone now opens straight to these buttons. Tap Open the full app at the bottom to go back."); }}),
+        el("span",{class:"mini", text:"Food and drink cost comes from your recipes and what Clover says sold. Bills " + (useDash(ownerCosts(r)) ? "and payroll come from the financial dashboard and " : "") + "are spread evenly over each day of the month."})));
+  })();
+}
+// If Clover has nothing for a day, type the day's sales.
+function manualSalesBox(r, days){
+  r.manualSales = r.manualSales || {};
+  return el("div",{class:"card ow-manual"}, el("b",{text:"Missing sales? Type them in"}), el("p",{class:"mini", style:"margin:2px 0 8px", text:"From the Clover end-of-day report. Clover's own numbers replace these when they arrive."}),
+    el("div",{class:"ow-mgrid"}, days.map(d => { const i = el("input",{class:"inp", type:"number", min:"0", step:"0.01", inputmode:"decimal", placeholder:"0.00", value: r.manualSales[d] || ""});
+      i.onchange = () => { if (n(i.value) > 0) r.manualSales[d] = n(i.value); else delete r.manualSales[d]; save(); render(); };
+      return fld(nice(d), i); })));
+}
+function openOwnerSetup(r){
+  const c = JSON.parse(JSON.stringify(ownerCosts(r)));
+  const totalEl = el("b"), dayEl = el("span",{class:"mini"});
+  const paint = () => { const t = monthlyBills(c); totalEl.textContent = m0(t) + " a month"; dayEl.textContent = "That's " + m0(t * 12 / 365) + " a day you have to cover before you make money."; };
+  const money = (val, onSet, ph) => { const i = el("input",{class:"inp ow-in", type:"number", min:"0", step:"1", inputmode:"decimal", placeholder: ph || "0", value: n(val) ? val : ""}); i.oninput = () => { onSet(n(i.value)); paint(); }; return i; };
+  const extras = el("div");
+  const drawExtras = () => extras.replaceChildren(...c.extra.map((x, i) => el("div",{class:"ow-bill"},
+    (() => { const nm = el("input",{class:"inp", value: x.name || "", placeholder:"What is it?"}); nm.oninput = () => x.name = nm.value; return nm; })(),
+    money(x.amt, v => x.amt = v), el("button",{class:"btn quiet lab-x", type:"button", text:"\u00d7", "aria-label":"Remove", onclick:() => { c.extra.splice(i, 1); drawExtras(); paint(); }}))),
+    el("button",{class:"btn quiet", type:"button", text:"+ Add another bill", onclick:() => { c.extra.push({ name:"", amt: 0 }); drawExtras(); }}));
+  drawExtras(); paint();
+  const typed = el("div",{}, el("p",{class:"lead", text:"Type what each bill costs in a normal month. Round numbers are fine. Leave blank what you don't have."}),
+    el("div",{class:"ow-bills"}, BILL_PRESETS.map(([k, label]) => el("label",{class:"ow-bill"}, el("span",{text: label}), money(c.bills[k], v => c.bills[k] = v)))),
+    extras);
+  const hasDash = !!(c.dash && c.dash.billsSaved);
+  let dashBox = null;
+  if (hasDash){
+    const list = el("div",{class:"ow-dash-list"}, c.dash.fixed.map(x => el("div",{class:"ow-dash-row"}, el("span",{text: x.name}), el("b",{text: m0(x.monthly)}))));
+    const pay = n(c.dash.payrollMonthly) ? el("p",{class:"mini", text:"Payroll in the dashboard: " + m0(c.dash.payrollMonthly) + " a month (about " + m0(c.dash.payrollMonthly * 12 / 52) + " a week)."}) : null;
+    const tog = el("input",{type:"checkbox"}); tog.checked = c.useDash !== false;
+    const sync = () => { c.useDash = tog.checked; list.style.opacity = tog.checked ? "" : ".45"; typed.hidden = tog.checked; paint(); };
+    tog.onchange = sync;
+    dashBox = el("div",{class:"card ow-dash"}, el("b",{text:"From your financial dashboard"}),
+      el("p",{class:"mini", style:"margin:2px 0 8px", text:"Change these in the dashboard's Bills section and they update here." + (c.dash.updatedAt ? " Last changed " + nice(localDay(new Date(c.dash.updatedAt))) + "." : "")}),
+      list, pay, el("label",{class:"ow-chk"}, tog, el("span",{text:"Use the dashboard's bills"})));
+    sync();
+  } else if (OWV.feedErr === "notlinked" || OWV.feedErr === "otherkitchen"){
+    dashBox = el("details",{class:"card ow-dash"}, el("summary",{text:"Link your financial dashboard so you don't type these twice"}),
+      el("p",{class:"mini", text:"In Netlify, on this kitchen site, add FINANCE_DASHBOARD_URL, OWNER_FEED_KEY and OWNER_FEED_ACCOUNT. This kitchen's account number is:"}),
+      el("code",{class:"ow-code", text: ACCT.id}),
+      el("button",{class:"btn quiet", type:"button", text:"Copy account number", onclick:() => { try { navigator.clipboard.writeText(ACCT.id); toast("Copied."); } catch(e){} }}));
+  } else if (OWV.feedErr && OWV.feedErr !== "unavailable"){
+    dashBox = el("p",{class:"mini ow-warn", text:"Couldn't get bills from the financial dashboard right now, so these are the ones typed here."});
+  }
+  openDlg("Monthly bills and payroll", [
+    dashBox,
+    typed,
+    el("div",{class:"ow-tot"}, totalEl, dayEl),
+    el("h3",{style:"margin:16px 0 6px", text:"Payroll"}),
+    el("div",{class:"g2"}, fld("About how much is payroll a week? (with taxes)", money(c.weeklyPayroll, v => c.weeklyPayroll = v, hasDash && n(c.dash.payrollMonthly) ? "dashboard: " + Math.round(c.dash.payrollMonthly * 12 / 52) : "e.g. 6000"), hasDash && n(c.dash.payrollMonthly) ? "Leave blank to use the dashboard's payroll." : undefined),
+      fld("Or: average cost per hour worked", money(c.hourly, v => c.hourly = v, "e.g. 16"), "If you fill this in, each day uses the hours on the schedule.")),
+    el("h3",{style:"margin:16px 0 6px", text:"Card fees"}),
+    fld("Clover and card fees (% of sales)", money(c.cardPct, v => c.cardPct = v, "3"), "Usually 2.5 to 3.5%.")],
+    [el("span"), el("button",{class:"btn primary", text:"Save", onclick:() => { c.extra = c.extra.filter(x => (x.name || "").trim() || n(x.amt)); ownerCostsSave(r, c); dlg.close(); render(); toast("Saved. The owner view now counts these."); }})]);
+}
+/* ================= Close out (end of night) + owner-only money ================= */
+// Owners see the money pages (Owner view, Profit coach, close-out history). Anyone else can be given
+// just the close out, per person, in Settings > Team. The server enforces both (021_close_out.sql).
+const isOwnerNow = () => !!(ACCT && ACCT.role === "owner" && !pinLocked() && !gateLocked());
+const CLOSE = { acct: null, ok: false, missing: false };
+const canClose = () => !!(ACCT && CLOSE.acct === ACCT.id && CLOSE.ok);
+async function closeCheck(){
+  if (!ACCT) return false;
+  CLOSE.acct = ACCT.id; CLOSE.ok = ACCT.role === "owner"; CLOSE.missing = false;
+  try {
+    const { data, error } = await sb.rpc("close_out_can", { p_account: ACCT.id });
+    if (!error) CLOSE.ok = !!data;
+    else if (/close_out_can|PGRST202|does not exist/i.test((error.code || "") + " " + (error.message || ""))) CLOSE.missing = true;
+  } catch(e){}
+  return CLOSE.ok;
+}
+// The Owner view's bills and payroll live in an owners-only store, not in the kitchen data everyone loads.
+const OWNP = { acct: null, data: {}, loaded: false };
+async function ownerPrivLoad(){
+  OWNP.acct = ACCT ? ACCT.id : null; OWNP.data = {}; OWNP.loaded = false;
+  if (!ACCT || ACCT.role !== "owner") return;
+  try {
+    const { data, error } = await sb.rpc("owner_private_get", { p_account: ACCT.id });
+    if (error) return;   // database update not run yet: keep the old place so nothing breaks
+    OWNP.data = data && typeof data === "object" ? data : {}; OWNP.loaded = true;
+    let moved = false;
+    Object.values(ST.restaurants || {}).forEach(r => { if (r.ownerCosts){ if (!OWNP.data[r.id]) OWNP.data[r.id] = r.ownerCosts; delete r.ownerCosts; moved = true; } });
+    if (moved){ await ownerPrivSave(); save(); }
+  } catch(e){}
+}
+async function ownerPrivSave(){
+  if (!OWNP.loaded) return;
+  const { error } = await sb.rpc("owner_private_set", { p_account: ACCT.id, p_data: OWNP.data });
+  if (error) toast("Bills not saved: " + plainErr(error));
+}
+function ownerCostsSave(r, c){ if (OWNP.loaded && OWNP.acct === ACCT.id){ OWNP.data[r.id] = c; ownerPrivSave(); } else { r.ownerCosts = c; save(); } }
+
+const coMoney = v => (n(v) < 0 ? "\u2212$" : "$") + Math.abs(n(v)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const CO_BILLS = [[100, "$100s"], [50, "$50s"], [20, "$20s"], [10, "$10s"], [5, "$5s"], [1, "$1s"]];
+// Before 5 AM it's still last night.
+const coTonight = () => { const d = new Date(); if (d.getHours() < 5) d.setDate(d.getDate() - 1); return localDay(d); };
+const coDraftKey = (day) => "co-draft-" + (ACCT && ACCT.id) + "-" + day;
+const COV = { tab: "close", day: null, mine: null, list: null, listAt: 0, people: null, done: null };
+function coMath(d){
+  const drawer = CO_BILLS.reduce((t, [v]) => t + v * Math.max(0, Math.floor(n(d.counts && d.counts[v]))), 0) + n(d.coins);
+  const deposit = drawer - n(d.bank);
+  const expected = n(d.cashSales) - n(d.paidOut) - n(d.tipsCash);
+  const off = Math.round((deposit - expected) * 100) / 100;
+  return { drawer: Math.round(drawer * 100) / 100, deposit: Math.round(deposit * 100) / 100, expected: Math.round(expected * 100) / 100, off };
+}
+const coVerdict = off => Math.abs(off) < 1 ? ["good", "Drawer is right on"] : off < 0 ? ["bad", "Drawer is " + coMoney(-off) + " short"] : ["warn", "Drawer is " + coMoney(off) + " over"];
+
+function closeoutPage(m){
+  const r = R();
+  if (!canClose() && !isOwnerNow()) return m.append(el("div",{class:"card empty", text:"Close out is turned on per person by the owner."}));
+  if (CLOSE.missing) return m.append(el("div",{class:"card empty"}, el("p",{text:"Close out needs a one-time database update."}), el("p",{class:"mini", text:"Run supabase/021_close_out.sql in Supabase (SQL Editor \u2192 New query \u2192 paste \u2192 Run)."})));
+  const owner = isOwnerNow();
+  m.append(el("h1",{text:"Close out"}));
+  if (owner){
+    const tab = (k, label) => el("button",{class:"co-tab" + (COV.tab === k ? " on" : ""), type:"button", "aria-pressed": String(COV.tab === k), onclick:() => { COV.tab = k; render(); }}, label);
+    m.append(el("div",{class:"co-tabs"}, tab("close", "Close out tonight"), tab("history", "History")));
+    if (COV.tab === "history") return coHistory(m, r);
+  }
+  coForm(m, r);
+}
+
+function coForm(m, r){
+  const box = el("div",{class:"co"}); m.append(box);
+  const day = COV.day || coTonight();
+  // Just finished: show the result, big.
+  if (COV.done && COV.done.day === day){
+    const x = COV.done, [cls, say] = coVerdict(x.math.off);
+    box.append(el("div",{class:"card co-done"},
+      el("div",{class:"co-check", "aria-hidden":"true", text:"\u2705"}),
+      el("h2",{text:"Closed out for " + nice(day)}),
+      el("p",{class:"co-big"}, "Put ", el("b",{text: coMoney(x.math.deposit)}), " in the deposit bag."),
+      el("p",{class:"co-big"}, "Leave ", el("b",{text: coMoney(x.data.bank)}), " in the drawer for tomorrow."),
+      el("p",{class:"co-verdict " + cls, text: say}),
+      el("button",{class:"btn quiet", type:"button", text:"Fix something", onclick:() => { COV.done = null; render(); }})));
+    return;
+  }
+  box.append(el("div",{class:"spin"}));
+  (async () => {
+    if (!COV.mine){ try { const { data } = await sb.rpc("close_out_mine", { p_account: ACCT.id }); COV.mine = data || []; } catch(e){ COV.mine = []; } }
+    if (!document.body.contains(box)) return;
+    coFormDraw(box, r, day);
+  })();
+}
+
+function coFormDraw(box, r, day){
+  const saved = (COV.mine || []).find(x => String(x.day).slice(0, 10) === day);
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(coDraftKey(day)) || "null"); } catch(e){}
+  if (!d) d = saved ? JSON.parse(JSON.stringify(saved.data)) : {};
+  d.counts = d.counts || {};
+  if (d.bank == null || d.bank === "") d.bank = r.closeBank != null ? r.closeBank : "";
+  if (!d.name){ try { d.name = localStorage.getItem("co-name-" + ACCT.id) || ""; } catch(e){} }
+  const keep = () => { try { localStorage.setItem(coDraftKey(day), JSON.stringify(d)); } catch(e){} };
+
+  const today = coTonight(), yday = addDays(today, -1);
+  const daySel = el("select",{class:"inp co-day", "aria-label":"Which night"},
+    el("option",{value: today, text:"Tonight, " + nice(today)}), el("option",{value: yday, text:"Last night, " + nice(yday)}));
+  daySel.value = day === yday ? yday : today;
+  daySel.onchange = () => { COV.day = daySel.value; render(); };
+
+  const money = (val, on, ph) => { const i = el("input",{class:"inp co-in", type:"number", min:"0", step:"0.01", inputmode:"decimal", placeholder: ph || "0.00", value: val === 0 || val ? val : ""}); i.oninput = () => { on(i.value === "" ? "" : n(i.value)); keep(); paint(); }; return i; };
+  const lineTot = {};
+  const countRows = CO_BILLS.map(([v, label]) => {
+    const i = el("input",{class:"inp co-cnt", type:"number", min:"0", step:"1", inputmode:"numeric", placeholder:"0", value: d.counts[v] || "", "aria-label":"How many " + label});
+    i.oninput = () => { const k = Math.max(0, Math.floor(n(i.value))); if (k) d.counts[v] = k; else delete d.counts[v]; keep(); paint(); };
+    lineTot[v] = el("span",{class:"co-lt"});
+    return el("label",{class:"co-row"}, el("span",{class:"co-den", text: label}), i, lineTot[v]);
+  });
+  const coins = money(d.coins, v => d.coins = v);
+  const drawerEl = el("b"), depositEl = el("b"), verdictEl = el("div",{class:"co-verdict"}), expectEl = el("span",{class:"mini"});
+  const paint = () => {
+    const x = coMath(d);
+    CO_BILLS.forEach(([v]) => lineTot[v].textContent = d.counts[v] ? coMoney(v * d.counts[v]) : "");
+    drawerEl.textContent = coMoney(x.drawer);
+    depositEl.textContent = coMoney(x.deposit);
+    const ready = d.cashSales !== "" && d.cashSales != null && (d.bank !== "" && d.bank != null) && x.drawer > 0;
+    if (!ready){ verdictEl.className = "co-verdict"; verdictEl.textContent = "Fill in the count, the bank and Clover's cash sales to check the drawer."; expectEl.textContent = ""; return; }
+    const [cls, say] = coVerdict(x.off); verdictEl.className = "co-verdict " + cls; verdictEl.textContent = say;
+    expectEl.textContent = "Clover says the deposit should be " + coMoney(x.expected) + ".";
+  };
+  const nameIn = el("input",{class:"inp", type:"text", autocomplete:"name", placeholder:"Your name", value: d.name || ""}); nameIn.oninput = () => { d.name = nameIn.value; keep(); };
+  const notes = el("textarea",{class:"inp", rows:"2", placeholder:"Anything the owner should know (comps, walkouts, register problems)"}); notes.value = d.notes || ""; notes.oninput = () => { d.notes = notes.value; keep(); };
+  const msg = el("div");
+  const finish = el("button",{class:"btn primary co-go", type:"button", text: saved ? "Save changes" : "Finish close out"});
+  finish.onclick = async () => {
+    const x = coMath(d);
+    if (!(d.name || "").trim()) return msg.replaceChildren(el("div",{class:"msg bad", text:"Type your name first."}));
+    if (!x.drawer) return msg.replaceChildren(el("div",{class:"msg bad", text:"Count the drawer first."}));
+    if (d.bank === "" || d.bank == null) return msg.replaceChildren(el("div",{class:"msg bad", text:"Fill in the starting cash (the bank)."}));
+    if (d.cashSales === "" || d.cashSales == null) return msg.replaceChildren(el("div",{class:"msg bad", text:"Fill in Clover's cash sales."}));
+    finish.disabled = true; msg.replaceChildren();
+    const data = { v: 1, name: d.name.trim().slice(0, 60), bank: n(d.bank), counts: d.counts, coins: n(d.coins), cashSales: n(d.cashSales), cardSales: n(d.cardSales), cardTips: n(d.cardTips),
+      tipsCash: n(d.tipsCash), paidOut: n(d.paidOut), paidOutNote: (d.paidOutNote || "").slice(0, 200), notes: (d.notes || "").slice(0, 1000),
+      drawer: x.drawer, deposit: x.deposit, expected: x.expected, off: x.off };
+    const { error } = await sb.rpc("close_out_save", { p_account: ACCT.id, p_day: day, p_data: data });
+    finish.disabled = false;
+    if (error) return msg.replaceChildren(el("div",{class:"msg bad", text: plainErr(error)}));
+    try { localStorage.removeItem(coDraftKey(day)); localStorage.setItem("co-name-" + ACCT.id, data.name); } catch(e){}
+    COV.mine = null; COV.list = null; COV.done = { day, data, math: x };
+    window.scrollTo(0, 0); render();
+  };
+
+  const step = (num, title, hint, ...kids) => el("section",{class:"card co-step"}, el("h2",null, el("span",{class:"co-n", text: num}), title), hint ? el("p",{class:"mini co-hint", text: hint}) : null, ...kids);
+  box.replaceChildren(
+    el("div",{class:"co-top"}, daySel, saved ? el("span",{class:"pill", text:"Already sent at " + new Date(saved.updated_at || saved.submitted_at).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }) + ". You can fix it."}) : null),
+    step("1", "Count the drawer", "How many of each bill. Coins: type the dollar amount.",
+      el("div",{class:"co-grid"}, countRows, el("label",{class:"co-row"}, el("span",{class:"co-den", text:"Coins"}), coins, el("span",{class:"co-lt"}))),
+      el("div",{class:"co-sum"}, el("span",{text:"Drawer total"}), drawerEl)),
+    step("2", "Starting cash", "The bank: what was in the drawer when you opened. It stays in the drawer.",
+      el("label",{class:"co-row co-row1"}, el("span",{class:"co-den", text:"Bank"}), money(d.bank, v => d.bank = v, "e.g. 200")),
+      el("div",{class:"co-sum"}, el("span",{text:"Cash to deposit"}), depositEl)),
+    step("3", "From the Clover report", "On Clover: Reports \u2192 Sales, for today. Copy these numbers.",
+      el("label",{class:"co-row co-row1"}, el("span",{class:"co-den", text:"Cash sales"}), money(d.cashSales, v => d.cashSales = v)),
+      el("label",{class:"co-row co-row1"}, el("span",{class:"co-den", text:"Card sales"}), money(d.cardSales, v => d.cardSales = v)),
+      el("label",{class:"co-row co-row1"}, el("span",{class:"co-den", text:"Card tips"}), money(d.cardTips, v => d.cardTips = v))),
+    step("4", "Cash that left the drawer", "Leave blank if none.",
+      el("label",{class:"co-row co-row1"}, el("span",{class:"co-den", text:"Tips paid in cash"}), money(d.tipsCash, v => d.tipsCash = v)),
+      el("label",{class:"co-row co-row1"}, el("span",{class:"co-den", text:"Paid outs"}), money(d.paidOut, v => d.paidOut = v)),
+      (() => { const t = el("input",{class:"inp", type:"text", placeholder:"What were the paid outs for?", value: d.paidOutNote || ""}); t.oninput = () => { d.paidOutNote = t.value; keep(); }; return t; })()),
+    el("section",{class:"card co-result"}, verdictEl, expectEl),
+    el("section",{class:"card co-step"}, fld("Who's closing?", nameIn), fld("Notes", notes)),
+    msg, finish);
+  paint();
+}
+
+/* ---------- Owner: history ---------- */
+function coHistory(m, r){
+  const box = el("div",{class:"co"}, el("div",{class:"spin"})); m.append(box);
+  (async () => {
+    if (!COV.list || Date.now() - COV.listAt > 60000){
+      const { data, error } = await sb.rpc("close_outs_list", { p_account: ACCT.id, p_from: addDays(localDay(new Date()), -60), p_to: addDays(localDay(new Date()), 1) });
+      if (error){ box.replaceChildren(el("div",{class:"card empty", text:"Couldn't load close outs: " + plainErr(error)})); return; }
+      COV.list = data || []; COV.listAt = Date.now();
+    }
+    try { const st = await cloverStatus(); if (st && st.linked) await loadSales(70); } catch(e){}
+    if (!document.body.contains(box)) return;
+    const list = COV.list, last7 = list.filter(x => String(x.day).slice(0, 10) >= addDays(localDay(new Date()), -7));
+    const sum = k => last7.reduce((t, x) => t + n(x.data && x.data[k]), 0);
+    const offSum = Math.round(sum("off") * 100) / 100, [ocls] = coVerdict(offSum);
+    const bankIn = el("input",{class:"inp co-in", type:"number", min:"0", step:"1", inputmode:"decimal", placeholder:"e.g. 200", value: r.closeBank != null ? r.closeBank : ""});
+    bankIn.onchange = () => { if (bankIn.value === "") delete r.closeBank; else r.closeBank = n(bankIn.value); save(); toast("Saved. Close outs will start with this bank."); };
+    const rows = list.map(x => {
+      const d = x.data || {}, day = String(x.day).slice(0, 10), [cls, say] = coVerdict(n(d.off)), cl = OH.sales && OH.sales[day];
+      return el("button",{class:"co-hrow", type:"button", onclick:() => coDetail(x)},
+        el("span",{class:"co-hd"}, el("b",{text: nice(day)}), el("span",{class:"mini", text: (d.name || x.submitted_email || "") + (x.edits ? " \u00b7 edited" : "")})),
+        el("span",{class:"co-hm"}, el("b",{text: coMoney(d.deposit)}), el("span",{class:"mini", text:"cash deposit"})),
+        el("span",{class:"co-hm"}, el("b",{text: coMoney(n(d.cardSales))}), el("span",{class:"mini", text:"cards"})),
+        el("span",{class:"pill co-pill " + cls, text: Math.abs(n(d.off)) < 1 ? "Right on" : (n(d.off) < 0 ? coMoney(-n(d.off)) + " short" : coMoney(n(d.off)) + " over")}),
+        cl ? el("span",{class:"mini co-cl", text:"Clover synced " + coMoney(cl.total)}) : null);
+    });
+    box.replaceChildren(
+      el("div",{class:"co-kpis"},
+        el("div",{class:"card co-kpi"}, el("span",{class:"mini", text:"Cash deposits, last 7 days"}), el("b",{text: coMoney(sum("deposit"))})),
+        el("div",{class:"card co-kpi"}, el("span",{class:"mini", text:"Card sales, last 7 days"}), el("b",{text: coMoney(sum("cardSales"))})),
+        el("div",{class:"card co-kpi " + (last7.length ? ocls : "")}, el("span",{class:"mini", text:"Over / short, last 7 days"}), el("b",{text: Math.abs(offSum) < 1 ? "Even" : (offSum < 0 ? coMoney(-offSum) + " short" : coMoney(offSum) + " over")}))),
+      list.length ? el("div",{class:"co-hlist"}, rows) : el("div",{class:"card empty", text:"No close outs yet. They show up here as soon as someone finishes one."}),
+      el("section",{class:"card co-step"}, el("h2",{text:"Settings"}),
+        fld("Starting cash in the drawer (the bank)", bankIn, "Fills in for whoever closes. They can change it."),
+        el("p",{class:"mini", text:"Who can do close out: Settings & team \u2192 Team \u2192 tick \u201cCan do close out\u201d next to the person. It gives them the close out only, nothing else."}),
+        el("button",{class:"btn quiet", type:"button", text:"Open the team list", onclick:() => go("brand")})));
+  })();
+}
+function coDetail(x){
+  const d = x.data || {}, day = String(x.day).slice(0, 10), [cls, say] = coVerdict(n(d.off));
+  const line = (a, b) => el("div",{class:"co-dl"}, el("span",{text:a}), el("b",{text:b}));
+  const counts = CO_BILLS.filter(([v]) => d.counts && d.counts[v]).map(([v, label]) => line(label + " \u00d7 " + d.counts[v], coMoney(v * d.counts[v])));
+  openDlg("Close out \u00b7 " + nice(day), [
+    el("p",{class:"co-verdict " + cls, text: say}),
+    el("p",{class:"mini", text:"By " + (d.name || "?") + (x.submitted_email ? " (" + x.submitted_email + ")" : "") + " at " + new Date(x.updated_at || x.submitted_at).toLocaleString([], { month:"short", day:"numeric", hour:"numeric", minute:"2-digit" }) + (x.edits ? ", edited " + x.edits + "\u00d7" : "") + "."}),
+    el("div",{class:"co-dlist"}, counts, n(d.coins) ? line("Coins", coMoney(d.coins)) : null, line("Drawer total", coMoney(d.drawer)), line("Bank left in drawer", "\u2212" + coMoney(d.bank)), line("Cash deposit", coMoney(d.deposit))),
+    el("div",{class:"co-dlist"}, line("Clover cash sales", coMoney(d.cashSales)), n(d.tipsCash) ? line("Tips paid in cash", "\u2212" + coMoney(d.tipsCash)) : null, n(d.paidOut) ? line("Paid outs" + (d.paidOutNote ? " (" + d.paidOutNote + ")" : ""), "\u2212" + coMoney(d.paidOut)) : null, line("Deposit should be", coMoney(d.expected))),
+    el("div",{class:"co-dlist"}, line("Card sales", coMoney(d.cardSales)), line("Card tips", coMoney(d.cardTips)), OH.sales && OH.sales[day] ? line("Clover synced sales (items)", coMoney(OH.sales[day].total)) : null),
+    d.notes ? el("p",{class:"co-note", text:"\u201c" + d.notes + "\u201d"}) : null],
+    [el("button",{class:"btn danger", type:"button", text:"Delete", onclick: async () => { if (!confirm("Delete the close out for " + nice(day) + "?")) return; const { error } = await sb.rpc("close_out_delete", { p_account: ACCT.id, p_id: x.id }); if (error) return toast(plainErr(error)); COV.list = null; dlg.close(); }}),
+     el("button",{class:"btn primary", type:"button", text:"Done", onclick:() => dlg.close()})]);
+}
+
+/* ---------- Team: per-person "Can do close out" ---------- */
+async function coPeople(){
+  if (!ACCT || ACCT.role !== "owner") return null;
+  try { const { data, error } = await sb.rpc("close_out_people_list", { p_account: ACCT.id }); if (error) return null; return new Set((data || []).map(x => x.user_id)); } catch(e){ return null; }
+}
+function coTeamToggle(t, people){
+  if (!people || t.kind !== "member" || t.role === "owner") return null;
+  const cb = el("input",{type:"checkbox"}); cb.checked = people.has(t.user_id);
+  cb.onchange = async () => {
+    cb.disabled = true;
+    const { error } = await sb.rpc("close_out_people_set", { p_account: ACCT.id, p_user: t.user_id, p_on: cb.checked });
+    cb.disabled = false;
+    if (error){ cb.checked = !cb.checked; return toast(plainErr(error)); }
+    if (cb.checked) people.add(t.user_id); else people.delete(t.user_id);
+    toast(cb.checked ? t.email + " can now do close out" : t.email + " can no longer do close out");
+  };
+  return el("label",{class:"row", style:"gap:6px;font-weight:600"}, cb, "Can do close out");
+}
+// Home: a big button for whoever can close.
+function coHomeCard(){
+  if (!canClose()) return null;
+  return el("button",{class:"co-home", type:"button", onclick:() => go("closeout")},
+    el("span",{class:"co-home-i", "aria-hidden":"true", text:"\ud83d\udcb0"}), el("span",null, el("b",{text:"Close out"}), el("span",{class:"mini", text:"Count the drawer at the end of the night"})));
+}
+
 function render(){ if (!ST) return; applyBrand(); renderNav(); renderUserBox(); setTimeout(() => { showInstallBanner(); syncTabletEvents(ST.page === "events"); }, 800); const m = $("main"); m.replaceChildren();
   document.body.classList.toggle("gated", gateLocked());
+  { const simple = ownerSimple() && isOwnerNow(); document.body.classList.toggle("owner-simple", simple); if (simple) ST.page = "owner"; }
   if (VIEW_AS_STAFF && canPreviewStaff()) m.append(el("div",{class:"viewas-bar", role:"status"}, el("span",null, el("b",{text:"Viewing as staff."}), " This is what staff see."),
     el("button",{class:"btn primary sm", type:"button", text:"Back to manager view", onclick:() => setViewAsStaff(false)})));
   if (VIEW_AS_STAFF && canPreviewStaff() && !STAFF_PAGES.includes(ST.page) && ST.page !== "home"){ m.append(el("div",{class:"card empty"}, el("p",{text:"Staff can't open this page."}),
     el("button",{class:"btn primary", type:"button", text:"Back to manager view", onclick:() => setViewAsStaff(false)}))); return; }
   if (gateLocked()){ pinScreen(m, null, true); return; }
-  if (pinLocked() && !STAFF_PAGES.includes(ST.page)){ if (ST.page === "home") staffHome(m); else pinScreen(m, ST.page); pageHeader(m); return; }
-  ({ home, coach, menu, book, lab, purch, sched, events, supplies, inbox, suppliers, brand })[ST.page](m);
+  if (["owner","coach"].includes(ST.page) && !isOwnerNow() && !pinLocked()) ST.page = "home";
+  if (ST.page === "closeout" && !canClose() && !isOwnerNow()) ST.page = "home";
+  if (ST.page === "closeout" && pinLocked()){ closeoutPage(m); pageHeader(m); return; }
+  if (pinLocked() && !STAFF_PAGES.includes(ST.page)){ if (ST.page === "home"){ staffHome(m); const hc = coHomeCard(); if (hc) m.insertBefore(hc, m.children[1] || null); } else pinScreen(m, ST.page); pageHeader(m); return; }
+  ({ home, owner, closeout: closeoutPage, coach, menu, book, lab, purch, sched, events, supplies, inbox, suppliers, brand })[ST.page](m);
+  if (ST.page === "home"){ const hc = coHomeCard(); if (hc) m.insertBefore(hc, m.children[2] || null); }
   if (ST.page === "brand"){ const pc = pinLockCard(); if (pc) m.append(pc); } pageHeader(m); labelTables(m); }
 // Group each page's title, description and main actions into one header with a fine rule under it.
 function pageHeader(m){
@@ -2850,7 +3402,7 @@ function openMore(){
     el("div",{class:"mt-grid"},
       tile("book","Recipes","Recipe cards","c1"), tile("lab","Test kitchen","Idea to menu","c2"), tile("sched","Schedule","Shifts & duties","c3"),
       tile("events","Events","Bookings & promos","c4"), tile("supplies","Supplies","Prices & stock","c5"), tile("purch","Ordering","What to order","c6"),
-      tile("suppliers","Suppliers","Vendors & reps","c7"), tile("coach","Profit coach","What to fix","c8"), tile("brand","Settings","Team & targets","c9")),
+      tile("suppliers","Suppliers","Vendors & reps","c7"), isOwnerNow() ? tile("coach","Profit coach","What to fix","c8") : null, canClose() ? tile("closeout","Close out","Count the drawer","c6") : null, tile("brand","Settings","Team & targets","c9")),
     el("div",{class:"ma-row"},
       canPreviewStaff() ? act("\ud83d\udc41", VIEW_AS_STAFF ? "Manager view" : "View as staff", () => setViewAsStaff(!VIEW_AS_STAFF)) : null,
       isStandalone() ? null : act("\ud83d\udcf2", "Install app", () => installHelp()),
@@ -6349,7 +6901,7 @@ function openCalFeeds(r){
 }
 
 /* ================= Ordering: order requests from managers, consolidated by best vendor ================= */
-const PV = { tab:"requests", sel:null, override:{}, ai:null, aiBusy:false, aiKey:"" };
+const PV = { tab:"auto", sel:null, override:{}, ai:null, aiBusy:false, aiKey:"" };
 const reqCost = (r, req) => { const res = orderNeeds(reqEntries(r, [req]), r, {}); return res.vendors.reduce((t, v) => t + res.groups[v].reduce((u, x) => u + x.cost, 0), 0); };
 // What a request needs: menu items use their live recipes; Test kitchen ideas use the recipe saved with the request.
 function reqEntries(r, reqs){
@@ -6368,13 +6920,355 @@ function ideaEntry(idea, qty){
   const lines = dr.lines.filter(l => l.s).map(l => Object.assign({}, l, { s: dr.est && dr.est[l.s] ? pre + l.s : l.s }));
   return { type:"idea", refId: idea.id, name: dr.name, qty, portions: dr.servings || 1, lines, est, unitWord: dr.kind === "food" ? "servings" : "drinks" };
 }
+/* ---------- Order hub: Clover sales -> what each recipe used -> recommended order per vendor -> approve & send -> checked against the invoice ---------- */
+const OH = { status: null, statusAt: 0, sales: {}, loaded: "", syncing: false, autoTried: false, unmatched: [] };
+const OH_WEEK = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const ohDay = d => localDay(d instanceof Date ? d : new Date(d + "T12:00:00"));
+const ohDow = day => new Date(day + "T12:00:00").getDay();
+const ohBoss = () => ACCT && ["owner","manager"].includes(ACCT.role);
+async function cloverStatus(force){
+  if (!sb || !ACCT) return { linked: false };
+  if (!force && OH.status && Date.now() - OH.statusAt < 60000) return OH.status;
+  try { const { data, error } = await sb.rpc("clover_link_status", { p_account: ACCT.id }); if (error) throw error; OH.status = (data || [])[0] || { linked: false }; }
+  catch(e){ OH.status = { linked: false, missing: true }; }
+  OH.statusAt = Date.now(); return OH.status;
+}
+async function loadSales(days = 56){
+  const to = addDays(localDay(new Date()), -1), from = addDays(to, -(days - 1)), key = from + "|" + to;
+  if (OH.loaded === key) return OH.sales;
+  try { const { data, error } = await sb.rpc("sales_days_list", { p_account: ACCT.id, p_from: from, p_to: to }); if (error) throw error;
+    OH.sales = {}; (data || []).forEach(d => { OH.sales[String(d.day).slice(0, 10)] = { lines: d.lines || [], total: n(d.total), orders: n(d.orders) }; }); OH.loaded = key; }
+  catch(e){ OH.sales = {}; }
+  return OH.sales;
+}
+async function cloverSyncNow(say){
+  if (OH.syncing) return; OH.syncing = true;
+  try {
+    for (let k = 0; k < 8; k++){
+      const j = await apiPost("/api/clover-sync", { account: ACCT.id });
+      if (say) say("Pulled sales through " + nice(j.through || localDay(new Date())) + (j.more ? "…" : "."));
+      if (!j.more) break;
+    }
+    OH.loaded = ""; await cloverStatus(true); await loadSales(); applyCloverSales(R());
+  } finally { OH.syncing = false; }
+}
+// Register item -> menu item: remembered matches, then exact names, then very close names.
+function ohMatch(r, name){
+  const k = String(name || "").trim().toLowerCase(), memo = (r.posMap || {})[k];
+  if (memo === "skip") return null; if (memo && r.items[memo]) return memo;
+  const all = Object.values(r.items).filter(it => !SUMMARY_SECTION.test(it.section || ""));
+  const ex = all.find(it => it.name.trim().toLowerCase() === k); if (ex) return ex.id;
+  let best = null, bs = 0; all.forEach(it => { const sc = simScore(name, it.name); if (sc > bs){ bs = sc; best = it; } });
+  return best && bs >= 0.85 ? best.id : undefined;   // undefined = not matched yet
+}
+const salesDays = () => Object.keys(OH.sales).sort();
+// Keep each menu item's "sold per week/month" in step with Clover (last 4 weeks).
+function applyCloverSales(r){
+  const days = salesDays(); if (!days.length || !ohBoss()) return;
+  const to = days[days.length - 1], from = days.filter(d => d > addDays(to, -28))[0] || days[0];
+  const agg = {}; days.filter(d => d >= from).forEach(d => (OH.sales[d].lines || []).forEach(l => { const k = String(l.name).toLowerCase(); (agg[k] = agg[k] || { name: l.name, qty: 0, sales: 0 }); agg[k].qty += n(l.qty); agg[k].sales += n(l.amount); }));
+  const lines = Object.values(agg).sort((a, b) => b.qty - a.qty);
+  OH.unmatched = lines.filter(l => ohMatch(r, l.name) === undefined);
+  if (r.salesImported && r.salesImported.file === "Clover" && r.salesImported.to === to && r.salesImported.from === from) return;
+  const nDays = Math.round((new Date(to + "T12:00:00") - new Date(from + "T12:00:00")) / 864e5) + 1, periods = nDays / (r.period === "month" ? 30.4 : 7);
+  const totals = {}; lines.forEach(l => { const id = ohMatch(r, l.name); if (id) totals[id] = (totals[id] || 0) + l.qty; });
+  Object.entries(totals).forEach(([id, q]) => { const it = r.items[id]; if (it) it.sold = Math.round(q / periods); });
+  r.salesImported = { from, to, on: today(), file: "Clover" };
+  r.salesLast = { from, to, fromFile: false, fileName: "Clover", lines: lines.map(l => ({ name: l.name, qty: l.qty, sales: Math.round(l.sales * 100) / 100, cat: "" })) };
+  save();
+}
+// What one day's sales used, per supply (in the supply's own unit).
+function useForSold(r, sold){
+  const entries = Object.entries(sold).map(([id, q]) => { const it = r.items[id]; return it && (it.lines || []).length ? { key:"i:" + id, name: it.name, lines: it.lines, portions: n(it.portions) || 1, sups: r.supplies, qty: q } : null; }).filter(Boolean);
+  const res = orderNeeds(entries, r, {}), out = {};
+  res.vendors.forEach(v => res.groups[v].forEach(x => { out[x.key] = (out[x.key] || 0) + x.amt; }));
+  return out;
+}
+function soldOn(r, day){ const s = {}; ((OH.sales[day] || {}).lines || []).forEach(l => { const id = ohMatch(r, l.name); if (id) s[id] = (s[id] || 0) + n(l.qty); }); return s; }
+// Average use per weekday, from Clover when there's a week or more of it, otherwise from the menu's sold counts.
+function usageProfile(r){
+  const days = salesDays().slice(-28);
+  if (days.length >= 7){
+    const sum = Array.from({ length: 7 }, () => ({})), cnt = Array(7).fill(0), daily = {};
+    days.forEach(d => { const w = ohDow(d), u = useForSold(r, soldOn(r, d)); daily[d] = u; cnt[w]++; Object.entries(u).forEach(([k, a]) => { sum[w][k] = (sum[w][k] || 0) + a; }); });
+    const avg = sum.map((o, w) => Object.fromEntries(Object.entries(o).map(([k, a]) => [k, a / Math.max(1, cnt[w])])));
+    // Weekdays with no data yet use the week's average
+    const all = {}; days.forEach(d => Object.entries(daily[d]).forEach(([k, a]) => { all[k] = (all[k] || 0) + a / days.length; }));
+    for (let w = 0; w < 7; w++) if (!cnt[w]) avg[w] = all;
+    return { avg, daily, from: "clover", days: days.length };
+  }
+  const per = r.period === "month" ? 30.4 : 7, sold = {}; Object.values(r.items).forEach(it => { if (n(it.sold) > 0) sold[it.id] = n(it.sold) / per; });
+  const u = useForSold(r, sold); return { avg: Array.from({ length: 7 }, () => u), daily: {}, from: "menu", days: 0 };
+}
+const useBetween = (p, key, from, to) => { let t = 0; for (let d = from; d < to; d = addDays(d, 1)) t += (p.daily[d] ? p.daily[d][key] || 0 : (p.avg[ohDow(d)][key] || 0)); return t; };
+// Deliveries from approved invoices, per supply.
+function deliveries(r){
+  const out = {};
+  (r.inbox || []).filter(d => d.status === "approved" && d.kind !== "pricelist" && d.kind !== "order").forEach(d => (d.lines || []).forEach(l => {
+    const su = l.match && r.supplies[l.match]; if (!su || !(n(l.qty) > 0)) return;
+    const day = String(d.date || d.invoiceDate || d.received || "").slice(0, 10); if (!/^\d{4}-\d\d-\d\d$/.test(day)) return;
+    (out[su.id] = out[su.id] || []).push({ day, amt: n(l.qty) * (n(su.caseQty) || 1), cases: n(l.qty), doc: d.id });
+  }));
+  Object.values(out).forEach(a => a.sort((p, q) => p.day.localeCompare(q.day)));
+  return out;
+}
+// Vendor ordering schedule
+const ohVendorRec = (r, name) => (r.vendors || []).find(v => canonVendor(v.name, r) === canonVendor(name, r));
+function vendorSched(r, name){
+  const v = ohVendorRec(r, name) || {};
+  const days = Array.isArray(v.orderDays) && v.orderDays.length ? v.orderDays.map(Number) : null;
+  return { v, set: !!days, days: days || [ohDow(localDay(new Date()))], lead: v.lead != null && v.lead !== "" ? n(v.lead) : 1, cutoff: v.cutoff || "14:00", min: n(v.minOrder), email: (v.orderEmail || (/@/.test(v.repContact || "") ? (String(v.repContact).match(/[^\s,;<>]+@[^\s,;<>]+/) || [""])[0] : "")).trim(), how: v.order || "rep" };
+}
+function nextOrderDays(s){
+  const now = new Date(), t = localDay(now), hm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0"), out = [];
+  for (let k = 0; k < 21 && out.length < 2; k++){ const d = addDays(t, k); if (s.days.includes(ohDow(d)) && (k > 0 || hm < s.cutoff || !s.set)) out.push(d); }
+  if (!s.set) out[1] = addDays(out[0], 7);
+  return out;
+}
+const timeText = hm => { const [h, m] = String(hm || "14:00").split(":").map(Number); return ((h % 12) || 12) + (m ? ":" + String(m).padStart(2, "0") : "") + (h < 12 ? " AM" : " PM"); };
+// Amounts the way a kitchen talks: lb and gallons, plus cases when it's a case or more.
+function useText(su, amt){
+  const u = su.unit, base = u === "oz" && amt >= 32 ? (Math.round(amt / 16 * 10) / 10) + " lb" : u === "fl oz" && amt >= 128 ? (Math.round(amt / 128 * 10) / 10) + " gal" : fmtAmt(amt, u);
+  const cq = n(su.caseQty), c = cq ? amt / cq : 0;
+  return c >= 0.95 ? base + " (" + (Math.round(c * 10) / 10) + " " + packWord(su) + (Math.round(c * 10) / 10 === 1 ? "" : "s") + ")" : base;
+}
+const ohSafety = r => n(r.orderSafety) > 0 ? n(r.orderSafety) : 0.15;
+// The recommended order for one vendor.
+function recommend(r, vendor, prof, dels){
+  const s = vendorSched(r, vendor), [o1, o2] = nextOrderDays(s), d1 = addDays(o1, s.lead), d2 = addDays(o2, s.lead), t = localDay(new Date());
+  const onTheWay = {}; (r.orders || []).filter(o => o.status === "sent" && canonVendor(o.vendor, r) === vendor).forEach(o => (o.lines || []).forEach(l => { const su = r.supplies[l.s]; if (su) onTheWay[l.s] = (onTheWay[l.s] || 0) + n(l.cases) * (n(su.caseQty) || 1); }));
+  const lines = [];
+  Object.values(r.supplies).filter(su => !su.altOf && canonVendor(su.supplier, r) === vendor && n(su.caseQty) > 0).forEach(su => {
+    const k = su.id, cq = n(su.caseQty), hist = dels[k] || [], last = hist[hist.length - 1];
+    const cover = useBetween(prof, k, d1, d2) * (1 + ohSafety(r));
+    let why = "", est = null, need = 0;
+    if (cover > 0){
+      if (last){ const usedSince = useBetween(prof, k, last.day, d1 > t ? d1 : t) ; est = Math.max(0, last.amt - usedSince); }
+      est = (est || 0) + (onTheWay[k] || 0);
+      need = cover - est;
+      const wk = useBetween(prof, k, t, addDays(t, 7));
+      why = "Uses about " + useText(su, wk) + " a week · " + (last ? "about " + useText(su, est) + " left by " + OH_WEEK[ohDow(d1)] : "no delivery on record yet") + " · covers to " + OH_WEEK[ohDow(d2)] + " " + nice(d2);
+    } else if (hist.length >= 2){
+      const recent = hist.filter(h => h.day >= addDays(t, -90)); if (recent.length < 2) return;
+      const gaps = recent.slice(1).map((h, i) => (new Date(h.day) - new Date(recent[i].day)) / 864e5).filter(g => g > 0), gap = gaps.length ? gaps.sort((a, b) => a - b)[Math.floor(gaps.length / 2)] : 14;
+      const due = (new Date(d2) - new Date(last.day)) / 864e5 >= gap * 0.9;
+      if (!due || onTheWay[k]) return;
+      const usual = recent.map(h => h.cases).sort((a, b) => a - b)[Math.floor(recent.length / 2)];
+      need = usual * cq; est = 0; why = "Not in a recipe; you usually buy " + usual + " every " + Math.round(gap) + " days (last " + nice(last.day) + ")";
+    } else return;
+    let cases = need > cq * 0.2 ? Math.ceil(need / cq - 0.1) : 0;
+    if (cases <= 0) return;
+    if ((r.haveIt || {})[k] && !cover) return;
+    lines.push({ s: k, name: supName(su), code: su.code || "", cases, price: n(su.price), why, unit: packWord(su), auto: true });
+  });
+  lines.sort((a, b) => a.name.localeCompare(b.name));
+  return { vendor, sched: s, orderDay: o1, deliver: d1, until: d2, lines };
+}
+const orderTotal = o => (o.lines || []).reduce((t, l) => t + n(l.cases) * n(l.price), 0);
+const ohRef = () => "FD-" + localDay(new Date()).slice(5).replace("-", "") + "-" + Math.random().toString(36).slice(2, 5).toUpperCase();
+function draftFor(r, vendor, orderDay){ return (r.orders || []).find(o => o.status === "draft" && canonVendor(o.vendor, r) === vendor && o.orderDay === orderDay); }
+function orderText(r, o){
+  const s = vendorSched(r, o.vendor);
+  return ["Order from " + (r.name || "our kitchen") + (s.v.account ? " (acct " + s.v.account + ")" : "") + (o.deliver ? ", for delivery " + nice(o.deliver) : ""), ""]
+    .concat(o.lines.filter(l => n(l.cases) > 0).map(l => l.cases + " " + l.unit + (l.cases === 1 ? "" : "s") + "  " + (l.code ? "#" + l.code + "  " : "") + l.name)).concat(o.note ? ["", "Note: " + o.note] : []).join("\n");
+}
+// The Recommended orders tab
+function ordersHub(m, r){
+  r.orders = r.orders || [];
+  const head = el("div",{class:"card oh-sales"}, el("div",{class:"spin"}));
+  const grid = el("div",{class:"oh-grid"}), open = el("div"), hist = el("div");
+  m.append(head, el("h2",{class:"sect-h", text:"Next orders"}), grid, open, hist);
+  (async () => {
+    const st = await cloverStatus();
+    if (st.linked){ await loadSales();
+      const t = addDays(localDay(new Date()), -1);
+      if (ohBoss() && !OH.autoTried && (!st.through || String(st.through).slice(0, 10) < t)){ OH.autoTried = true; cloverSyncNow().then(() => render()).catch(() => {}); }
+      applyCloverSales(r); }
+    paintHead(head, r, st);
+    const prof = usageProfile(r), dels = deliveries(r);
+    const vendors = [...new Set(Object.values(r.supplies).filter(su => !su.altOf && n(su.caseQty) > 0).map(su => canonVendor(su.supplier, r)).filter(v => v && v !== "No vendor yet"))];
+    const recs = vendors.map(v => recommend(r, v, prof, dels)).filter(x => x.lines.length || x.sched.set || draftFor(r, x.vendor, x.orderDay));
+    recs.sort((a, b) => a.orderDay.localeCompare(b.orderDay) || b.sched.set - a.sched.set || a.vendor.localeCompare(b.vendor));
+    const t = localDay(new Date());
+    grid.replaceChildren(...(recs.length ? recs.map(x => {
+      const dr = draftFor(r, x.vendor, x.orderDay), lines = dr ? dr.lines.filter(l => n(l.cases) > 0) : x.lines, total = (dr ? orderTotal(dr) : orderTotal(x)), sent = r.orders.find(o => o.status === "sent" && canonVendor(o.vendor, r) === x.vendor);
+      const due = !x.sched.set ? "No schedule yet" : x.orderDay === t ? "Due today" : x.orderDay === addDays(t, 1) ? "Due tomorrow" : "Order " + OH_WEEK[ohDow(x.orderDay)];
+      return el("div",{class:"card oh-v" + (x.sched.set && x.orderDay === t && lines.length ? " due" : "")},
+        el("div",{class:"spread"}, el("h3",{style:"margin:0", text: x.vendor}), el("span",{class:"pill " + (x.sched.set && x.orderDay === t ? "warn" : ""), text: dr ? "Draft · " + due : due})),
+        el("p",{class:"mini", style:"margin:4px 0 8px", text: x.sched.set ? "Order by " + OH_WEEK[ohDow(x.orderDay)] + " " + timeText(x.sched.cutoff) + " · arrives " + nice(x.deliver) : "No delivery days set, so this assumes weekly delivery."}),
+        el("div",{class:"oh-num"}, el("b",{text: lines.length ? lines.length + (lines.length === 1 ? " item" : " items") : "Nothing needed"}), lines.length ? el("b",{text: $$(total)}) : null),
+        x.sched.min && lines.length && total < x.sched.min ? el("p",{class:"mini bad-t", text:"Below the " + $$(x.sched.min) + " minimum."}) : null,
+        sent ? el("p",{class:"mini", text:"Last order sent " + nice(String(sent.sentAt).slice(0, 10)) + ", waiting for the invoice."}) : null,
+        el("div",{class:"row", style:"gap:6px;margin-top:auto;padding-top:8px;flex-wrap:wrap"},
+          el("button",{class:"btn " + (lines.length ? "primary" : "quiet"), type:"button", text: lines.length ? "Review order" : "Start an order", onclick:() => openRecOrder(r, x)}),
+          el("button",{class:"btn quiet", type:"button", text: x.sched.set ? "Delivery days" : "Set delivery days", onclick:() => openVendorSchedule(r, x.vendor)})));
+    }) : [el("div",{class:"card empty", text:"No supplies with a vendor and case size yet. Approve a few invoices and orders will show up here."})]));
+    const sentOnes = r.orders.filter(o => o.status === "sent").sort((a, b) => String(b.sentAt).localeCompare(String(a.sentAt)));
+    open.replaceChildren(...(sentOnes.length ? [el("h2",{class:"sect-h", text:"Sent, waiting for delivery"}), el("div",{class:"oh-list"}, sentOnes.map(o => orderRow(r, o)))] : []));
+    const done = r.orders.filter(o => o.status === "received").sort((a, b) => String(b.receivedAt).localeCompare(String(a.receivedAt))).slice(0, 12);
+    hist.replaceChildren(...(done.length ? [el("h2",{class:"sect-h", text:"Received"}), el("div",{class:"oh-list"}, done.map(o => orderRow(r, o)))] : []));
+  })();
+}
+function paintHead(head, r, st){
+  const t = addDays(localDay(new Date()), -1), y = OH.sales[t];
+  if (st.missing) return head.replaceChildren(el("b",{text:"Sales from Clover aren't set up on the server yet."}), el("p",{class:"mini", style:"margin:4px 0 0", text:"Run supabase/020_clover_orders.sql in Supabase and upload the new netlify files. Until then, orders use the plates-sold numbers on your menu."}));
+  if (!st.linked) return head.replaceChildren(el("div",{class:"spread"}, el("div",null, el("b",{text:"Connect Clover so orders follow what actually sold."}),
+      el("p",{class:"mini", style:"margin:4px 0 0", text:"Until then, recommendations use the plates-sold numbers on your menu."})),
+    ohBoss() ? el("button",{class:"btn primary", type:"button", text:"Connect Clover", onclick:() => openCloverConnect()}) : null));
+  const top = y ? (y.lines || []).slice(0, 4).map(l => l.name + " " + Math.round(n(l.qty))).join(" · ") : "";
+  head.replaceChildren(el("div",{class:"spread"},
+    el("div",null, el("b",{text: y ? "Yesterday: " + $$(y.total) + " in sales, " + y.orders + " orders" : "Clover connected"}),
+      el("p",{class:"mini", style:"margin:4px 0 0", text: (top ? "Top sellers: " + top + ". " : "") + "Synced through " + (st.through ? nice(String(st.through).slice(0, 10)) : "—") + (st.last_error ? ". Last sync problem: " + st.last_error : ".")})),
+    el("div",{class:"row", style:"gap:6px;flex-wrap:wrap"},
+      OH.unmatched.length ? el("button",{class:"btn quiet", type:"button", text:"Match " + OH.unmatched.length + " register item" + (OH.unmatched.length === 1 ? "" : "s"), onclick:() => { const L = r.salesLast || {}; reviewSales((L.lines || []).map(l => ({ name: l.name, qty: l.qty, sales: l.sales })), L.from, L.to, false, "Clover"); }}) : null,
+      ohBoss() ? el("button",{class:"btn quiet", type:"button", text: OH.syncing ? "Syncing…" : "Sync now", onclick: async ev => { const b = ev.currentTarget; b.disabled = true; b.textContent = "Syncing…";
+        try { await cloverSyncNow(); toast("Sales are up to date."); } catch(e){ toast(e.message || "Couldn't reach Clover."); } render(); }}) : null)));
+}
+function orderRow(r, o){
+  const diffs = o.diffs || [];
+  return el("div",{class:"card oh-row"},
+    el("div",{class:"spread"}, el("div",null, el("b",{text: o.vendor}), el("span",{class:"mini", text: "  " + (o.ref || "") + " · " + o.lines.filter(l => n(l.cases) > 0).length + " items · " + $$(orderTotal(o))})),
+      el("span",{class:"pill " + (o.status === "received" ? (diffs.length ? "warn" : "good") : ""), text: o.status === "received" ? (diffs.length ? diffs.length + " difference" + (diffs.length === 1 ? "" : "s") : "Received in full") : "Sent " + nice(String(o.sentAt).slice(0, 10))})),
+    el("p",{class:"mini", style:"margin:4px 0 0", text: (o.status === "received" ? "Invoice approved " + nice(String(o.receivedAt).slice(0, 10)) : "Arrives " + (o.deliver ? nice(o.deliver) : "soon")) + (o.sentTo ? " · emailed to " + o.sentTo : o.method === "website" ? " · placed on their website" : o.method === "phone" ? " · placed by phone" : "") + (o.sentBy ? " by " + o.sentBy : "")}),
+    el("div",{class:"row", style:"gap:6px;margin-top:6px"}, el("button",{class:"btn quiet sm", type:"button", text:"Open", onclick:() => openSentOrder(r, o)})));
+}
+function openSentOrder(r, o){
+  const diffs = o.diffs || [];
+  openDlg(o.vendor + " order " + (o.ref || ""), [
+    el("p",{class:"lead", text: o.status === "received" ? (diffs.length ? "The invoice didn't match the order in " + diffs.length + (diffs.length === 1 ? " place." : " places.") : "Everything arrived as ordered.") : "Sent " + nice(String(o.sentAt).slice(0, 10)) + ". When this vendor's invoice is approved, the app checks it against this order."}),
+    diffs.length ? el("ul",{class:"oh-diffs"}, diffs.map(d => el("li",{class: d.kind}, el("b",{text: d.name}), " " + d.text))) : null,
+    el("div",{class:"tw"}, el("table",null, el("thead",null, el("tr",null, ...["Item","Ordered","Case price"].map(h => el("th",{text:h})))),
+      el("tbody",null, o.lines.filter(l => n(l.cases) > 0).map(l => el("tr",null, el("td",null, el("b",{text:l.name}), l.code ? el("div",{class:"mini", text:"#" + l.code}) : null), el("td",{text: l.cases + " " + l.unit + (l.cases === 1 ? "" : "s")}), el("td",{text:$$(l.price)})))))),
+    o.note ? el("p",{class:"mini", text:"Note sent: " + o.note}) : null],
+    [o.status === "sent" ? el("div",{class:"row", style:"gap:6px"},
+       el("button",{class:"btn danger", text:"Cancel order", onclick:() => { if (!confirm("Mark this order cancelled? (It doesn't tell the vendor.)")) return; o.status = "cancelled"; save(); dlg.close(); render(); }}),
+       el("button",{class:"btn quiet", text:"Mark received", onclick:() => { o.status = "received"; o.receivedAt = new Date().toISOString(); o.diffs = []; save(); dlg.close(); render(); toast("Marked received"); }})) : el("span"),
+     el("button",{class:"btn primary", text:"Done", onclick:() => dlg.close()})]);
+}
+// Review, edit and send one vendor's order.
+function openRecOrder(r, x){
+  r.orders = r.orders || [];
+  const dr = draftFor(r, x.vendor, x.orderDay);
+  const o = dr ? JSON.parse(JSON.stringify(dr)) : { id: uid("po"), ref: ohRef(), vendor: x.vendor, status:"draft", orderDay: x.orderDay, deliver: x.deliver, lines: x.lines.map(l => Object.assign({}, l, { rec: l.cases })), note:"" };
+  const s = vendorSched(r, x.vendor);
+  const body = el("div"), totalEl = el("b"), minEl = el("span",{class:"mini"});
+  const email = el("input",{class:"inp", type:"email", value: s.email, placeholder:"rep@vendor.com"});
+  const note = el("input",{class:"inp", value: o.note || "", placeholder:"Optional, e.g. Please deliver before 10 AM"}); note.oninput = () => o.note = note.value;
+  const deliver = el("input",{class:"inp", type:"date", value: o.deliver || ""}); deliver.onchange = () => o.deliver = deliver.value;
+  const paintTotal = () => { const t = orderTotal(o); totalEl.textContent = $$(t); minEl.textContent = s.min && t < s.min ? "Below the " + $$(s.min) + " minimum" : s.min ? "Minimum " + $$(s.min) + " met" : ""; };
+  const draw = () => {
+    body.replaceChildren(el("div",{class:"tw"}, el("table",{class:"oh-t"}, el("thead",null, el("tr",null, ...["Item","Why","Cases","Case price","Total"].map(h => el("th",{text:h})))),
+      el("tbody",null, o.lines.map((l, i) => {
+        const q = el("input",{class:"inp oh-q", type:"number", min:"0", step:"1", inputmode:"numeric", value: l.cases, "aria-label":"Cases of " + l.name});
+        const lt = el("td",{class:"num", text: $$(n(l.cases) * n(l.price))});
+        q.oninput = () => { l.cases = Math.max(0, Math.round(n(q.value))); lt.textContent = $$(n(l.cases) * n(l.price)); paintTotal(); };
+        const step = k => el("button",{class:"btn quiet sm oh-step", type:"button", "aria-label": (k > 0 ? "One more " : "One less ") + l.unit, text: k > 0 ? "+" : "−", onclick:() => { l.cases = Math.max(0, n(l.cases) + k); q.value = l.cases; q.oninput(); }});
+        return el("tr",{class: n(l.cases) ? "" : "zero"}, el("td",null, el("b",{text: l.name}), l.code ? el("div",{class:"mini", text:"#" + l.code}) : null),
+          el("td",{class:"mini oh-why", text: l.why || (l.auto ? "" : "Added by you") + (l.rec != null && l.rec !== l.cases ? (l.why ? " · " : "") + "suggested " + l.rec : "")}),
+          el("td",null, el("div",{class:"oh-qty"}, step(-1), q, step(1))), el("td",{class:"num", text: $$(l.price)}), lt); })))),
+      el("div",{style:"margin-top:8px"}, supPicker(r, "", v => { const su = r.supplies[v]; if (!su) return; const ex = o.lines.find(l => l.s === v); if (ex) ex.cases = n(ex.cases) + 1; else o.lines.push({ s: v, name: supName(su), code: su.code || "", cases: 1, price: n(su.price), unit: packWord(su), auto: false }); draw(); paintTotal(); },
+        { emptyLabel:"+ Add an item to this order", hint: "" })));
+  };
+  draw(); paintTotal();
+  const keep = () => { o.lines = o.lines.filter(l => n(l.cases) > 0 || l.auto); const i = r.orders.findIndex(z => z.id === o.id); if (i >= 0) r.orders[i] = o; else r.orders.push(o); save(); };
+  const markSent = (how, to) => { o.lines = o.lines.filter(l => n(l.cases) > 0); o.status = "sent"; o.method = how; o.sentAt = new Date().toISOString(); o.sentBy = (USER && USER.email || "").split("@")[0]; o.sentTo = to || ""; keep(); };
+  const sendBtn = el("button",{class:"btn primary", type:"button", text:"Approve & send", onclick: async () => {
+    const lines = o.lines.filter(l => n(l.cases) > 0); if (!lines.length) return toast("Nothing to order yet.");
+    const to = email.value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) { email.focus(); return toast("Add the rep's email, or use Copy for their website."); }
+    if (s.v && s.v.id && s.v.orderEmail !== to){ s.v.orderEmail = to; }
+    else if (!s.v.id){ r.vendors = r.vendors || []; r.vendors.push({ id: uid("v"), name: x.vendor, kind:"food", account:"", rep:"", repContact: to, order:"email", invoices:"pdf", orderEmail: to }); }
+    sendBtn.disabled = true; sendBtn.textContent = "Sending…";
+    try { await apiPost("/api/order-email", { account: ACCT.id, vendor: x.vendor, kitchen: r.name, to: [to], accountNumber: s.v.account || "", deliveryText: o.deliver ? nice(o.deliver) : "", note: o.note || "", ref: o.ref,
+        senderName: (USER && USER.email || "").split("@")[0], lines: lines.map(l => ({ qty: n(l.cases), unit: l.unit, code: l.code, name: l.name })) });
+      markSent("email", to); dlg.close(); render(); toast("Order sent to " + to + ". You're copied, and replies come to you."); }
+    catch(e){ sendBtn.disabled = false; sendBtn.textContent = "Approve & send";
+      toast(e.code === "unavailable" ? "Sending isn't on your site yet: upload netlify/functions/order-email.mjs. Use Copy for now." : (e.message || "Couldn't send. Use Copy and send it yourself.")); }
+  }});
+  openDlg(x.vendor + ": order for " + (o.deliver ? nice(o.deliver) : "next delivery"), [
+    el("p",{class:"lead", text: "Based on " + (OH.status && OH.status.linked && salesDays().length >= 7 ? "the last " + Math.min(28, salesDays().length) + " days of Clover sales" : "the plates sold on your menu") + ", what's been delivered, and what's still on the way. Change any amount; nothing is sent until you approve."}),
+    body,
+    el("div",{class:"spread oh-foot"}, el("div",null, el("span",{class:"mini", text:"Order total  "}), totalEl, el("div",null, minEl)), el("span")),
+    el("div",{class:"g3"}, fld("Send to", email), fld("Delivery", deliver), fld("Note to the rep", note))],
+    [el("div",{class:"row", style:"gap:6px;flex-wrap:wrap"},
+       el("button",{class:"btn quiet", type:"button", text:"Save draft", onclick:() => { keep(); dlg.close(); render(); toast("Draft saved"); }}),
+       el("button",{class:"btn quiet", type:"button", text:"Copy for their website", onclick: async () => { try { await navigator.clipboard.writeText(orderText(r, o)); toast("Copied. Paste it into their ordering site, then tap Mark as placed."); } catch(e){ toast("Couldn't copy here."); } }}),
+       el("button",{class:"btn quiet", type:"button", text:"Mark as placed", title:"You ordered on their website or by phone", onclick:() => { if (!o.lines.some(l => n(l.cases) > 0)) return toast("Nothing to order yet."); markSent(s.how === "phone" ? "phone" : "website"); dlg.close(); render(); toast("Marked as placed. The invoice will be checked against it."); }})),
+     sendBtn]);
+}
+// Delivery days, cutoff, minimum and where orders go, per vendor.
+function vendorSchedFields(v){
+  v.orderDays = Array.isArray(v.orderDays) ? v.orderDays.map(Number) : [];
+  const days = el("div",{class:"oh-days", role:"group", "aria-label":"Order days"}, OH_WEEK.map((d, i) => { const b = el("button",{type:"button", class:"oh-day", "aria-pressed": String(v.orderDays.includes(i)), text:d, onclick:() => { v.orderDays = v.orderDays.includes(i) ? v.orderDays.filter(x => x !== i) : v.orderDays.concat([i]).sort(); b.setAttribute("aria-pressed", String(v.orderDays.includes(i))); }}); return b; }));
+  const lead = el("select",{class:"inp"}, [0,1,2,3,4,5,6,7].map(k => el("option",{value:k, text: k === 0 ? "Same day" : k === 1 ? "Next day" : k + " days later"}))); lead.value = String(v.lead != null && v.lead !== "" ? v.lead : 1); lead.onchange = () => v.lead = n(lead.value);
+  const cut = el("input",{class:"inp", type:"time", value: v.cutoff || "14:00"}); cut.onchange = () => v.cutoff = cut.value;
+  const min = el("input",{class:"inp", type:"number", min:"0", step:"25", value: v.minOrder || "", placeholder:"0"}); min.oninput = () => v.minOrder = n(min.value);
+  const em = el("input",{class:"inp", type:"email", value: v.orderEmail || "", placeholder:"Where orders go, e.g. rep@gfs.com"}); em.oninput = () => v.orderEmail = em.value.trim();
+  return el("div",{class:"oh-sched"}, el("h3",{style:"margin:6px 0", text:"Ordering schedule"}), fld("Days you place orders", days),
+    el("div",{class:"g3"}, fld("Delivery arrives", lead), fld("Order by", cut), fld("Minimum order ($)", min)), fld("Send orders to", em, "The app emails orders here when you tap Approve & send."));
+}
+function openVendorSchedule(r, vendor){
+  r.vendors = r.vendors || [];
+  const ex = ohVendorRec(r, vendor), v = JSON.parse(JSON.stringify(ex || { id: uid("v"), name: vendor, kind:"food", account:"", rep:"", repContact:"", order:"rep", invoices:"pdf" }));
+  openDlg(vendor + ": delivery days", [el("p",{class:"lead", text:"When you order and when it arrives decides how much each order needs to cover."}), vendorSchedFields(v)],
+    [el("span"), el("button",{class:"btn primary", text:"Save", onclick:() => { const i = r.vendors.findIndex(z => z.id === v.id); if (i >= 0) r.vendors[i] = v; else r.vendors.push(v); save(); dlg.close(); render(); toast("Saved " + vendor + "'s schedule"); }})]);
+}
+// Approving an invoice checks it against the order it fills.
+function receiveAgainstOrder(r, d){
+  const vend = canonVendor(d.supplier || "", r); if (!vend) return;
+  const day = String(d.date || "").slice(0, 10) || localDay(new Date());
+  const o = (r.orders || []).filter(z => z.status === "sent" && canonVendor(z.vendor, r) === vend && String(z.sentAt).slice(0, 10) <= addDays(day, 1)).sort((a, b) => String(b.sentAt).localeCompare(String(a.sentAt)))[0];
+  if (!o) return;
+  const got = {}; (d.lines || []).forEach(l => { if (l.match && r.supplies[l.match]) { const g = got[l.match] = got[l.match] || { qty: 0, price: null, desc: l.desc }; g.qty += n(l.qty); if (n(l.price) > 0) g.price = n(l.price); } });
+  const diffs = [];
+  o.lines.filter(l => n(l.cases) > 0).forEach(l => { const g = got[l.s];
+    if (!g || !g.qty) diffs.push({ kind:"short", name: l.name, text:"ordered " + l.cases + ", none on the invoice (out or not delivered)." });
+    else if (g.qty < n(l.cases)) diffs.push({ kind:"short", name: l.name, text:"ordered " + l.cases + ", got " + g.qty + "." });
+    else if (g.qty > n(l.cases)) diffs.push({ kind:"over", name: l.name, text:"ordered " + l.cases + ", invoiced " + g.qty + "." });
+    if (g && g.price && n(l.price) && Math.abs(g.price - n(l.price)) / n(l.price) > 0.02) diffs.push({ kind:"price", name: l.name, text:"price " + $$(g.price) + " a case (was " + $$(l.price) + ")." });
+    if (g) g.seen = true; });
+  Object.entries(got).forEach(([k, g]) => { if (!g.seen) diffs.push({ kind:"extra", name: supName(r.supplies[k]), text:"on the invoice (" + g.qty + ") but not on the order." }); });
+  o.status = "received"; o.receivedAt = new Date().toISOString(); o.invoiceId = d.id; o.diffs = diffs;
+  d.orderRef = o.ref; d.orderDiffs = diffs.length;
+}
+// Settings: Clover
+function cloverCard(){
+  const box = el("div",{class:"card", style:"max-width:640px"}, el("div",{class:"spin"}));
+  (async () => { const st = await cloverStatus(true);
+    if (st.missing) return box.replaceChildren(el("p",{style:"margin:0", text:"To connect Clover, run supabase/020_clover_orders.sql in Supabase and upload the new netlify files first."}));
+    box.replaceChildren(el("div",{class:"spread"}, el("div",null, el("b",{text: st.linked ? "Clover is connected" : "Clover isn't connected"}),
+        el("p",{class:"mini", style:"margin:4px 0 0", text: st.linked ? "Merchant " + (st.merchant_hint || "") + " · sales synced through " + (st.through ? nice(String(st.through).slice(0, 10)) : "—") + " · syncs every night" + (st.last_error ? ". Last problem: " + st.last_error : "") : "Connect it and the app pulls each day's item sales every night. They drive plates sold, costs and recommended orders."})),
+      ohBoss() ? el("div",{class:"row", style:"gap:6px"}, el("button",{class:"btn " + (st.linked ? "quiet" : "primary"), type:"button", text: st.linked ? "Change" : "Connect Clover", onclick:() => openCloverConnect()}),
+        st.linked ? el("button",{class:"btn quiet", type:"button", text:"Disconnect", onclick: async () => { if (!confirm("Stop pulling sales from Clover? Sales already pulled stay.")) return; await sb.rpc("clover_link_remove", { p_account: ACCT.id }); OH.status = null; render(); }}) : null) : null)); })();
+  return box;
+}
+function openCloverConnect(){
+  const mid = el("input",{class:"inp", placeholder:"13 letters and numbers, e.g. 4QNBH1X9Z7A2M", autocomplete:"off"}), tok = el("input",{class:"inp", type:"password", placeholder:"Paste the API token", autocomplete:"off"});
+  const msg = el("div");
+  const go = el("button",{class:"btn primary", text:"Connect and pull sales", onclick: async () => {
+    const m2 = mid.value.trim(), t2 = tok.value.trim(); if (m2.length < 6) return mid.focus(); if (t2.length < 16) return tok.focus();
+    go.disabled = true; msg.replaceChildren(el("div",{class:"spin"}), el("p",{style:"text-align:center", text:"Connecting…"}));
+    try { const { data, error } = await sb.rpc("clover_link_save", { p_account: ACCT.id, p_merchant: m2, p_token: t2 }); if (error || data === false) throw error || { message:"Check the merchant ID and token." };
+      await cloverSyncNow(t => msg.replaceChildren(el("div",{class:"spin"}), el("p",{style:"text-align:center", text:t})));
+      dlg.close(); render(); toast("Clover connected. Sales will sync every night."); }
+    catch(e){ go.disabled = false; msg.replaceChildren(el("div",{class:"msg bad", text: (e && e.message) || "Couldn't connect. Check the merchant ID and token."})); }
+  }});
+  openDlg("Connect Clover", [
+    el("p",{class:"lead", text:"The app reads your item sales from Clover every night. It can't change anything in Clover."}),
+    el("ol",{class:"steps"}, el("li",null, "Sign in at ", el("b",{text:"clover.com"}), " on a computer and open ", el("b",{text:"Account & Setup"}), "."),
+      el("li",null, "Under ", el("b",{text:"Business Operations"}), ", open ", el("b",{text:"API Tokens"}), " and tap ", el("b",{text:"Create new token"}), ". Name it ", el("b",{text:"Kitchen app"}), "."),
+      el("li",null, "Turn on ", el("b",{text:"Orders: Read"}), " and ", el("b",{text:"Inventory: Read"}), ", then save and copy the token."),
+      el("li",null, "Your ", el("b",{text:"Merchant ID"}), " is in ", el("b",{text:"Account & Setup → Merchants"}), " (or in the web address after /m/).")),
+    el("div",{class:"g2"}, fld("Merchant ID", mid), fld("API token", tok, "Stored on the server only. Nobody can read it back in the app.")), msg],
+    [el("span"), go]);
+}
 function purch(m){
   const r = R(); r.orderReqs = r.orderReqs || [];
   const boss = ACCT && ["owner","manager"].includes(ACCT.role);
-  m.append(el("div",{class:"spread"}, el("div",null, el("h1",{text:"Ordering"}), el("p",{class:"lead", text:"Managers submit what they're making. It's combined into one order, by the best vendor for each item."})),
-    el("div",{class:"row"}, el("div",{class:"seg", role:"tablist"}, [["requests","Order requests"],["combined","Consolidated order"]].map(([k, t]) => el("button",{type:"button", "aria-pressed": String(PV.tab === k), text:t, onclick:() => { PV.tab = k; render(); }}))),
+  m.append(el("div",{class:"spread"}, el("div",null, el("h1",{text:"Ordering"}), el("p",{class:"lead", text: PV.tab === "auto" ? "What sold, what you need, and who to order it from. Review each vendor's order and send it from here." : "Managers submit what they're making. It's combined into one order, by the best vendor for each item."})),
+    el("div",{class:"row"}, el("div",{class:"seg", role:"tablist"}, [["auto","Recommended orders"],["requests","Order requests"],["combined","Consolidated order"]].map(([k, t]) => el("button",{type:"button", "aria-pressed": String(PV.tab === k), text:t, onclick:() => { PV.tab = k; render(); }}))),
       el("button",{class:"btn primary", type:"button", text:"+ New order request", onclick:() => editOrderReq(r, null)}))));
   if (PV.tab === "combined") return consolidated(m, r, boss);
+  if (PV.tab === "auto") return ordersHub(m, r);
   const open = r.orderReqs.filter(q => q.status !== "ordered").sort((a, b) => String(a.neededBy || "9").localeCompare(String(b.neededBy || "9")));
   const done = r.orderReqs.filter(q => q.status === "ordered").sort((a, b) => String(b.orderedAt || "").localeCompare(String(a.orderedAt || ""))).slice(0, 10);
   if (!r.orderReqs.length){ m.append(el("div",{class:"card empty", text:"No order requests yet. Start one with + New order request: pick the recipes you're making and how many."})); return; }
@@ -7547,6 +8441,7 @@ function openVendor(id){
     fld("Rep's email or phone", inp("repContact")),
     fld("Invoice emails come from", inp("emailFrom","an address or domain, e.g. invoices@atlanticfoods.com or @tpcfood.com"), "Used to file emailed invoices under this supplier. Separate several with commas."),
     el("div",{class:"g2"}, fld("How you order", sel("order", ORDER_HOW)), fld("How invoices come", sel("invoices", INVOICE_HOW))),
+    vendorSchedFields(v),
     el("p",{class:"mini", text:"Use the same name on your supplies and invoices so everything links up."})
   ], [ id ? el("button",{class:"btn danger", text:"Remove", onclick:() => { if (confirm("Remove " + v.name + "? Supplies and invoices stay.")){ r.vendors = r.vendors.filter(x => x.id !== id); save(); dlg.close(); } }}) : el("span"),
        el("button",{class:"btn primary", text:"Save", onclick:() => {
@@ -7583,6 +8478,7 @@ function brand(m){
   m.append(el("div",{class:"card", style:"max-width:640px"},
       el("div",{class:"g2"}, el("div",{class:"field"}, el("label",{text:"App name"}), name), el("div",{class:"field"}, el("label",{text:"Under the name"}), tag)),
       el("div",{class:"field"}, el("span",{class:"q", text:"Logo"}), el("div",{class:"row"}, el("label",{class:"btn quiet"}, "Upload logo", file), b.logo ? el("button",{class:"btn quiet", text:"Remove", onclick:() => { b.logo = ""; save(); render(); }}) : null))));
+  m.append(el("h2",{text:"Sales from Clover"}), cloverCard());
   m.append(el("h2",{text:"Backup"}));
   m.append(el("div",{class:"card", style:"display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between"},
     el("div",{style:"flex:1 1 300px"}, el("b",{text:"Keep a copy of your kitchens."}), " Downloads one file with every kitchen you belong to: supplies, recipes, cards, photos, invoices, sales and matches. Use it to move to a new database or as a safety copy."),
@@ -7618,6 +8514,7 @@ async function drawTeam(box){
   const { data, error } = await sb.rpc("team", { p_account: ACCT.id });
   if (error){ box.replaceChildren(el("p",{style:"margin:0", text:"Couldn't load the team: " + plainErr(error)})); return; }
   const canInvite = ACCT.role === "owner" || ACCT.role === "manager", isOwner = ACCT.role === "owner";
+  const coPeopleSet = await coPeople();
   const rows = (data || []).map(t => {
     const actions = el("div",{class:"row"});
     if (t.kind === "invite" && canInvite) actions.append(el("button",{class:"btn quiet", text:"Email invite", title:"Send (or send again) the invite email", onclick: async ev => { const bt = ev.currentTarget; bt.disabled = true; toast(await emailInvite(t.email)); bt.disabled = false; }}));
@@ -7633,6 +8530,7 @@ async function drawTeam(box){
       cb.onchange = () => { ST.perms = ST.perms || {}; ST.perms[t.user_id] = Object.assign({}, ST.perms[t.user_id], { schedule: cb.checked }); save(); toast(cb.checked ? t.email + " can now edit the schedule" : t.email + " can no longer edit the schedule"); };
       actions.append(el("label",{class:"row", style:"gap:6px;font-weight:600"}, cb, "Can edit the schedule"));
     }
+    { const co = coTeamToggle(t, coPeopleSet); if (co) actions.append(co); }
     return el("tr",{style:"cursor:default"}, el("td",null, el("b",{text:t.email || "(no email)"}), t.is_me ? el("span",{class:"mini", text:"  you"}) : null),
       el("td",null, t.kind === "invite" ? el("span",{class:"pill warn", text:"Invited, not joined yet"}) : el("span",{class:"pill", text:ROLE_LABEL[t.role]})), el("td",null, actions));
   });
@@ -8257,6 +9155,7 @@ function approve(d){
   d.combined = combined; d.older = older; d.held = held; d.twins = twins; d.switched = switched; d.switchSkipped = skipped;
   const linked = linkUnpriced(r, newIds);
   d.status = "approved";
+  try { receiveAgainstOrder(r, d); } catch(e){ console.error("order check", e); }
   const changed = Object.values(r.items).map(it => ({ it, a: stats(it, r, before).plate, b: stats(it).plate })).filter(x => Math.abs(x.b - x.a) >= 0.005);
   save();
   const switchNote = switched.length || skipped.length ? el("div",{class:"msg " + (skipped.length ? "warn" : "good")},
