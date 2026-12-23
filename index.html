@@ -1837,51 +1837,10 @@ body.owner-simple .app{grid-template-columns:1fr!important}
 body.owner-simple main{padding-bottom:24px!important}
 @media (max-width:700px){.ow-btns{grid-template-columns:repeat(2,minmax(0,1fr))}.ow-btn{min-height:104px}.ow-bills{grid-template-columns:1fr}.ow-row{padding:12px 14px}.ow-rl{font-size:17px}.ow-ra{font-size:21px}}
 
-.co{display:grid;gap:14px;max-width:680px}
-.co-tabs{display:flex;gap:8px;margin:0 0 14px;max-width:680px}
-.co-tab{flex:1;min-height:54px;border-radius:14px;border:2px solid var(--line,#ddd);background:var(--card,#fff);font:inherit;font-weight:700;font-size:17px;color:inherit;cursor:pointer}
-.co-tab.on{border-color:var(--accent,#0f766e);background:var(--accent,#0f766e);color:#fff}
-.co-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.co-day{width:auto;min-height:48px;font-size:17px;font-weight:700}
-.co-step h2{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:20px}
-.co-n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent,#0f766e);color:#fff;font-size:16px;flex:none}
-.co-hint{margin:0 0 10px}
-.co-grid{display:grid;gap:8px}
-.co-row{display:grid;grid-template-columns:7.5em 1fr 6.5em;gap:10px;align-items:center}
-.co-row1{grid-template-columns:9em 1fr;margin-top:8px}
-.co-den{font-weight:700;font-size:17px}
-.co-cnt,.co-in{font-size:20px!important;min-height:52px;text-align:right}
-.co-lt{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted,#667)}
-.co-sum{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding-top:10px;border-top:2px solid var(--line,#e6e3da);font-size:18px}
-.co-sum b{font-size:24px;font-variant-numeric:tabular-nums}
-.co-result{text-align:center}
-.co-verdict{font-size:22px;font-weight:800;padding:14px;border-radius:12px;background:var(--field,#f4f3ee);margin:0 0 6px}
-.co-verdict.good{background:#e3f3e8;color:#17663a}.co-verdict.bad{background:#fbe4e2;color:#a3261b}.co-verdict.warn{background:#fdf1d8;color:#8a5a00}
-.co-go{width:100%;min-height:64px;font-size:20px}
-.co-done{text-align:center;padding:26px 18px}
-.co-done h2{margin:6px 0 14px}
-.co-check{font-size:52px}
-.co-big{font-size:19px;margin:6px 0}
-.co-big b{font-size:24px}
 .co-home{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:14px 18px;margin:0 0 14px;border-radius:16px;border:2px solid var(--accent,#0f766e);background:var(--card,#fff);color:inherit;font:inherit;text-align:left;cursor:pointer}
 .co-home b{display:block;font-size:20px}
 .co-home-i{font-size:34px}
-.co-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.co-kpi{display:grid;gap:4px;padding:12px}
-.co-kpi b{font-size:20px;font-variant-numeric:tabular-nums}
-.co-kpi.good b{color:#17663a}.co-kpi.bad b{color:#a3261b}.co-kpi.warn b{color:#8a5a00}
-.co-hlist{display:grid;gap:8px}
-.co-hrow{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:10px;align-items:center;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line,#e6e3da);background:var(--card,#fff);color:inherit;font:inherit;text-align:left;cursor:pointer}
-.co-hd,.co-hm{display:grid;gap:2px}
-.co-hm b{font-variant-numeric:tabular-nums}
-.co-cl{grid-column:1/-1}
-.co-pill.good{background:#e3f3e8;color:#17663a}.co-pill.bad{background:#fbe4e2;color:#a3261b}.co-pill.warn{background:#fdf1d8;color:#8a5a00}
-.co-dlist{display:grid;gap:2px;margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--field,#f6f5f0)}
-.co-dl{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
-.co-dl b{font-variant-numeric:tabular-nums}
-.co-note{font-style:italic}
 .ow-wide{grid-column:1/-1}
-@media (max-width:700px){.co-kpis{grid-template-columns:1fr}.co-hrow{grid-template-columns:1fr 1fr;}.co-row{grid-template-columns:5.5em 1fr 5.5em}.co-row1{grid-template-columns:8em 1fr}}
 </style>
 </head>
 <body>
@@ -2196,7 +2155,7 @@ async function openAccount(id){
   try { localStorage.setItem(LAST_ACCT, id); } catch(e){}
   ST = null; await reloadState();
   if (!ST) return;
-  COV.mine = null; COV.list = null; COV.done = null; COV.day = null;
+  CASHV.closeouts = null; CASHV.loadedFor = null;
   await Promise.all([closeCheck(), ownerPrivLoad()]);
   $("gate").hidden = true; $("app").hidden = false; render();
   setTimeout(() => readEmailedInvoices(false), 1500);
@@ -2390,7 +2349,7 @@ function dutyChecksCached(from, to){
   if (hit && Date.now() - hit.at < 60000) return hit.p;
   const p = sb.rpc("duty_checks_list", { p_account: ACCT.id, p_from: from, p_to: to }); DCL.set(k, { at: Date.now(), p }); return p;
 }
-const APP_VERSION = "Dec 23, 2026 \u00b7 Close out + owner-only money";
+const APP_VERSION = "Dec 23, 2026 \u00b7 Cash back + owner-only money";
 
 /* ================= Install the app on a phone (home-screen icon, opens full screen) ================= */
 let INSTALL_EVT = null;
@@ -2467,7 +2426,7 @@ const isPhone = () => window.matchMedia("(max-width: 700px)").matches;
 const isNarrow = () => window.matchMedia("(max-width: 900px)").matches;
 // Redraw when crossing the phone/desktop line (rotation, resizing a window).
 ["(max-width: 700px)", "(max-width: 900px)"].forEach(q => { const mq = window.matchMedia(q); const fn = () => { if (typeof ST !== "undefined" && ST) render(); }; mq.addEventListener ? mq.addEventListener("change", fn) : mq.addListener(fn); });
-const PAGES = [["home","Home"],["owner","Owner view"],["closeout","Close out"],["coach","Profit coach"],["menu","Menu & costs"],["book","Recipes"],["lab","Test kitchen"],["purch","Ordering"],["sched","Schedule"],["events","Events"],["supplies","Supplies"],["inbox","Invoices & orders"],["suppliers","Suppliers"],["brand","Settings & team"]];
+const PAGES = [["home","Home"],["owner","Owner view"],["coach","Profit coach"],["menu","Menu & costs"],["book","Recipes"],["lab","Test kitchen"],["purch","Ordering"],["sched","Schedule"],["events","Events"],["cash","Close out"],["supplies","Supplies"],["inbox","Invoices & orders"],["suppliers","Suppliers"],["brand","Settings & team"]];
 const NAV_ICONS = {
   home:'<path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   coach:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
@@ -2488,7 +2447,7 @@ Object.assign(NAV_ICONS, {
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
   tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
   sales:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-  closeout:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',
+  cash:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
   owner:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .9 3 2.1-1.3 1.9-3 1.9c-1.4 0-2.6-.6-3.1-1.6M12 6.5v11"/>'
 });
 const navIcon = id => { const sp = document.createElement("span"); sp.className = "ic"; sp.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NAV_ICONS[id] + '</svg>'; return sp; };
@@ -2496,12 +2455,12 @@ function renderNav(){
   const nav = $("nav"); nav.replaceChildren();
   const newDocs = R().inbox.filter(d => d.status === "new").length, bad = visibleInsights().filter(i => i.sev === "bad").length;
   const locked = pinLocked(), gated = gateLocked();
-  (gated ? [] : locked ? PAGES.filter(([id]) => id === "home" || STAFF_PAGES.includes(id) || (id === "closeout" && canClose())) : PAGES.filter(([id]) => (!["owner","coach"].includes(id) || isOwnerNow()) && (id !== "closeout" || canClose()))).forEach(([id, label]) => nav.append(el("button",{"aria-current": ST.page === id ? "page" : null, onclick:() => go(id)}, navIcon(id), el("span",{class:"lbl", text:label}),
+  (gated ? [] : locked ? PAGES.filter(([id]) => id === "home" || STAFF_PAGES.includes(id) || (id === "cash" && canClose())) : PAGES.filter(([id]) => (!["owner","coach"].includes(id) || isOwnerNow()) && (id !== "cash" || canClose() || isOwnerNow()))).forEach(([id, label]) => nav.append(el("button",{"aria-current": ST.page === id ? "page" : null, onclick:() => go(id)}, navIcon(id), el("span",{class:"lbl", text:label}),
     id === "inbox" && newDocs ? el("span",{class:"badge", text:newDocs}) : null, id === "coach" && bad ? el("span",{class:"badge", text:bad}) : null)));
   // Phone tab bar: the five pages used most, plus More.
   const tbar = $("tabbar");
   if (tbar){
-    const MAIN = locked ? [["home","Home"],["book","Recipes"],canClose() ? ["closeout","Close out"] : ["lab","Test"],["sched","Schedule"],["events","Events"]] : ACCT && ACCT.role === "member" ? [["book","Recipes"],["home","Home"],["menu","Menu"],canClose() ? ["closeout","Close out"] : ["supplies","Supplies"],["inbox","Invoices"]] : isOwnerNow() ? [["home","Home"],["owner","Owner"],["menu","Menu"],["inbox","Invoices"]] : [["home","Home"],canClose() ? ["closeout","Close out"] : ["purch","Ordering"],["menu","Menu"],["inbox","Invoices"]];
+    const MAIN = locked ? [["home","Home"],["book","Recipes"],canClose() ? ["cash","Close out"] : ["lab","Test"],["sched","Schedule"],["events","Events"]] : ACCT && ACCT.role === "member" ? [["book","Recipes"],["home","Home"],["menu","Menu"],canClose() ? ["cash","Close out"] : ["supplies","Supplies"],["inbox","Invoices"]] : isOwnerNow() ? [["home","Home"],["owner","Owner"],["menu","Menu"],["inbox","Invoices"]] : [["home","Home"],canClose() ? ["cash","Close out"] : ["purch","Ordering"],["menu","Menu"],["inbox","Invoices"]];
     const moreIc = document.createElement("span"); moreIc.className = "ic"; moreIc.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
     const onMore = !MAIN.some(([id]) => id === ST.page);
     if (gated){ tbar.replaceChildren(); }
@@ -2613,7 +2572,7 @@ function owner(m){
   box.append(el("h1",{class:"ow-h", text:"How are we doing?"}),
     el("div",{class:"ow-btns"}, big("yesterday", "\ud83d\udcc5", "Yesterday"), big("week", "\ud83d\udcca", "Last 7 days"), big("month", "\ud83d\uddd3\ufe0f", "This month"),
       el("button",{class:"ow-btn ow-set" + (ownerNumbers(r, "yesterday").setUp ? "" : " need"), type:"button", onclick:() => openOwnerSetup(r)}, el("span",{class:"ow-ic", "aria-hidden":"true", text:"\ud83d\udcb5"}), el("span",{class:"ow-l", text:"Monthly bills"}), el("span",{class:"ow-s", text: monthlyBills(ownerCosts(r)) ? m0(monthlyBills(ownerCosts(r))) + " a month" : "Set them up"}))),
-      el("button",{class:"ow-btn ow-wide", type:"button", onclick:() => { COV.tab = "history"; go("closeout"); }}, el("span",{class:"ow-ic", "aria-hidden":"true", text:"\ud83d\udcb0"}), el("span",{class:"ow-l", text:"Close outs"}), el("span",{class:"ow-s", text:"Drawer counts and over/short"})));
+      el("button",{class:"ow-btn ow-wide", type:"button", onclick:() => go("cash")}, el("span",{class:"ow-ic", "aria-hidden":"true", text:"\ud83d\udcb0"}), el("span",{class:"ow-l", text:"Cash & close out"}), el("span",{class:"ow-s", text:"Drawer, servers, over/short"})));
   const out = el("div",{class:"ow-out"}, el("div",{class:"spin"}));
   box.append(out);
   (async () => {
@@ -2711,9 +2670,9 @@ function openOwnerSetup(r){
     fld("Clover and card fees (% of sales)", money(c.cardPct, v => c.cardPct = v, "3"), "Usually 2.5 to 3.5%.")],
     [el("span"), el("button",{class:"btn primary", text:"Save", onclick:() => { c.extra = c.extra.filter(x => (x.name || "").trim() || n(x.amt)); ownerCostsSave(r, c); dlg.close(); render(); toast("Saved. The owner view now counts these."); }})]);
 }
-/* ================= Close out (end of night) + owner-only money ================= */
-// Owners see the money pages (Owner view, Profit coach, close-out history). Anyone else can be given
-// just the close out, per person, in Settings > Team. The server enforces both (021_close_out.sql).
+/* ================= Owner-only money + per-person close out ================= */
+// Owners see the money pages (Owner view, Profit coach, server report). Anyone else can be given
+// just the close out (Cash page), per person, in Settings > Team. The server enforces both (021_close_out.sql).
 const isOwnerNow = () => !!(ACCT && ACCT.role === "owner" && !pinLocked() && !gateLocked());
 const CLOSE = { acct: null, ok: false, missing: false };
 const canClose = () => !!(ACCT && CLOSE.acct === ACCT.id && CLOSE.ok);
@@ -2748,191 +2707,6 @@ async function ownerPrivSave(){
 }
 function ownerCostsSave(r, c){ if (OWNP.loaded && OWNP.acct === ACCT.id){ OWNP.data[r.id] = c; ownerPrivSave(); } else { r.ownerCosts = c; save(); } }
 
-const coMoney = v => (n(v) < 0 ? "\u2212$" : "$") + Math.abs(n(v)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const CO_BILLS = [[100, "$100s"], [50, "$50s"], [20, "$20s"], [10, "$10s"], [5, "$5s"], [1, "$1s"]];
-// Before 5 AM it's still last night.
-const coTonight = () => { const d = new Date(); if (d.getHours() < 5) d.setDate(d.getDate() - 1); return localDay(d); };
-const coDraftKey = (day) => "co-draft-" + (ACCT && ACCT.id) + "-" + day;
-const COV = { tab: "close", day: null, mine: null, list: null, listAt: 0, people: null, done: null };
-function coMath(d){
-  const drawer = CO_BILLS.reduce((t, [v]) => t + v * Math.max(0, Math.floor(n(d.counts && d.counts[v]))), 0) + n(d.coins);
-  const deposit = drawer - n(d.bank);
-  const expected = n(d.cashSales) - n(d.paidOut) - n(d.tipsCash);
-  const off = Math.round((deposit - expected) * 100) / 100;
-  return { drawer: Math.round(drawer * 100) / 100, deposit: Math.round(deposit * 100) / 100, expected: Math.round(expected * 100) / 100, off };
-}
-const coVerdict = off => Math.abs(off) < 1 ? ["good", "Drawer is right on"] : off < 0 ? ["bad", "Drawer is " + coMoney(-off) + " short"] : ["warn", "Drawer is " + coMoney(off) + " over"];
-
-function closeoutPage(m){
-  const r = R();
-  if (!canClose() && !isOwnerNow()) return m.append(el("div",{class:"card empty", text:"Close out is turned on per person by the owner."}));
-  if (CLOSE.missing) return m.append(el("div",{class:"card empty"}, el("p",{text:"Close out needs a one-time database update."}), el("p",{class:"mini", text:"Run supabase/021_close_out.sql in Supabase (SQL Editor \u2192 New query \u2192 paste \u2192 Run)."})));
-  const owner = isOwnerNow();
-  m.append(el("h1",{text:"Close out"}));
-  if (owner){
-    const tab = (k, label) => el("button",{class:"co-tab" + (COV.tab === k ? " on" : ""), type:"button", "aria-pressed": String(COV.tab === k), onclick:() => { COV.tab = k; render(); }}, label);
-    m.append(el("div",{class:"co-tabs"}, tab("close", "Close out tonight"), tab("history", "History")));
-    if (COV.tab === "history") return coHistory(m, r);
-  }
-  coForm(m, r);
-}
-
-function coForm(m, r){
-  const box = el("div",{class:"co"}); m.append(box);
-  const day = COV.day || coTonight();
-  // Just finished: show the result, big.
-  if (COV.done && COV.done.day === day){
-    const x = COV.done, [cls, say] = coVerdict(x.math.off);
-    box.append(el("div",{class:"card co-done"},
-      el("div",{class:"co-check", "aria-hidden":"true", text:"\u2705"}),
-      el("h2",{text:"Closed out for " + nice(day)}),
-      el("p",{class:"co-big"}, "Put ", el("b",{text: coMoney(x.math.deposit)}), " in the deposit bag."),
-      el("p",{class:"co-big"}, "Leave ", el("b",{text: coMoney(x.data.bank)}), " in the drawer for tomorrow."),
-      el("p",{class:"co-verdict " + cls, text: say}),
-      el("button",{class:"btn quiet", type:"button", text:"Fix something", onclick:() => { COV.done = null; render(); }})));
-    return;
-  }
-  box.append(el("div",{class:"spin"}));
-  (async () => {
-    if (!COV.mine){ try { const { data } = await sb.rpc("close_out_mine", { p_account: ACCT.id }); COV.mine = data || []; } catch(e){ COV.mine = []; } }
-    if (!document.body.contains(box)) return;
-    coFormDraw(box, r, day);
-  })();
-}
-
-function coFormDraw(box, r, day){
-  const saved = (COV.mine || []).find(x => String(x.day).slice(0, 10) === day);
-  let d = null;
-  try { d = JSON.parse(localStorage.getItem(coDraftKey(day)) || "null"); } catch(e){}
-  if (!d) d = saved ? JSON.parse(JSON.stringify(saved.data)) : {};
-  d.counts = d.counts || {};
-  if (d.bank == null || d.bank === "") d.bank = r.closeBank != null ? r.closeBank : "";
-  if (!d.name){ try { d.name = localStorage.getItem("co-name-" + ACCT.id) || ""; } catch(e){} }
-  const keep = () => { try { localStorage.setItem(coDraftKey(day), JSON.stringify(d)); } catch(e){} };
-
-  const today = coTonight(), yday = addDays(today, -1);
-  const daySel = el("select",{class:"inp co-day", "aria-label":"Which night"},
-    el("option",{value: today, text:"Tonight, " + nice(today)}), el("option",{value: yday, text:"Last night, " + nice(yday)}));
-  daySel.value = day === yday ? yday : today;
-  daySel.onchange = () => { COV.day = daySel.value; render(); };
-
-  const money = (val, on, ph) => { const i = el("input",{class:"inp co-in", type:"number", min:"0", step:"0.01", inputmode:"decimal", placeholder: ph || "0.00", value: val === 0 || val ? val : ""}); i.oninput = () => { on(i.value === "" ? "" : n(i.value)); keep(); paint(); }; return i; };
-  const lineTot = {};
-  const countRows = CO_BILLS.map(([v, label]) => {
-    const i = el("input",{class:"inp co-cnt", type:"number", min:"0", step:"1", inputmode:"numeric", placeholder:"0", value: d.counts[v] || "", "aria-label":"How many " + label});
-    i.oninput = () => { const k = Math.max(0, Math.floor(n(i.value))); if (k) d.counts[v] = k; else delete d.counts[v]; keep(); paint(); };
-    lineTot[v] = el("span",{class:"co-lt"});
-    return el("label",{class:"co-row"}, el("span",{class:"co-den", text: label}), i, lineTot[v]);
-  });
-  const coins = money(d.coins, v => d.coins = v);
-  const drawerEl = el("b"), depositEl = el("b"), verdictEl = el("div",{class:"co-verdict"}), expectEl = el("span",{class:"mini"});
-  const paint = () => {
-    const x = coMath(d);
-    CO_BILLS.forEach(([v]) => lineTot[v].textContent = d.counts[v] ? coMoney(v * d.counts[v]) : "");
-    drawerEl.textContent = coMoney(x.drawer);
-    depositEl.textContent = coMoney(x.deposit);
-    const ready = d.cashSales !== "" && d.cashSales != null && (d.bank !== "" && d.bank != null) && x.drawer > 0;
-    if (!ready){ verdictEl.className = "co-verdict"; verdictEl.textContent = "Fill in the count, the bank and Clover's cash sales to check the drawer."; expectEl.textContent = ""; return; }
-    const [cls, say] = coVerdict(x.off); verdictEl.className = "co-verdict " + cls; verdictEl.textContent = say;
-    expectEl.textContent = "Clover says the deposit should be " + coMoney(x.expected) + ".";
-  };
-  const nameIn = el("input",{class:"inp", type:"text", autocomplete:"name", placeholder:"Your name", value: d.name || ""}); nameIn.oninput = () => { d.name = nameIn.value; keep(); };
-  const notes = el("textarea",{class:"inp", rows:"2", placeholder:"Anything the owner should know (comps, walkouts, register problems)"}); notes.value = d.notes || ""; notes.oninput = () => { d.notes = notes.value; keep(); };
-  const msg = el("div");
-  const finish = el("button",{class:"btn primary co-go", type:"button", text: saved ? "Save changes" : "Finish close out"});
-  finish.onclick = async () => {
-    const x = coMath(d);
-    if (!(d.name || "").trim()) return msg.replaceChildren(el("div",{class:"msg bad", text:"Type your name first."}));
-    if (!x.drawer) return msg.replaceChildren(el("div",{class:"msg bad", text:"Count the drawer first."}));
-    if (d.bank === "" || d.bank == null) return msg.replaceChildren(el("div",{class:"msg bad", text:"Fill in the starting cash (the bank)."}));
-    if (d.cashSales === "" || d.cashSales == null) return msg.replaceChildren(el("div",{class:"msg bad", text:"Fill in Clover's cash sales."}));
-    finish.disabled = true; msg.replaceChildren();
-    const data = { v: 1, name: d.name.trim().slice(0, 60), bank: n(d.bank), counts: d.counts, coins: n(d.coins), cashSales: n(d.cashSales), cardSales: n(d.cardSales), cardTips: n(d.cardTips),
-      tipsCash: n(d.tipsCash), paidOut: n(d.paidOut), paidOutNote: (d.paidOutNote || "").slice(0, 200), notes: (d.notes || "").slice(0, 1000),
-      drawer: x.drawer, deposit: x.deposit, expected: x.expected, off: x.off };
-    const { error } = await sb.rpc("close_out_save", { p_account: ACCT.id, p_day: day, p_data: data });
-    finish.disabled = false;
-    if (error) return msg.replaceChildren(el("div",{class:"msg bad", text: plainErr(error)}));
-    try { localStorage.removeItem(coDraftKey(day)); localStorage.setItem("co-name-" + ACCT.id, data.name); } catch(e){}
-    COV.mine = null; COV.list = null; COV.done = { day, data, math: x };
-    window.scrollTo(0, 0); render();
-  };
-
-  const step = (num, title, hint, ...kids) => el("section",{class:"card co-step"}, el("h2",null, el("span",{class:"co-n", text: num}), title), hint ? el("p",{class:"mini co-hint", text: hint}) : null, ...kids);
-  box.replaceChildren(
-    el("div",{class:"co-top"}, daySel, saved ? el("span",{class:"pill", text:"Already sent at " + new Date(saved.updated_at || saved.submitted_at).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }) + ". You can fix it."}) : null),
-    step("1", "Count the drawer", "How many of each bill. Coins: type the dollar amount.",
-      el("div",{class:"co-grid"}, countRows, el("label",{class:"co-row"}, el("span",{class:"co-den", text:"Coins"}), coins, el("span",{class:"co-lt"}))),
-      el("div",{class:"co-sum"}, el("span",{text:"Drawer total"}), drawerEl)),
-    step("2", "Starting cash", "The bank: what was in the drawer when you opened. It stays in the drawer.",
-      el("label",{class:"co-row co-row1"}, el("span",{class:"co-den", text:"Bank"}), money(d.bank, v => d.bank = v, "e.g. 200")),
-      el("div",{class:"co-sum"}, el("span",{text:"Cash to deposit"}), depositEl)),
-    step("3", "From the Clover report", "On Clover: Reports \u2192 Sales, for today. Copy these numbers.",
-      el("label",{class:"co-row co-row1"}, el("span",{class:"co-den", text:"Cash sales"}), money(d.cashSales, v => d.cashSales = v)),
-      el("label",{class:"co-row co-row1"}, el("span",{class:"co-den", text:"Card sales"}), money(d.cardSales, v => d.cardSales = v)),
-      el("label",{class:"co-row co-row1"}, el("span",{class:"co-den", text:"Card tips"}), money(d.cardTips, v => d.cardTips = v))),
-    step("4", "Cash that left the drawer", "Leave blank if none.",
-      el("label",{class:"co-row co-row1"}, el("span",{class:"co-den", text:"Tips paid in cash"}), money(d.tipsCash, v => d.tipsCash = v)),
-      el("label",{class:"co-row co-row1"}, el("span",{class:"co-den", text:"Paid outs"}), money(d.paidOut, v => d.paidOut = v)),
-      (() => { const t = el("input",{class:"inp", type:"text", placeholder:"What were the paid outs for?", value: d.paidOutNote || ""}); t.oninput = () => { d.paidOutNote = t.value; keep(); }; return t; })()),
-    el("section",{class:"card co-result"}, verdictEl, expectEl),
-    el("section",{class:"card co-step"}, fld("Who's closing?", nameIn), fld("Notes", notes)),
-    msg, finish);
-  paint();
-}
-
-/* ---------- Owner: history ---------- */
-function coHistory(m, r){
-  const box = el("div",{class:"co"}, el("div",{class:"spin"})); m.append(box);
-  (async () => {
-    if (!COV.list || Date.now() - COV.listAt > 60000){
-      const { data, error } = await sb.rpc("close_outs_list", { p_account: ACCT.id, p_from: addDays(localDay(new Date()), -60), p_to: addDays(localDay(new Date()), 1) });
-      if (error){ box.replaceChildren(el("div",{class:"card empty", text:"Couldn't load close outs: " + plainErr(error)})); return; }
-      COV.list = data || []; COV.listAt = Date.now();
-    }
-    try { const st = await cloverStatus(); if (st && st.linked) await loadSales(70); } catch(e){}
-    if (!document.body.contains(box)) return;
-    const list = COV.list, last7 = list.filter(x => String(x.day).slice(0, 10) >= addDays(localDay(new Date()), -7));
-    const sum = k => last7.reduce((t, x) => t + n(x.data && x.data[k]), 0);
-    const offSum = Math.round(sum("off") * 100) / 100, [ocls] = coVerdict(offSum);
-    const bankIn = el("input",{class:"inp co-in", type:"number", min:"0", step:"1", inputmode:"decimal", placeholder:"e.g. 200", value: r.closeBank != null ? r.closeBank : ""});
-    bankIn.onchange = () => { if (bankIn.value === "") delete r.closeBank; else r.closeBank = n(bankIn.value); save(); toast("Saved. Close outs will start with this bank."); };
-    const rows = list.map(x => {
-      const d = x.data || {}, day = String(x.day).slice(0, 10), [cls, say] = coVerdict(n(d.off)), cl = OH.sales && OH.sales[day];
-      return el("button",{class:"co-hrow", type:"button", onclick:() => coDetail(x)},
-        el("span",{class:"co-hd"}, el("b",{text: nice(day)}), el("span",{class:"mini", text: (d.name || x.submitted_email || "") + (x.edits ? " \u00b7 edited" : "")})),
-        el("span",{class:"co-hm"}, el("b",{text: coMoney(d.deposit)}), el("span",{class:"mini", text:"cash deposit"})),
-        el("span",{class:"co-hm"}, el("b",{text: coMoney(n(d.cardSales))}), el("span",{class:"mini", text:"cards"})),
-        el("span",{class:"pill co-pill " + cls, text: Math.abs(n(d.off)) < 1 ? "Right on" : (n(d.off) < 0 ? coMoney(-n(d.off)) + " short" : coMoney(n(d.off)) + " over")}),
-        cl ? el("span",{class:"mini co-cl", text:"Clover synced " + coMoney(cl.total)}) : null);
-    });
-    box.replaceChildren(
-      el("div",{class:"co-kpis"},
-        el("div",{class:"card co-kpi"}, el("span",{class:"mini", text:"Cash deposits, last 7 days"}), el("b",{text: coMoney(sum("deposit"))})),
-        el("div",{class:"card co-kpi"}, el("span",{class:"mini", text:"Card sales, last 7 days"}), el("b",{text: coMoney(sum("cardSales"))})),
-        el("div",{class:"card co-kpi " + (last7.length ? ocls : "")}, el("span",{class:"mini", text:"Over / short, last 7 days"}), el("b",{text: Math.abs(offSum) < 1 ? "Even" : (offSum < 0 ? coMoney(-offSum) + " short" : coMoney(offSum) + " over")}))),
-      list.length ? el("div",{class:"co-hlist"}, rows) : el("div",{class:"card empty", text:"No close outs yet. They show up here as soon as someone finishes one."}),
-      el("section",{class:"card co-step"}, el("h2",{text:"Settings"}),
-        fld("Starting cash in the drawer (the bank)", bankIn, "Fills in for whoever closes. They can change it."),
-        el("p",{class:"mini", text:"Who can do close out: Settings & team \u2192 Team \u2192 tick \u201cCan do close out\u201d next to the person. It gives them the close out only, nothing else."}),
-        el("button",{class:"btn quiet", type:"button", text:"Open the team list", onclick:() => go("brand")})));
-  })();
-}
-function coDetail(x){
-  const d = x.data || {}, day = String(x.day).slice(0, 10), [cls, say] = coVerdict(n(d.off));
-  const line = (a, b) => el("div",{class:"co-dl"}, el("span",{text:a}), el("b",{text:b}));
-  const counts = CO_BILLS.filter(([v]) => d.counts && d.counts[v]).map(([v, label]) => line(label + " \u00d7 " + d.counts[v], coMoney(v * d.counts[v])));
-  openDlg("Close out \u00b7 " + nice(day), [
-    el("p",{class:"co-verdict " + cls, text: say}),
-    el("p",{class:"mini", text:"By " + (d.name || "?") + (x.submitted_email ? " (" + x.submitted_email + ")" : "") + " at " + new Date(x.updated_at || x.submitted_at).toLocaleString([], { month:"short", day:"numeric", hour:"numeric", minute:"2-digit" }) + (x.edits ? ", edited " + x.edits + "\u00d7" : "") + "."}),
-    el("div",{class:"co-dlist"}, counts, n(d.coins) ? line("Coins", coMoney(d.coins)) : null, line("Drawer total", coMoney(d.drawer)), line("Bank left in drawer", "\u2212" + coMoney(d.bank)), line("Cash deposit", coMoney(d.deposit))),
-    el("div",{class:"co-dlist"}, line("Clover cash sales", coMoney(d.cashSales)), n(d.tipsCash) ? line("Tips paid in cash", "\u2212" + coMoney(d.tipsCash)) : null, n(d.paidOut) ? line("Paid outs" + (d.paidOutNote ? " (" + d.paidOutNote + ")" : ""), "\u2212" + coMoney(d.paidOut)) : null, line("Deposit should be", coMoney(d.expected))),
-    el("div",{class:"co-dlist"}, line("Card sales", coMoney(d.cardSales)), line("Card tips", coMoney(d.cardTips)), OH.sales && OH.sales[day] ? line("Clover synced sales (items)", coMoney(OH.sales[day].total)) : null),
-    d.notes ? el("p",{class:"co-note", text:"\u201c" + d.notes + "\u201d"}) : null],
-    [el("button",{class:"btn danger", type:"button", text:"Delete", onclick: async () => { if (!confirm("Delete the close out for " + nice(day) + "?")) return; const { error } = await sb.rpc("close_out_delete", { p_account: ACCT.id, p_id: x.id }); if (error) return toast(plainErr(error)); COV.list = null; dlg.close(); }}),
-     el("button",{class:"btn primary", type:"button", text:"Done", onclick:() => dlg.close()})]);
-}
-
 /* ---------- Team: per-person "Can do close out" ---------- */
 async function coPeople(){
   if (!ACCT || ACCT.role !== "owner") return null;
@@ -2954,9 +2728,332 @@ function coTeamToggle(t, people){
 // Home: a big button for whoever can close.
 function coHomeCard(){
   if (!canClose()) return null;
-  return el("button",{class:"co-home", type:"button", onclick:() => go("closeout")},
+  return el("button",{class:"co-home", type:"button", onclick:() => go("cash")},
     el("span",{class:"co-home-i", "aria-hidden":"true", text:"\ud83d\udcb0"}), el("span",null, el("b",{text:"Close out"}), el("span",{class:"mini", text:"Count the drawer at the end of the night"})));
 }
+
+/* ================= Cash: server closeouts and drawer counts, checked against Clover ================= */
+// Servers close out in the staff app (tips they took + cash they hand in). Managers count the drawer here.
+// Drawer rule: counted cash minus the till should equal Clover's cash sales minus refunds, card tips paid out,
+// paid-outs and drops. Anything else gets suggestions. Data: supabase/013_cash.sql. Clover: /api/clover-cash.
+const CASHV = { day: null, clover: {}, cloverErr: {}, cloverBusy: {}, closeouts: null, counts: null, err: null, loadedFor: null, at: 0 };
+const DENOMS = [["c100",100,"$100s"],["c50",50,"$50s"],["c20",20,"$20s"],["c10",10,"$10s"],["c5",5,"$5s"],["c1",1,"$1s"],["q",0.25,"Quarters"],["d",0.10,"Dimes"],["nk",0.05,"Nickels"],["p",0.01,"Pennies"]];
+const cr2 = v => Math.round(v * 100) / 100;
+const cashCfg = () => { const c = (R().cash = R().cash || {}); return { till: c.till ?? 200, drawerOk: c.drawerOk ?? 5 }; };
+const devName = (id, label) => ((R().cash || {}).deviceNames || {})[id] || label || "All devices";
+function nameDevice(id, nm){ const c = (R().cash = R().cash || {}); c.deviceNames = c.deviceNames || {}; if (nm && nm.trim()) c.deviceNames[id] = nm.trim().slice(0, 30); else delete c.deviceNames[id]; save(); }
+const cashTime = ms => { if (!ms) return ""; try { return new Date(ms).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }); } catch(e){ return ""; } };
+const cashSetupErr = error => /function|PGRST202|schema cache|does not exist/i.test((error.code || "") + " " + (error.message || "")) ? "One-time setup: run supabase/013_cash.sql in Supabase's SQL Editor." : plainErr(error);
+const signed = v => (v > 0 ? "+" : "") + $$(v);
+const normName = s => String(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+
+async function cashLoad(force){
+  if (!ACCT || !sb) return;
+  if (!force && CASHV.loadedFor === ACCT.id && Date.now() - CASHV.at < 60000) return;
+  CASHV.loadedFor = ACCT.id; CASHV.at = Date.now();
+  const to = today(), from = addDays(to, isOwnerNow() ? -45 : -2);
+  const [a, b] = await Promise.all([sb.rpc("cash_closeouts_list", { p_account: ACCT.id, p_from: from, p_to: addDays(to, 1) }), sb.rpc("cash_counts_list", { p_account: ACCT.id, p_from: from, p_to: addDays(to, 1) })]);
+  CASHV.err = a.error ? cashSetupErr(a.error) : b.error ? cashSetupErr(b.error) : null;
+  CASHV.closeouts = a.data || []; CASHV.counts = b.data || [];
+  if (ST && ST.page === "cash" && !dlg.open) render();
+}
+async function cloverLoad(day, quiet){
+  if (CASHV.cloverBusy[day]) return; CASHV.cloverBusy[day] = true; delete CASHV.cloverErr[day];
+  if (!quiet && ST.page === "cash" && !dlg.open) render();
+  try {
+    const { data: { session } } = sb ? await sb.auth.getSession() : { data:{} };
+    const res = await fetch("/api/clover-cash?date=" + encodeURIComponent(day) + "&account=" + encodeURIComponent(ACCT.id), { headers:{ authorization:"Bearer " + (session ? session.access_token : "") }, cache:"no-store" });
+    const j = await res.json().catch(() => null);
+    if (res.status === 404) CASHV.cloverErr[day] = "Clover isn't set up on this site yet. Add the files from the update and redeploy.";
+    else if (!res.ok || !j) CASHV.cloverErr[day] = (j && j.error) || "Couldn't reach Clover (error " + res.status + ").";
+    else CASHV.clover[day] = Object.assign(j, { at: Date.now() });
+  } catch(e){ CASHV.cloverErr[day] = "Couldn't reach Clover. Check the connection."; }
+  CASHV.cloverBusy[day] = false;
+  if (ST.page === "cash" && !dlg.open) render();
+}
+// Same math as the staff app's closeout (netlify/lib/clover.mjs).
+function closeoutMath(e, c){
+  const handed = cr2((+c.hand_in || 0) - (+c.bank || 0)), expected = cr2(e.cashSales - e.refunds - e.cardTips);
+  const tipsGap = cr2((+c.card_tips || 0) - e.cardTips), other = cr2(handed - expected + tipsGap);
+  const tipsOk = Math.abs(tipsGap) < 0.01, cashOk = Math.abs(other) <= 2;
+  return { handed, expected, tipsGap, other, tipsOk, cashOk, status: tipsOk && cashOk ? "good" : other < -2 ? "bad" : "warn" };
+}
+function closeoutReasons(e, x){
+  const a = Math.abs(x.other), out = [], bill = [100,50,20,10,5,1].find(v => Math.abs(a - v) < 0.005);
+  if (!e) return out;
+  if (x.other < 0){
+    if (e.noTendered > 0) out.push("Too much change: " + e.noTendered + " cash table" + (e.noTendered === 1 ? "" : "s") + " (" + $$(e.noTenderedTotal) + ") had no amount handed over typed into Clover, so change was worked out by hand.");
+    if (bill) out.push("A round " + $$(a) + " usually means a bill went back by mistake, or two bills stuck together.");
+    if ((e.changes || [])[0]){ const c = e.changes[0]; out.push("Biggest change given: " + $$(c.change) + " back from " + $$(c.tendered) + " at " + cashTime(c.time) + "."); }
+    if (e.refunds > 0) out.push("A " + $$(e.refunds) + " cash refund was rung under this login. Make sure it was paid once.");
+    out.push("Undercharged: a discount or comp given at the table but rung at full price.");
+    out.push("Cash left in an apron or checkbook.");
+  } else {
+    const open = e.openOrders || [], exact = open.find(o => Math.abs(o.total - a) < 0.005);
+    if (exact) out.push("Ticket still open: " + (exact.title || "a ticket") + " for exactly " + $$(exact.total) + ". Almost certainly paid in cash but never closed out.");
+    else if (open.length) out.push(open.length + " ticket" + (open.length === 1 ? " is" : "s are") + " still open under this login (" + open.map(o => (o.title ? o.title + " " : "") + $$(o.total)).join(", ") + ").");
+    if (bill) out.push("A round " + $$(a) + " often means a customer got a bill too little in change.");
+    out.push("Overcharged, or a customer didn't get all their change.");
+    out.push("A cash table closed out as card in Clover.");
+    out.push("The server's own money or cash tips mixed into the pile.");
+  }
+  return out;
+}
+// Drawer: counted - till should equal Clover cash sales - refunds - card tips paid out - paid-outs - drops.
+function drawerCalc(d){
+  const counted = cr2(DENOMS.reduce((s, [k, v]) => s + v * (+(d.bills || {})[k] || 0), 0) + (+d.rolls || 0));
+  const pos = (d.paidOuts || []).filter(p => +p.amt > 0), paid = cr2(pos.reduce((s, p) => s + +p.amt, 0)), noRcpt = cr2(pos.filter(p => !p.receipt).reduce((s, p) => s + +p.amt, 0));
+  const net = cr2(counted - (+d.till || 0));
+  const expected = cr2((+d.sales || 0) - (+d.refunds || 0) - (+d.tips || 0) - paid - (+d.drops || 0));
+  const diff = cr2(net - expected), ok = Math.abs(diff) <= cashCfg().drawerOk + 1e-9;
+  return { counted, net, paid, noRcpt, expected, diff, ok, status: ok ? "good" : Math.abs(diff) > Math.max(20, cashCfg().drawerOk * 4) ? "bad" : "warn" };
+}
+function drawerReasons(d, c, cl, outs){
+  const a = Math.abs(c.diff), short = c.diff < 0, tips = [];
+  if (a > 50) tips.push("Recount the whole drawer before anyone leaves. Being off by more than $50 is rarely a coin mistake.");
+  // Servers first: a server who's off explains the drawer.
+  const offServers = outs.filter(o => o.result && !o.result.cashOk && (o.result.other < 0) === short);
+  if (offServers.length) tips.push("Server closeouts: " + offServers.map(o => o.person + " " + signed(o.result.other)).join(", ") + ". That's " + $$(Math.abs(cr2(offServers.reduce((s, o) => s + o.result.other, 0)))) + " of it.");
+  const unresolved = outs.filter(o => o.result && o.result.unresolved);
+  if (unresolved.length) tips.push("Tips not settled: " + unresolved.map(o => o.person + " took " + $$(+o.card_tips) + ", Clover shows " + $$(o.clover ? o.clover.cardTips : 0)).join("; ") + ".");
+  if (cl){
+    const done = new Set(outs.map(o => o.clover_id).filter(Boolean)), doneN = new Set(outs.map(o => normName(o.person)));
+    const missing = (cl.employees || []).filter(e => (e.cashCount || e.cardTips) && !done.has(e.id) && !doneN.has(normName(e.name)));
+    if (missing.length) tips.push("Not closed out yet: " + missing.map(e => e.name + " (" + $$(e.cashSales - e.refunds) + " cash, " + $$(e.cardTips) + " card tips)").join(", ") + ". Their cash and tips may not be in the drawer yet.");
+    if (!short && (cl.openOrders || []).length){ const ex = cl.openOrders.find(o => Math.abs(o.total - a) < 0.005);
+      tips.push(ex ? "A ticket for exactly " + $$(ex.total) + " is still open in Clover (" + ex.employee + (ex.title ? ", " + ex.title : "") + "). Paid in cash but never closed out." : cl.openOrders.length + " ticket(s) still open in Clover (" + $$(cl.openTotal) + "). Any paid in cash make the drawer over."); }
+    if (short && cl.noTendered) tips.push(cl.noTendered + " cash payment(s) (" + $$(cl.noTenderedTotal) + ") had no amount handed over typed in, so change was worked out by hand.");
+    if (!d.device && (cl.devices || []).length > 1) tips.push("Cash came in on " + cl.devices.length + " devices (" + cl.devices.map(x => devName(x.id, x.label) + " " + $$(x.cashSales - x.refunds)).join(", ") + "). If each has its own drawer, count them one at a time.");
+    if (d.device){ const dev = (cl.devices || []).find(x => x.id === d.device); if (dev && dev.cashTips) tips.push("Cash tips rung on this device: " + $$(dev.cashTips) + ". If those stayed in the drawer instead of going to the server, it shows as over."); }
+  }
+  const bill = [100,50,20,10,5].find(v => Math.abs(a - v) < 0.005 || Math.abs(a - 2 * v) < 0.005);
+  if (bill) tips.push("A round " + $$(a) + " points to bills, not coins. Recount the $" + bill + "s and look under the tray.");
+  else if (a < 1) tips.push("Under a dollar is usually coins. Recount the coins.");
+  if (Math.abs((+d.till || 0) - cashCfg().till) > 0.004) tips.push("The till was entered as " + $$(+d.till || 0) + ", not the usual " + $$(cashCfg().till) + ".");
+  if (short){
+    if (!c.paid) tips.push("No paid-outs logged. If cash was taken for a store run, a vendor or a refund, add it with the receipt.");
+    if (c.noRcpt > 0) tips.push($$(c.noRcpt) + " of paid-outs have no receipt.");
+    if (!(+d.drops > 0)) tips.push("If cash went to the safe or a deposit during the day, enter it under Dropped to safe.");
+  } else {
+    if (c.paid) tips.push("Check every paid-out was actually taken from the drawer.");
+    tips.push("A cash payment rung up as card, or someone's own cash left in the drawer.");
+  }
+  return tips;
+}
+
+function cash(m){
+  const day = CASHV.day || (CASHV.day = today());
+  const dayIn = el("input",{class:"inp", type:"date", value: day, max: today(), min: isOwnerNow() ? null : addDays(today(), -2), style:"max-width:180px", onchange: e => { CASHV.day = e.target.value || today(); render(); }});
+  m.append(el("div",{class:"spread"}, el("div",null, el("h1",{text:"Cash"}), el("p",{class:"lead", text:"Server closeouts and the drawer, checked against Clover."})),
+    el("div",{class:"row", style:"gap:8px"}, dayIn, el("button",{class:"btn quiet", type:"button", text: CASHV.cloverBusy[day] ? "Checking Clover…" : "Refresh from Clover", disabled: CASHV.cloverBusy[day] ? "" : null, onclick:() => { cloverLoad(day); cashLoad(true); }}))));
+  if (!isOwnerNow() && !canClose()){ m.append(el("div",{class:"card empty"}, el("p",{text:"Close out is turned on per person by the owner (Settings & team \u2192 Team)."}))); return; }
+  // In-app guide: open until the manager hides it on this device.
+  let gShut = false; try { gShut = localStorage.getItem("pm-cash-guide") === "shut"; } catch(e){}
+  const gStep = (n, t, d) => el("li",{style:"display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;margin:0 0 10px"},
+    el("span",{style:"width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:" + (n === "W" ? "var(--warn-soft);color:var(--warn)" : "var(--good-soft);color:var(--good)"), text:n}),
+    el("span",null, el("b",{text:t}), " ", el("span",{class:"mini", style:"font-size:.95rem", text:d})));
+  const gBox = el("details",{class:"card", style:"margin-bottom:14px", open: gShut ? null : ""},
+    el("summary",{style:"cursor:pointer;font-weight:800", text:"How to close out the cash (5 minutes)"}),
+    el("ol",{style:"list-style:none;padding:0;margin:12px 0 4px"},
+      gStep("1", "Servers close out first.", "In the staff app: Close out. Tips must match Clover before they can finish."),
+      gStep("2", "Check the servers below.", "Everyone balanced? Anyone not closed out is listed in orange."),
+      gStep("3", "Count each drawer.", "Tap Count this drawer on each station and type the bills and coins."),
+      gStep("4", "Balanced? Save it.", "Drawer minus the till must match Clover's cash sales."),
+      gStep("5", "Off? Read Where to look.", "Fix what you can (close tickets in Clover, Refresh from Clover), then save anyway."),
+      isOwnerNow() && gStep("W", "Once a week: Server report.", "Look for anyone short again and again. Download sends it to a spreadsheet.")),
+    el("p",{class:"mini", style:"margin:4px 0 0", text:"Most mismatches are tickets left open in Clover or paid-outs nobody wrote down."}));
+  gBox.addEventListener("toggle", () => { try { localStorage.setItem("pm-cash-guide", gBox.open ? "open" : "shut"); } catch(e){} });
+  m.append(gBox);
+  if (CASHV.closeouts === null || CASHV.loadedFor !== ACCT.id){ cashLoad(true); m.append(el("div",{class:"card empty", text:"Loading…"})); return; }
+  cashLoad(false);
+  if (CASHV.err){ m.append(el("div",{class:"msg bad", text:CASHV.err})); return; }
+  if (!CASHV.clover[day] && !CASHV.cloverErr[day] && !CASHV.cloverBusy[day]) cloverLoad(day, true);
+  const cl = CASHV.clover[day], outs = CASHV.closeouts.filter(o => o.day === day), counts = CASHV.counts.filter(c => c.day === day);
+  const balanced = outs.filter(o => o.result && o.result.cashOk && o.result.tipsOk).length;
+  const lastCount = counts[0], lcs = counts.map(c => drawerCalc(c.data)), lc = lcs.length ? { ok: lcs.every(k => k.ok), diff: cr2(lcs.reduce((t, k) => t + k.diff, 0)), status: lcs.every(k => k.ok) ? "good" : lcs.some(k => k.status === "bad") ? "bad" : "warn" } : null;
+  m.append(el("div",{class:"grid kpis", style:"margin-bottom:14px"},
+    el("div",{class:"kpi"}, el("div",{class:"n", text: cl ? $$(cl.cashSales - cl.cashRefunds) : "—"}), el("div",{class:"l", text:"Clover cash sales" + (cl && cl.cashRefunds ? " (after refunds)" : "")})),
+    el("div",{class:"kpi" + (outs.length && balanced < outs.length ? " warn" : "")}, el("div",{class:"n", text: outs.length ? balanced + " of " + outs.length : "0"}), el("div",{class:"l", text:"Servers balanced"})),
+    el("div",{class:"kpi " + (lc ? lc.status : "")}, el("div",{class:"n", text: lc ? (lc.ok ? "✓" : signed(lc.diff)) : "—"}), el("div",{class:"l", text: lc ? (counts.length > 1 ? counts.length + " drawers counted" : "Drawer (" + (lastCount.shift || "Close") + ")") : "Drawer not counted"})),
+    el("div",{class:"kpi"}, el("div",{class:"n", text: cl ? $$(cl.cardTips) : "—"}), el("div",{class:"l", text:"Card tips on Clover"}))));
+  if (CASHV.cloverErr[day]) m.append(el("div",{class:"msg bad", style:"margin-bottom:12px", text:CASHV.cloverErr[day]}));
+  (cl && cl.notes || []).forEach(t => m.append(el("div",{class:"msg", style:"margin-bottom:8px", text:t})));
+
+  // Server closeouts for the day
+  const missing = cl ? (cl.employees || []).filter(e => (e.cashCount || e.cardTips) && !outs.some(o => o.clover_id === e.id || normName(o.person) === normName(e.name))) : [];
+  const rowStatus = o => { const x = o.result; if (!x) return ["Not checked", ""]; if (x.unresolved) return ["Tips not settled", "bad"]; if (x.cashOk && x.tipsOk) return ["Balanced", "good"]; return [(x.other < 0 ? "Short " : "Over ") + $$(Math.abs(x.other)), x.status]; };
+  m.append(el("div",{class:"card", style:"margin-bottom:14px"}, el("h3",{style:"margin-top:0", text:"Server closeouts"}),
+    el("p",{class:"mini", style:"margin-top:-4px", text:"Servers close out in the staff app: Close out on the home screen. Tips have to match Clover before they can finish."}),
+    outs.length ? el("div",{class:"tw"}, el("table",null, el("thead",null, el("tr",null, ["Server","Tips taken","Clover tips","Handed in","Should hand in","Result",""].map(t => el("th",{text:t})))),
+      el("tbody",null, outs.map(o => { const x = o.result, [st, cls] = rowStatus(o);
+        return el("tr",null, el("td",{text:o.person}), el("td",{text: $$(+o.card_tips) + (x && x.tipsEntered != null && Math.abs(x.tipsEntered - o.card_tips) > 0.004 ? " (entered " + $$(x.tipsEntered) + ")" : "")}),
+          el("td",{text: o.clover ? $$(o.clover.cardTips) : "—"}), el("td",{text: $$((+o.hand_in || 0) - (+o.bank || 0))}), el("td",{text: x ? $$(x.expected) : "—"}),
+          el("td",null, el("span",{class:"pill " + cls, text:st})), el("td",null, el("button",{class:"btn quiet sm", type:"button", text:"Details", onclick:() => openCloseout(o)}))); })))) : el("p",{class:"empty", text:"No server has closed out for " + nice(day) + " yet."}),
+    missing.length ? el("p",{class:"mini", style:"margin:10px 0 0;color:var(--warn)", text:"On Clover but not closed out: " + missing.map(e => e.name).join(", ")}) : null));
+
+  // Drawers: one per Clover device, each with its own till
+  const devs = cl ? (cl.devices || []) : [];
+  const countRow = c => { const k = drawerCalc(c.data);
+    return el("tr",null, el("td",{text: c.data && c.data.device ? devName(c.data.device, c.data.deviceLabel) : "All devices"}), el("td",{text:c.shift}), el("td",{text:c.counted_by || ""}), el("td",{text:$$(k.counted)}), el("td",{text:$$(k.net)}), el("td",{text:$$(k.expected)}),
+      el("td",null, el("span",{class:"pill " + k.status, text: k.ok ? "Balanced" : (k.diff < 0 ? "Short " : "Over ") + $$(Math.abs(k.diff))})),
+      el("td",null, el("button",{class:"btn quiet sm", type:"button", text:"Open", onclick:() => openDrawer(c)}))); };
+  const devCards = devs.length > 1 ? el("div",{class:"grid", style:"grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0"}, devs.map(dv => {
+      const done = counts.find(c => c.data && c.data.device === dv.id), k = done ? drawerCalc(done.data) : null;
+      const nm = el("input",{class:"inp", value: devName(dv.id, ""), placeholder: dv.label, "aria-label":"Name this device", onchange: e => { nameDevice(dv.id, e.target.value); render(); }});
+      return el("div",{class:"kpi " + (k ? k.status : "")}, fld("Device name", nm, dv.label),
+        el("div",{class:"n", style:"font-size:1.4rem", text: k ? (k.ok ? "\u2713 Balanced" : signed(k.diff)) : $$(dv.cashSales - dv.refunds)}),
+        el("div",{class:"l", text: k ? "Counted" : dv.cashCount + " cash payment" + (dv.cashCount === 1 ? "" : "s") + " to count"}),
+        el("button",{class:"btn " + (k ? "quiet" : "primary") + " sm", style:"margin-top:8px", type:"button", text: k ? "Open count" : "Count this drawer", onclick:() => k ? openDrawer(done) : openDrawer(null, dv.id)})); })) : null;
+  m.append(el("div",{class:"card", style:"margin-bottom:14px"}, el("div",{class:"spread"}, el("h3",{style:"margin:0", text: devs.length > 1 ? "Drawers" : "Drawer"}),
+      el("button",{class:"btn " + (devs.length > 1 ? "quiet" : "primary"), type:"button", text: devs.length > 1 ? "Count all together" : "Count the drawer", onclick:() => openDrawer(null)})),
+    el("p",{class:"mini", text:"Each drawer: counted cash minus its " + $$(cashCfg().till) + " till should equal the cash sales rung on that device, less refunds, card tips paid out, paid-outs and drops." + (devs.length > 1 ? " Name each device once so you know which drawer is which." : "")}),
+    devCards,
+    counts.length ? el("div",{class:"tw"}, el("table",null, el("thead",null, el("tr",null, ["Drawer","Shift","Counted by","Counted","Less till","Should be","Result",""].map(t => el("th",{text:t})))), el("tbody",null, counts.map(countRow))))
+      : el("p",{class:"empty", text:"Not counted yet for " + nice(day) + "."})));
+
+  // Clover breakdown
+  if (cl) m.append(cloverBreakdown(cl, outs));
+
+  // Report
+  if (isOwnerNow()) m.append(serverReport());
+
+  // Settings: owner only
+  if (!isOwnerNow()) return;
+  const cfg = cashCfg();
+  const tillIn = el("input",{class:"inp", type:"number", min:"0", step:"1", value: cfg.till, onchange: e => { const v = parseFloat(e.target.value); if (v >= 0){ R().cash.till = v; save(); toast("Till set to " + $$(v)); } }});
+  const okIn = el("input",{class:"inp", type:"number", min:"0", step:"1", value: cfg.drawerOk, onchange: e => { const v = parseFloat(e.target.value); if (v >= 0){ R().cash.drawerOk = v; save(); } }});
+  m.append(el("div",{class:"card"}, el("h3",{style:"margin-top:0", text:"Cash settings"}), el("div",{class:"grid", style:"grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"},
+    fld("Till (starting cash in the drawer)", tillIn), fld("Drawer counts as balanced within", okIn, "Dollars either way")),
+    el("p",{class:"mini", text:"Servers balance within $2. Clover connection: CLOVER_API_TOKEN and CLOVER_MERCHANT_ID in Netlify. See CASH-SETUP.md."})));
+}
+function cloverBreakdown(cl, outs){
+  const tbl = (heads, rows) => el("div",{class:"tw", style:"margin-bottom:10px"}, el("table",null, el("thead",null, el("tr",null, heads.map(h => el("th",{text:h})))), el("tbody",null, rows)));
+  const sub = t => el("h4",{style:"margin:12px 0 6px", text:t});
+  const card = el("details",{class:"card", style:"margin-bottom:14px"}, el("summary",{style:"cursor:pointer;font-weight:800", text:"Clover breakdown for " + nice(cl.date) + " (" + cl.count + " cash payments)"}));
+  if ((cl.employees || []).length) card.append(sub("By server"), tbl(["Server","Cash tables","Cash taken","Card tips","Open tickets"], cl.employees.map(e => el("tr",null, el("td",{text:e.name}), el("td",{text:String(e.cashCount)}), el("td",{text:$$(e.cashSales - e.refunds)}), el("td",{text:$$(e.cardTips)}), el("td",{text: e.openOrders.length ? e.openOrders.length + " (" + $$(e.openOrders.reduce((s, o) => s + o.total, 0)) + ")" : "—"})))));
+  if ((cl.devices || []).length) card.append(sub("By device"), tbl(["Device","Cash payments","Cash sales","Refunds","Cash tips"], cl.devices.map(d => el("tr",null, el("td",{text:devName(d.id, d.label)}), el("td",{text:String(d.cashCount)}), el("td",{text:$$(d.cashSales)}), el("td",{text:$$(d.refunds)}), el("td",{text:$$(d.cashTips)})))));
+  if ((cl.openOrders || []).length) card.append(sub("Tickets still open (" + $$(cl.openTotal) + ")"), tbl(["Time","Server","Ticket","Total"], cl.openOrders.map(o => el("tr",null, el("td",{text:cashTime(o.time)}), el("td",{text:o.employee}), el("td",{text:o.title || "—"}), el("td",{text:$$(o.total)})))));
+  if ((cl.bigChange || []).length) card.append(sub("Largest change given"), tbl(["Time","Server","Ticket","Handed over","Change"], cl.bigChange.map(c => el("tr",null, el("td",{text:cashTime(c.time)}), el("td",{text:c.employee}), el("td",{text:$$(c.amount)}), el("td",{text:$$(c.tendered)}), el("td",{text:$$(c.change)})))));
+  if (cl.noTendered) card.append(el("p",{class:"mini", text: cl.noTendered + " cash payment(s) (" + $$(cl.noTenderedTotal) + ") had no amount handed over typed in."}));
+  if ((cl.refunds || []).length) card.append(sub("Cash refunds"), tbl(["Time","Server","Amount"], cl.refunds.map(x => el("tr",null, el("td",{text:cashTime(x.time)}), el("td",{text:x.employee}), el("td",{text:$$(x.amount)})))));
+  return card;
+}
+function serverReport(){
+  const since = addDays(today(), -29), rows = CASHV.closeouts.filter(o => o.day >= since), by = new Map();
+  rows.forEach(o => { const k = normName(o.person); if (!by.has(k)) by.set(k, { name:o.person, n:0, checked:0, net:0, short:0, over:0, tipsOver:0, unresolved:0 });
+    const x = by.get(k), r = o.result; x.n++; if (!r) return; x.checked++; x.net = cr2(x.net + r.other);
+    if (r.other < -2) x.short++; if (r.other > 2) x.over++; if (r.unresolved) x.unresolved++;
+    if (r.tipsEntered != null && o.clover && r.tipsEntered - o.clover.cardTips > 0.004) x.tipsOver = cr2(x.tipsOver + r.tipsEntered - o.clover.cardTips); });
+  const list = [...by.values()].sort((a, b) => a.net - b.net);
+  const card = el("div",{class:"card", style:"margin-bottom:14px"}, el("div",{class:"spread"}, el("h3",{style:"margin:0", text:"Server report: last 30 days"}),
+    list.length ? el("button",{class:"btn quiet sm", type:"button", text:"Download", onclick: downloadCash}) : null));
+  if (!list.length){ card.append(el("p",{class:"empty", text:"Closeouts will add up here."})); return card; }
+  card.append(el("div",{class:"tw", style:"margin-top:10px"}, el("table",null, el("thead",null, el("tr",null, ["Server","Closeouts","Net over/short","Times short","Times over","Took extra tips"].map(t => el("th",{text:t})))),
+    el("tbody",null, list.map(x => el("tr",null, el("td",{text:x.name}), el("td",{text:String(x.n)}), el("td",null, el("span",{class:"pill " + (x.net < -2 ? "bad" : x.net > 2 ? "warn" : "good"), text:signed(x.net)})),
+      el("td",{text:String(x.short)}), el("td",{text:String(x.over)}), el("td",{text: x.tipsOver ? $$(x.tipsOver) : "—"})))))));
+  const flags = [];
+  list.forEach(x => {
+    if (x.checked >= 3 && x.short >= 3 && x.short / x.checked >= 0.4) flags.push(x.name + " was short on " + x.short + " of " + x.checked + " closeouts (" + signed(x.net) + "). Watch their change-making and their cash tables.");
+    else if (x.net < -20) flags.push(x.name + " is " + $$(-x.net) + " short over 30 days.");
+    if (x.tipsOver > 5) flags.push(x.name + " entered " + $$(x.tipsOver) + " more in card tips than Clover showed before fixing it.");
+    if (x.unresolved) flags.push(x.name + " saved " + x.unresolved + " closeout(s) without settling tips.");
+    if (x.checked >= 3 && x.over >= 3) flags.push(x.name + " was over on " + x.over + " closeouts. Usually tickets left open or cash rung as card.");
+  });
+  if (flags.length) card.append(el("h4",{style:"margin:14px 0 6px", text:"Patterns to look at"}), el("ul",{style:"margin:0;padding-left:20px"}, flags.map(f => el("li",{style:"margin-bottom:6px", text:f}))));
+  return card;
+}
+function downloadCash(){
+  const q = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lines = [["Date","Server","Tips entered","Tips taken","Clover card tips","Handed in","Bank","Clover cash sales","Refunds","Should hand in","Over/short","Tips settled"].join(",")];
+  CASHV.closeouts.slice().sort((a, b) => a.day.localeCompare(b.day)).forEach(o => { const r = o.result || {}, e = o.clover || {};
+    lines.push([o.day, o.person, r.tipsEntered ?? o.card_tips, o.card_tips, e.cardTips ?? "", o.hand_in, o.bank, e.cashSales ?? "", e.refunds ?? "", r.expected ?? "", r.other ?? "", r.unresolved ? "no" : "yes"].map(q).join(",")); });
+  const a = el("a",{ href: URL.createObjectURL(new Blob([lines.join("\n")], { type:"text/csv" })), download: "server-closeouts-" + today() + ".csv" });
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function openCloseout(o){
+  const x = o.result, e = o.clover;
+  const body = [];
+  if (!x || !e) body.push(el("p",{text:"This closeout wasn't checked against Clover. Re-check it below."}));
+  else {
+    body.push(el("div",{class:"msg " + (x.cashOk && x.tipsOk ? "good" : "bad"), text: x.unresolved ? "Tips not settled: took " + $$(+o.card_tips) + ", Clover shows " + $$(e.cardTips) + "." : x.cashOk ? "Balanced." : (x.other < 0 ? "Short " : "Over ") + $$(Math.abs(x.other)) + "."}),
+      el("div",{class:"tw"}, el("table",null, el("tbody",null,
+        [["Cash tables rung (" + e.cashCount + ")", $$(e.cashSales)], ["Cash refunds", e.refunds ? "−" + $$(e.refunds) : "—"], ["Card tips on Clover", "−" + $$(e.cardTips)], ["Should hand in", $$(x.expected)],
+         ["Tips entered", $$(x.tipsEntered ?? +o.card_tips)], ["Tips taken (final)", $$(+o.card_tips)], ["Handed in", $$(+o.hand_in) + (+o.bank ? " (less " + $$(+o.bank) + " bank)" : "")]].map(([k, v]) => el("tr",null, el("td",{text:k}), el("td",{text:v})))))));
+    const why = x.cashOk ? [] : closeoutReasons(e, x);
+    if (why.length) body.push(el("h4",{style:"margin:12px 0 4px", text:"Most likely"}), el("ul",{style:"margin:0;padding-left:20px"}, why.map(t => el("li",{style:"margin-bottom:6px", text:t}))));
+  }
+  body.push(el("p",{class:"mini", text:"Saved " + new Date(o.updated_at).toLocaleString(undefined, { month:"short", day:"numeric", hour:"numeric", minute:"2-digit" }) + ". Re-check after tickets are closed out in Clover."}));
+  openDlg(o.person + ", " + nice(o.day), body, [
+    isOwnerNow() && el("button",{class:"btn danger", type:"button", text:"Delete", onclick: async () => { if (!confirm("Delete " + o.person + "'s closeout?")) return; const { error } = await sb.rpc("cash_closeout_delete", { p_account: ACCT.id, p_id: o.id }); if (error) return toast(plainErr(error)); dlg.close(); cashLoad(true); }}),
+    el("button",{class:"btn quiet", type:"button", text:"Re-check with Clover", onclick: async ev => {
+      ev.currentTarget.disabled = true; await cloverLoad(o.day, true); const cl = CASHV.clover[o.day]; if (!cl){ toast(CASHV.cloverErr[o.day] || "Couldn't reach Clover"); ev.currentTarget.disabled = false; return; }
+      const emp = cl.employees.find(z => z.id === o.clover_id) || cl.employees.find(z => normName(z.name) === normName(o.person)) || (o.clover_id ? { id:o.clover_id, name:o.person, cashSales:0, cashTips:0, cardTips:0, refunds:0, cashCount:0, noTendered:0, noTenderedTotal:0, changes:[], openOrders:[] } : null);
+      if (!emp){ toast("No one by that name in Clover that day."); ev.currentTarget.disabled = false; return; }
+      const nx = closeoutMath(emp, o), res = Object.assign({}, nx, { tipsEntered: x ? x.tipsEntered : +o.card_tips, unresolved: !nx.tipsOk });
+      const { error } = await sb.rpc("cash_closeout_recheck", { p_account: ACCT.id, p_id: o.id, p_clover_id: emp.id, p_clover: emp, p_result: res });
+      if (error) return toast(plainErr(error)); toast("Re-checked"); dlg.close(); cashLoad(true); }}),
+    el("button",{class:"btn primary", type:"button", text:"Done", onclick:() => dlg.close()})]);
+}
+function openDrawer(rec, deviceId){
+  const day = rec ? rec.day : CASHV.day || today(), cl = CASHV.clover[day], outs = CASHV.closeouts.filter(o => o.day === day);
+  const devs = cl ? (cl.devices || []) : [];
+  const tipsFromOuts = cr2(outs.reduce((s, o) => s + (+o.card_tips || 0), 0));
+  const fromClover = dev => dev ? { sales: dev.cashSales, refunds: dev.refunds } : cl ? { sales: cl.cashSales, refunds: cl.cashRefunds } : { sales: null, refunds: 0 };
+  const dev0 = deviceId ? devs.find(x => x.id === deviceId) : null;
+  const d = rec ? JSON.parse(JSON.stringify(rec.data)) : Object.assign({ bills:{}, rolls:null, till: cashCfg().till, device: dev0 ? dev0.id : null, deviceLabel: dev0 ? dev0.label : null,
+    tips: dev0 && devs.length > 1 ? null : outs.length ? tipsFromOuts : cl ? cl.cardTips : null, drops:null, paidOuts:[] }, fromClover(dev0));
+  d.bills = d.bills || {}; d.paidOuts = d.paidOuts || [];
+  let shift = rec ? rec.shift : "Close", by = rec ? rec.counted_by || "" : (USER && USER.email ? USER.email.split("@")[0] : "");
+  const result = el("div"), total = el("p",{class:"mini"});
+  const num = (v, on, step) => { const i = el("input",{class:"inp", type:"number", min:"0", step: step || "0.01", inputmode:"decimal"}); if (v != null) i.value = v; i.addEventListener("input", () => { on(i.value === "" ? null : parseFloat(i.value)); paint(); }); return i; };
+  const shiftSel = el("select",{class:"inp", onchange: e => { shift = e.target.value; }}, ["Close","Mid","Open"].map(s => el("option",{value:s, text:s}))); shiftSel.value = shift;
+  const byIn = el("input",{class:"inp", value: by, oninput: e => { by = e.target.value; }});
+  const salesIn = el("input",{class:"inp", type:"number", min:"0", step:"0.01", inputmode:"decimal"}), refIn = el("input",{class:"inp", type:"number", min:"0", step:"0.01", inputmode:"decimal"});
+  salesIn.value = d.sales ?? ""; refIn.value = d.refunds ?? "";
+  salesIn.addEventListener("input", () => { d.sales = salesIn.value === "" ? null : parseFloat(salesIn.value); paint(); }); refIn.addEventListener("input", () => { d.refunds = refIn.value === "" ? null : parseFloat(refIn.value); paint(); });
+  const devSel = devs.length > 1 || d.device ? el("select",{class:"inp", onchange: e => { const dv = devs.find(x => x.id === e.target.value) || null; d.device = dv ? dv.id : null; d.deviceLabel = dv ? dv.label : null;
+      const f = fromClover(dv); d.sales = f.sales; d.refunds = f.refunds; salesIn.value = d.sales ?? ""; refIn.value = d.refunds ?? ""; paint(); }},
+    el("option",{value:"", text:"All devices together"}), devs.map(dv => el("option",{value:dv.id, text: devName(dv.id, dv.label) + " (" + $$(dv.cashSales - dv.refunds) + ")"})),
+    d.device && !devs.some(x => x.id === d.device) ? el("option",{value:d.device, text: devName(d.device, d.deviceLabel)}) : null) : null;
+  if (devSel) devSel.value = d.device || "";
+  const denoms = el("div",{class:"grid", style:"grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px"}, DENOMS.map(([k, v, l]) => fld(l, num(d.bills[k], x => { d.bills[k] = x; }, "1"))));
+  const poBox = el("div");
+  const drawPO = () => { poBox.replaceChildren(...d.paidOuts.map((p, i) => el("div",{class:"row", style:"gap:8px;margin-bottom:6px;flex-wrap:nowrap"},
+      el("input",{class:"inp", type:"number", min:"0", step:"0.01", placeholder:"$", style:"max-width:110px", value: p.amt ?? "", oninput: e => { p.amt = parseFloat(e.target.value) || 0; paint(); }}),
+      el("input",{class:"inp", placeholder:"What for", value: p.what || "", oninput: e => { p.what = e.target.value; }}),
+      el("label",{class:"row", style:"gap:4px;white-space:nowrap;font-weight:600"}, el("input",{type:"checkbox", checked: p.receipt ? "" : null, onchange: e => { p.receipt = e.target.checked; paint(); }}), "Receipt"),
+      el("button",{class:"btn quiet sm", type:"button", text:"×", onclick:() => { d.paidOuts.splice(i, 1); drawPO(); paint(); }}))),
+    el("button",{class:"btn quiet sm", type:"button", text:"+ Add a paid-out", onclick:() => { d.paidOuts.push({ amt:null, what:"", receipt:false }); drawPO(); }})); };
+  function paint(){
+    const k = drawerCalc(d), why = d.sales == null ? [] : k.ok ? [] : drawerReasons(d, k, cl, outs);
+    total.textContent = "Drawer total: " + $$(k.counted);
+    result.replaceChildren(el("div",{class:"msg " + (d.sales == null ? "" : k.ok ? "good" : "bad"), text: d.sales == null ? "Enter Clover's cash sales (or refresh from Clover) to check it." : k.ok ? "Balanced" + (Math.abs(k.diff) >= 0.005 ? " (" + signed(k.diff) + ", within your " + $$(cashCfg().drawerOk) + ")" : "") + "." : (k.diff < 0 ? "Short " : "Over ") + $$(Math.abs(k.diff)) + "."}),
+      el("div",{class:"tw", style:"margin-top:8px"}, el("table",null, el("tbody",null, [["Counted", $$(k.counted)], ["− Till", $$(+d.till || 0)], ["= Cash from the day", $$(k.net)], ["Clover cash sales", $$(+d.sales || 0)], ["− Refunds", $$(+d.refunds || 0)], ["− Card tips paid out", $$(+d.tips || 0)], ["− Paid-outs", $$(k.paid)], ["− Dropped to safe", $$(+d.drops || 0)], ["= Should be", $$(k.expected)]].map(([a, b]) => el("tr",null, el("td",{text:a}), el("td",{text:b})))))),
+      why.length ? el("h4",{style:"margin:12px 0 4px", text:"Where to look"}) : null, why.length ? el("ul",{style:"margin:0;padding-left:20px"}, why.map(t => el("li",{style:"margin-bottom:6px", text:t}))) : null);
+  }
+  drawPO(); paint();
+  openDlg((rec ? "Drawer count, " : "Count the drawer, ") + (d.device ? devName(d.device, d.deviceLabel) + ", " : "") + nice(day), [
+    devSel ? fld("Which drawer", devSel, "Each Clover device's cash goes in its own drawer") : null,
+    el("div",{class:"grid", style:"grid-template-columns:1fr 1fr;gap:10px"}, fld("Shift", shiftSel), fld("Counted by", byIn)),
+    el("h4",{style:"margin:12px 0 6px", text:"1. Count the drawer"}), denoms, fld("Rolled coin or other cash ($)", num(d.rolls, x => { d.rolls = x; })), total,
+    el("h4",{style:"margin:12px 0 6px", text:"2. From Clover and the night"}),
+    el("div",{class:"grid", style:"grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"},
+      fld("Till", num(d.till, x => { d.till = x; }), "Usually " + $$(cashCfg().till)),
+      fld("Clover cash sales", salesIn, cl ? (d.device ? "Rung on this device" : "From Clover") : "From the Clover report"),
+      fld("Cash refunds", refIn),
+      fld("Card tips paid out in cash", num(d.tips, x => { d.tips = x; }), d.device && devs.length > 1 ? "Only tips paid out of this drawer" : outs.length ? "From " + outs.length + " server closeout" + (outs.length === 1 ? "" : "s") : cl ? "All card tips on Clover" : ""),
+      fld("Dropped to safe", num(d.drops, x => { d.drops = x; }))),
+    el("h4",{style:"margin:12px 0 6px", text:"3. Paid-outs"}), poBox,
+    el("h4",{style:"margin:14px 0 6px", text:"Result"}), result], [
+    rec && isOwnerNow() ? el("button",{class:"btn danger", type:"button", text:"Delete", onclick: async () => { if (!confirm("Delete this count?")) return; const { error } = await sb.rpc("cash_count_delete", { p_account: ACCT.id, p_id: rec.id }); if (error) return toast(plainErr(error)); dlg.close(); cashLoad(true); }}) : null,
+    el("button",{class:"btn primary", type:"button", text:"Save count", onclick: async ev => {
+      const k = drawerCalc(d); ev.currentTarget.disabled = true;
+      const data = Object.assign({}, d, { result: { counted:k.counted, expected:k.expected, diff:k.diff, ok:k.ok }, clover: cl ? { cashSales: cl.cashSales, cashRefunds: cl.cashRefunds, cardTips: cl.cardTips, at: cl.at } : null });
+      const { error } = await sb.rpc("cash_count_save", { p_account: ACCT.id, p_id: rec ? rec.id : null, p_day: day, p_shift: shift, p_counted_by: by, p_data: data });
+      if (error){ ev.currentTarget.disabled = false; return toast(cashSetupErr(error)); }
+      toast(k.ok ? "Saved. The drawer balances." : "Saved. " + (k.diff < 0 ? "Short " : "Over ") + $$(Math.abs(k.diff)) + "."); dlg.close(); cashLoad(true); }})]);
+}
+
 
 function render(){ if (!ST) return; applyBrand(); renderNav(); renderUserBox(); setTimeout(() => { showInstallBanner(); syncTabletEvents(ST.page === "events"); }, 800); const m = $("main"); m.replaceChildren();
   document.body.classList.toggle("gated", gateLocked());
@@ -2967,10 +3064,10 @@ function render(){ if (!ST) return; applyBrand(); renderNav(); renderUserBox(); 
     el("button",{class:"btn primary", type:"button", text:"Back to manager view", onclick:() => setViewAsStaff(false)}))); return; }
   if (gateLocked()){ pinScreen(m, null, true); return; }
   if (["owner","coach"].includes(ST.page) && !isOwnerNow() && !pinLocked()) ST.page = "home";
-  if (ST.page === "closeout" && !canClose() && !isOwnerNow()) ST.page = "home";
-  if (ST.page === "closeout" && pinLocked()){ closeoutPage(m); pageHeader(m); return; }
+  if (ST.page === "cash" && !canClose() && !isOwnerNow()) ST.page = "home";
+  if (ST.page === "cash" && pinLocked()){ cash(m); pageHeader(m); labelTables(m); return; }
   if (pinLocked() && !STAFF_PAGES.includes(ST.page)){ if (ST.page === "home"){ staffHome(m); const hc = coHomeCard(); if (hc) m.insertBefore(hc, m.children[1] || null); } else pinScreen(m, ST.page); pageHeader(m); return; }
-  ({ home, owner, closeout: closeoutPage, coach, menu, book, lab, purch, sched, events, supplies, inbox, suppliers, brand })[ST.page](m);
+  ({ home, owner, coach, menu, book, lab, purch, sched, events, cash, supplies, inbox, suppliers, brand })[ST.page](m);
   if (ST.page === "home"){ const hc = coHomeCard(); if (hc) m.insertBefore(hc, m.children[2] || null); }
   if (ST.page === "brand"){ const pc = pinLockCard(); if (pc) m.append(pc); } pageHeader(m); labelTables(m); }
 // Group each page's title, description and main actions into one header with a fine rule under it.
@@ -3402,7 +3499,7 @@ function openMore(){
     el("div",{class:"mt-grid"},
       tile("book","Recipes","Recipe cards","c1"), tile("lab","Test kitchen","Idea to menu","c2"), tile("sched","Schedule","Shifts & duties","c3"),
       tile("events","Events","Bookings & promos","c4"), tile("supplies","Supplies","Prices & stock","c5"), tile("purch","Ordering","What to order","c6"),
-      tile("suppliers","Suppliers","Vendors & reps","c7"), isOwnerNow() ? tile("coach","Profit coach","What to fix","c8") : null, canClose() ? tile("closeout","Close out","Count the drawer","c6") : null, tile("brand","Settings","Team & targets","c9")),
+      tile("suppliers","Suppliers","Vendors & reps","c7"), isOwnerNow() ? tile("coach","Profit coach","What to fix","c8") : null, canClose() || isOwnerNow() ? tile("cash","Close out","Cash & drawer","c6") : null, tile("brand","Settings","Team & targets","c9")),
     el("div",{class:"ma-row"},
       canPreviewStaff() ? act("\ud83d\udc41", VIEW_AS_STAFF ? "Manager view" : "View as staff", () => setViewAsStaff(!VIEW_AS_STAFF)) : null,
       isStandalone() ? null : act("\ud83d\udcf2", "Install app", () => installHelp()),
