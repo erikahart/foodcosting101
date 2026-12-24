@@ -2732,6 +2732,49 @@ function coHomeCard(){
     el("span",{class:"co-home-i", "aria-hidden":"true", text:"\ud83d\udcb0"}), el("span",null, el("b",{text:"Close out"}), el("span",{class:"mini", text:"Count the drawer at the end of the night"})));
 }
 
+/* ---------- Team: one dropdown for role + close out ---------- */
+const accessLabel = (role, co) => (ROLE_LABEL[role] || role) + (co && role !== "owner" ? " + close out" : "");
+async function coInvites(){
+  if (!ACCT || !["owner","manager"].includes(ACCT.role)) return null;
+  try { const { data, error } = await sb.rpc("close_out_invites", { p_account: ACCT.id }); if (error) return null; return new Set((data || []).map(x => x.invite_id)); } catch(e){ return null; }
+}
+function teamRoleSelect(t, people, box){
+  const has = !!(people && people.has(t.user_id));
+  const opts = [["owner", "Owner: everything, money too"], ["manager", "Manager"]];
+  if (people) opts.push(["manager+co", "Manager + close out"]);
+  opts.push(["staff", "Staff"]);
+  if (people) opts.push(["staff+co", "Staff + close out"]);
+  if (t.role === "member"){ opts.push(["member", "Member"]); if (people) opts.push(["member+co", "Member + close out"]); }
+  const sel = el("select",{class:"inp", style:"width:auto;min-height:44px", "aria-label":"What " + t.email + " can do"}, opts.map(([v, l]) => el("option",{value:v, text:l})));
+  const cur = t.role === "owner" ? "owner" : t.role + (has ? "+co" : "");
+  sel.value = cur;
+  sel.onchange = async () => {
+    const [role, co] = sel.value.split("+"), wantCo = !!co;
+    if (role === "owner" && t.role !== "owner" && !confirm("Make " + t.email + " an owner? Owners see all the money and can change everyone's access.")){ sel.value = cur; return; }
+    sel.disabled = true;
+    if (role !== t.role){
+      const { error } = await sb.rpc("set_member_role", { p_account: ACCT.id, p_user: t.user_id, p_role: role });
+      if (error){ toast(plainErr(error)); drawTeam(box); return; }
+    }
+    if (people && role !== "owner" && wantCo !== has){
+      const { error } = await sb.rpc("close_out_people_set", { p_account: ACCT.id, p_user: t.user_id, p_on: wantCo });
+      if (error){ toast(plainErr(error)); drawTeam(box); return; }
+    }
+    toast(t.email + " is now " + accessLabel(role, wantCo) + ".");
+    drawTeam(box);
+  };
+  return sel;
+}
+function inviteRoleSelect(ownerCan){
+  const o = (v, t) => el("option",{value:v, text:t});
+  return el("select",{class:"inp"},
+    o("staff", "Staff: Recipes, Test kitchen, Schedule and Events"),
+    ownerCan ? o("staff+co", "Staff + close out: the above, plus closing out the cash") : null,
+    o("manager", "Manager: everything except money and close out"),
+    ownerCan ? o("manager+co", "Manager + close out") : null,
+    ownerCan ? o("owner", "Owner: everything, money too") : null);
+}
+
 /* ================= Cash: server closeouts and drawer counts, checked against Clover ================= */
 // Servers close out in the staff app (tips they took + cash they hand in). Managers count the drawer here.
 // Drawer rule: counted cash minus the till should equal Clover's cash sales minus refunds, card tips paid out,
@@ -8611,14 +8654,13 @@ async function drawTeam(box){
   const { data, error } = await sb.rpc("team", { p_account: ACCT.id });
   if (error){ box.replaceChildren(el("p",{style:"margin:0", text:"Couldn't load the team: " + plainErr(error)})); return; }
   const canInvite = ACCT.role === "owner" || ACCT.role === "manager", isOwner = ACCT.role === "owner";
-  const coPeopleSet = await coPeople();
+  const [coPeopleSet, coInvSet] = await Promise.all([coPeople(), coInvites()]);
   const rows = (data || []).map(t => {
     const actions = el("div",{class:"row"});
     if (t.kind === "invite" && canInvite) actions.append(el("button",{class:"btn quiet", text:"Email invite", title:"Send (or send again) the invite email", onclick: async ev => { const bt = ev.currentTarget; bt.disabled = true; toast(await emailInvite(t.email)); bt.disabled = false; }}));
     if (t.kind === "invite" && canInvite) actions.append(el("button",{class:"btn quiet", text:"Cancel invite", onclick: async () => { const { error } = await sb.rpc("cancel_invite", { p_invite: t.invite_id }); if (error) toast(plainErr(error)); drawTeam(box); }}));
     if (t.kind === "member" && isOwner && !t.is_me){
-      const sel = el("select",{class:"inp", style:"width:auto;min-height:40px", "aria-label":"Role for " + t.email}, ["owner","manager","staff"].concat(t.role === "member" ? ["member"] : []).map(r => el("option",{value:r, text:ROLE_LABEL[r]}))); sel.value = t.role;
-      sel.onchange = async () => { const { error } = await sb.rpc("set_member_role", { p_account: ACCT.id, p_user: t.user_id, p_role: sel.value }); if (error) toast(plainErr(error)); drawTeam(box); };
+      const sel = teamRoleSelect(t, coPeopleSet, box);
       actions.append(sel, el("button",{class:"btn danger", text:"Remove", onclick: async () => { if (!confirm("Remove " + t.email + " from this kitchen?")) return; const { error } = await sb.rpc("remove_member", { p_account: ACCT.id, p_user: t.user_id }); if (error) toast(plainErr(error)); drawTeam(box); }}));
     }
     if (t.kind === "member" && t.is_me && ACCOUNTS.length > 1) actions.append(el("button",{class:"btn quiet", text:"Leave kitchen", onclick: async () => { if (!confirm("Leave " + ACCT.name + "?")) return; const { error } = await sb.rpc("remove_member", { p_account: ACCT.id, p_user: t.user_id }); if (error) return toast(plainErr(error)); afterLogin(); }}));
@@ -8627,17 +8669,16 @@ async function drawTeam(box){
       cb.onchange = () => { ST.perms = ST.perms || {}; ST.perms[t.user_id] = Object.assign({}, ST.perms[t.user_id], { schedule: cb.checked }); save(); toast(cb.checked ? t.email + " can now edit the schedule" : t.email + " can no longer edit the schedule"); };
       actions.append(el("label",{class:"row", style:"gap:6px;font-weight:600"}, cb, "Can edit the schedule"));
     }
-    { const co = coTeamToggle(t, coPeopleSet); if (co) actions.append(co); }
     return el("tr",{style:"cursor:default"}, el("td",null, el("b",{text:t.email || "(no email)"}), t.is_me ? el("span",{class:"mini", text:"  you"}) : null),
-      el("td",null, t.kind === "invite" ? el("span",{class:"pill warn", text:"Invited, not joined yet"}) : el("span",{class:"pill", text:ROLE_LABEL[t.role]})), el("td",null, actions));
+      el("td",null, t.kind === "invite" ? el("span",{class:"pill warn", text:"Invited as " + accessLabel(t.role, coInvSet && coInvSet.has(t.invite_id)) + ", not joined yet"}) : el("span",{class:"pill", text:accessLabel(t.role, coPeopleSet && coPeopleSet.has(t.user_id))})), el("td",null, actions));
   });
   const parts = [el("div",{class:"tw"}, el("table",null, el("thead",null, el("tr",null, el("th",{text:"Person"}), el("th",{text:"Role"}), el("th",{text:""}))), el("tbody",null, rows)))];
   if (canInvite){
     const em = el("input",{class:"inp", type:"email", autocapitalize:"none", autocorrect:"off", spellcheck:"false", placeholder:"cook@example.com"});
-    const rl = el("select",{class:"inp"}, el("option",{value:"staff", text:"Staff: Recipes, Test kitchen, Schedule and Events"}), el("option",{value:"manager", text:"Manager: everything, including the schedule and inviting people"}));
+    const rl = inviteRoleSelect(isOwner && coPeopleSet !== null);
     const msg = el("div");
     const go2 = async () => {
-      const { error } = await sb.rpc("invite_member", { p_account: ACCT.id, p_email: em.value.trim().toLowerCase(), p_role: rl.value });
+      const [ir, ico] = rl.value.split("+"); const { error } = coPeopleSet !== null || coInvSet !== null ? await sb.rpc("invite_member2", { p_account: ACCT.id, p_email: em.value.trim().toLowerCase(), p_role: ir, p_close_out: !!ico }) : await sb.rpc("invite_member", { p_account: ACCT.id, p_email: em.value.trim().toLowerCase(), p_role: ir });
       if (error) return msg.replaceChildren(el("div",{class:"msg bad", text:plainErr(error)}));
       const link = location.origin, who = em.value.trim().toLowerCase();
       msg.replaceChildren(el("div",{class:"msg"}, "Invited. Sending the invite email\u2026"));

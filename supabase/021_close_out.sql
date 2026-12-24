@@ -163,3 +163,46 @@ grant execute on function close_out_can(uuid), close_out_people_list(uuid), clos
   owner_private_get(uuid), owner_private_set(uuid, jsonb),
   cash_closeouts_list(uuid, date, date), cash_closeout_recheck(uuid, uuid, text, jsonb, jsonb), cash_closeout_delete(uuid, uuid),
   cash_counts_list(uuid, date, date), cash_count_save(uuid, uuid, date, text, text, jsonb), cash_count_delete(uuid, uuid) to authenticated;
+
+-- ---------- Invites: owners can invite an owner, and say "with close out" up front ----------
+alter table invites add column if not exists close_out boolean not null default false;
+alter table invites drop constraint if exists invites_role_check;
+alter table invites add constraint invites_role_check check (role in ('owner', 'manager', 'member', 'staff'));
+
+create or replace function invite_member2(p_account uuid, p_email text, p_role text, p_close_out boolean) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare v_id uuid; e text := lower(trim(p_email)); r text;
+begin
+  r := _require_member(p_account, array['owner','manager']);
+  if e !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'That email address doesn''t look right' using errcode = '22023'; end if;
+  if p_role not in ('owner', 'manager', 'staff') then raise exception 'Pick owner, manager or staff' using errcode = '22023'; end if;
+  if r <> 'owner' and (p_role = 'owner' or coalesce(p_close_out, false)) then raise exception 'Only an owner can invite an owner or give close out.' using errcode = '42501'; end if;
+  if exists (select 1 from account_members where account_id = p_account and lower(email) = e) then raise exception 'They''re already on the team' using errcode = '23505'; end if;
+  insert into invites (account_id, email, role, invited_by, close_out) values (p_account, e, p_role, auth.uid(), coalesce(p_close_out, false) and p_role <> 'owner')
+  on conflict (account_id, lower(email)) where accepted_at is null do update set role = excluded.role, close_out = excluded.close_out
+  returning id into v_id;
+  return v_id;
+end $$;
+
+-- Pending invites that come with close out (for the team list).
+create or replace function close_out_invites(p_account uuid) returns table (invite_id uuid)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform _require_member(p_account, array['owner','manager']);
+  return query select i.id from invites i where i.account_id = p_account and i.accepted_at is null and i.close_out;
+end $$;
+
+-- When someone joins from an invite that came with close out, turn it on for them.
+create or replace function _close_out_from_invite() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from invites i where i.account_id = new.account_id and lower(i.email) = lower(new.email) and i.accepted_at is null and i.close_out) then
+    insert into close_out_people (account_id, user_id) values (new.account_id, new.user_id) on conflict do nothing;
+  end if;
+  return new;
+end $$;
+drop trigger if exists close_out_from_invite on account_members;
+create trigger close_out_from_invite after insert on account_members for each row execute function _close_out_from_invite();
+
+revoke all on function invite_member2(uuid, text, text, boolean), close_out_invites(uuid) from public, anon;
+grant execute on function invite_member2(uuid, text, text, boolean), close_out_invites(uuid) to authenticated;
