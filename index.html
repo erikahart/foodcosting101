@@ -1841,6 +1841,9 @@ body.owner-simple main{padding-bottom:24px!important}
 .co-home b{display:block;font-size:20px}
 .co-home-i{font-size:34px}
 .ow-wide{grid-column:1/-1}
+
+tr.ing-grp td{background:var(--field);font-weight:800;font-size:.95rem;padding-top:12px;padding-bottom:8px;border-top:2px solid var(--line)}
+@media print{ .pc .pc-grp{font-size:inherit;font-weight:800;margin:6pt 0 2pt;text-transform:uppercase;letter-spacing:.04em} }
 </style>
 </head>
 <body>
@@ -4259,7 +4262,7 @@ function printCardEl(it, r, o = {}){
     facts.length ? el("p",{class:"pc-meta", text:facts.join("   |   ")}) : null,
     o.allergens !== false && (c.allergens || []).length ? el("p",{class:"pc-al"}, el("b",{text:"Contains: "}), c.allergens.join(", ")) : null,
     el("div",{class:"pc-cols"},
-      el("div",null, el("h2",{text:"Ingredients"}), ings.length ? el("ul",null, ings.map(x => el("li",null, el("b",{text:x.qty}), " ", x.name))) : el("p",{text:"Not listed"})),
+      el("div",null, el("h2",{text:"Ingredients"}), ings.length ? ingGroups(ings, isDrink(it), x => x.name).map(gr => el("div",null, gr.title ? el("h3",{class:"pc-grp", text: gr.title}) : null, el("ul",null, gr.items.map(({ x, name }) => el("li",null, el("b",{text:x.qty}), " ", name))))) : el("p",{text:"Not listed"})),
       el("div",null, el("h2",{text: isDrink(it) ? "Build" : "Steps"}), (c.steps || []).length ? el("ol",null, c.steps.map(t => el("li",{text:t}))) : el("p",{text:"Not written yet"}),
         c.plating ? el("div",null, el("h2",{text: isDrink(it) ? "Glass and garnish" : "Plating"}), el("p",{text:c.plating})) : null,
         c.notes ? el("div",null, el("h2",{text:"Notes"}), el("p",{text:c.notes})) : null)),
@@ -4780,6 +4783,19 @@ async function labPhoto(dr){
 }
 
 /* ---------- Test kitchen idea as a printable JPG recipe sheet ---------- */
+
+// Ingredient groups: "Sauce: Rice vinegar" goes under Sauce as "Rice vinegar"; lines without a prefix are the
+// main Food (or Drink) ingredients. Only one group = no headings.
+function ingGroups(list, drink, labelOf){
+  const map = new Map();
+  list.forEach(x => { const lab = String(labelOf(x) || ""), m = /^([A-Za-z][^:]{0,28}):\s+(.+)$/.exec(lab);
+    const g = m ? m[1].trim() : "", key = g.toLowerCase();
+    if (!map.has(key)) map.set(key, { g, items: [] });
+    map.get(key).items.push({ x, name: m ? m[2] : lab }); });
+  const all = [...map.values()].sort((a, b) => (a.g ? 1 : 0) - (b.g ? 1 : 0));
+  const many = all.length > 1;
+  return all.map(o => ({ title: many ? (o.g ? o.g.replace(/\b\w/, c => c.toUpperCase()) + " ingredients" : (drink ? "Drink" : "Food") + " ingredients") : "", items: o.items }));
+}
 async function ideaSheet(dr, r, mode, photo){
   const x = labStats(dr, r), sups = x.sups, st = x.st, drink = dr.kind !== "food";
   const HF = '"Big Shoulders Display","Arial Narrow",sans-serif', BF = '"Atkinson Hyperlegible Next","Atkinson Hyperlegible",Arial,sans-serif';
@@ -4825,18 +4841,30 @@ async function ideaSheet(dr, r, mode, photo){
   rrect(P, y, W - 2 * P, 54, 12, C.char);
   text("Ingredient", cols[0], y + 36, font(700, 21), "#fff"); text("Amount", cols[1], y + 36, font(700, 21), "#fff"); text("Where it comes from", cols[2], y + 36, font(700, 21), "#fff"); text("Cost / serving", cols[3], y + 36, font(700, 21), "#fff", "right");
   y += 54;
-  dr.lines.forEach((l, i) => {
+  const drawLine = (l, i, label, first) => {
     const su = l.s && sups[l.s], c = l.s ? lineCost(l, r, sups) : null;
     const where = l.have && su ? (canonVendor(su.supplier, r) || "Your supplies") + ": " + supName(su) : (l.from || l.order) ? "To order" + (l.from ? " from " + l.from : "") + (su ? ": " + su.name : "") : "No price yet";
-    const nm = lines(l.label + (l.choice ? " (" + l.choice + " choice" + (n(l.extra) ? ", +" + $$(n(l.extra)) : "") + ")" : ""), font(700, 23), 520), wh = lines(where, font(400, 21), cols[3] - cols[2] - 170);
+    const nm = lines(label + (l.choice ? " (" + l.choice + " choice" + (n(l.extra) ? ", +" + $$(n(l.extra)) : "") + ")" : ""), font(700, 23), 520), wh = lines(where, font(400, 21), cols[3] - cols[2] - 170);
     const h = Math.max(nm.length, wh.length) * 30 + 26;
-    keep(i ? y : ingTop, y + h);
+    keep(first != null ? first : y, y + h);
     g.fillStyle = i % 2 ? C.field : "#fff"; g.fillRect(P, y, W - 2 * P, h);
     nm.forEach((t, k) => text(t, cols[0], y + 36 + k * 30, font(700, 23), C.ink));
     text((Math.round(n(l.qty) * 100) / 100) + " " + (l.unit || ""), cols[1], y + 36, font(400, 23), C.ink);
     wh.forEach((t, k) => text(t, cols[2], y + 36 + k * 30, font(400, 21), l.have ? C.ink2 : C.muted));
     text(c != null ? (l.have ? "" : "\u2248") + $$(c / (dr.servings || 1)) : "\u2014", cols[3], y + 36, font(700, 23), C.ink, "right");
     y += h;
+  };
+  ingGroups(dr.lines, drink, l => l.label).forEach((gr, gi) => {
+    let first = gi ? null : ingTop;
+    if (gr.title){
+      const sub = gr.items.reduce((t, { x: l }) => { const c = l.s ? lineCost(l, r, sups) : null; return t + (c != null ? c / (dr.servings || 1) : 0); }, 0);
+      if (gi) y += 18;
+      if (first == null) first = y;
+      g.fillStyle = C.pale; g.fillRect(P, y, W - 2 * P, 52);
+      text(gr.title, cols[0], y + 36, font(800, 30, HF), C.ink); text($$(sub), cols[3], y + 36, font(700, 23), C.ink, "right");
+      y += 52;
+    }
+    gr.items.forEach(({ x: l, name }, i) => { drawLine(l, i, name, i === 0 ? first : null); });
   });
   y += 56;
   // Steps, plating, storage, allergens
@@ -5304,13 +5332,17 @@ function labResult(dr, r){
   let x = labStats(dr, r); const drink = dr.kind !== "food"; labPersist();
   if (!n(dr.price) && x.base){ dr.price = x.base; x = labStats(dr, r); }   // fix the base price; choosing an option no longer moves it
   const sups = x.sups;
-  const rows = dr.lines.map(l => {
+  const row = (l, nm) => {
     const su = l.s && sups[l.s], c = l.s ? lineCost(l, r, sups) : null;
     const where = l.have ? el("span",null, el("span",{class:"pill good", text:"You stock it"}), " ", (su.supplier || "your supplies") + ": " + supName(su))
       : l.from || l.order ? el("span",null, el("span",{class:"pill warn", text:"To order"}), " ", (l.from ? "from " + l.from + ": " : "") + (su ? su.name + ", about " + $$(su.price) + " per " + su.caseQty + " " + su.unit : l.order))
       : el("span",{class:"pill bad", text:"No price yet"});
-    return el("tr",{style:"cursor:default"}, el("td",{style:"white-space:normal"}, el("b",{text:l.label}), l.choice ? el("div",{class:"mini", text: l.choice + " choice" + (n(l.extra) ? ", +" + $$(n(l.extra)) : "")}) : null), el("td",{class:"num", text: (Math.round(n(l.qty) * 100) / 100) + " " + (l.unit || "")}),
+    return el("tr",{style:"cursor:default"}, el("td",{style:"white-space:normal"}, el("b",{text:nm}), l.choice ? el("div",{class:"mini", text: l.choice + " choice" + (n(l.extra) ? ", +" + $$(n(l.extra)) : "")}) : null), el("td",{class:"num", text: (Math.round(n(l.qty) * 100) / 100) + " " + (l.unit || "")}),
       el("td",{style:"white-space:normal"}, where), el("td",{class:"num", text: c != null ? (l.have ? "" : "\u2248") + $$(c / dr.servings) : "\u2014"}));
+  };
+  const rows = ingGroups(dr.lines, drink, l => l.label).flatMap(gr => {
+    const sub = gr.items.reduce((t, { x: l }) => { const c = l.s ? lineCost(l, r, sups) : null; return t + (c != null ? c / dr.servings : 0); }, 0);
+    return [gr.title ? el("tr",{class:"ing-grp"}, el("td",{colspan:"3", text: gr.title}), el("td",{class:"num", text: $$(sub)})) : null, ...gr.items.map(({ x, name }) => row(x, name))].filter(Boolean);
   });
   const priceIn = el("input",{class:"inp", type:"number", min:"0", step:"0.25", inputmode:"decimal", "aria-label":"Menu price"}); priceIn.value = x.base ? x.base.toFixed(2) : "";
   priceIn.oninput = () => { dr.price = n(priceIn.value) || 0; const y = labStats(dr, r); pctEl.textContent = y.pct != null ? pc(y.pct) : "\u2014"; profitEl.textContent = $$(y.profit); };
