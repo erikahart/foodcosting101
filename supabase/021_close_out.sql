@@ -206,3 +206,77 @@ create trigger close_out_from_invite after insert on account_members for each ro
 
 revoke all on function invite_member2(uuid, text, text, boolean), close_out_invites(uuid) from public, anon;
 grant execute on function invite_member2(uuid, text, text, boolean), close_out_invites(uuid) to authenticated;
+
+-- ---------- Staff phone app: close the night (closing checklist + drawer count) ----------
+-- Owners pick phone-app people (Settings & team > Staff) who can count the drawer from their phone.
+create table if not exists close_out_staff (
+  account_id uuid not null references accounts(id) on delete cascade,
+  staff_key  text not null,          -- same key as staff_pins / the staff app link
+  added_by   uuid,
+  added_at   timestamptz not null default now(),
+  primary key (account_id, staff_key)
+);
+alter table close_out_staff enable row level security;   -- no policies: functions only
+
+create or replace function close_out_staff_list(p_account uuid) returns table (staff_key text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform _require_member(p_account, array['owner']);
+  return query select c.staff_key from close_out_staff c where c.account_id = p_account;
+end $$;
+create or replace function close_out_staff_set(p_account uuid, p_staff_key text, p_on boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform _require_member(p_account, array['owner']);
+  if coalesce(trim(p_staff_key), '') = '' then raise exception 'Missing person' using errcode = '22023'; end if;
+  if p_on then insert into close_out_staff (account_id, staff_key, added_by) values (p_account, left(p_staff_key, 80), auth.uid()) on conflict do nothing;
+  else delete from close_out_staff where account_id = p_account and staff_key = p_staff_key; end if;
+end $$;
+
+-- Server only (Netlify function cash-night, secret key): who is this phone, and may they close the night?
+create or replace function cash_night_who(p_device text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare d staff_devices; p staff_pins; st jsonb; cash jsonb;
+begin
+  select * into d from staff_devices where token = p_device and length(p_device) >= 40;
+  if d.token is null then return jsonb_build_object('ok', false, 'reason', 'device'); end if;
+  if d.locked_until is not null and d.locked_until > now() then return jsonb_build_object('ok', false, 'reason', 'device'); end if;
+  select * into p from staff_pins where account_id = d.account_id and staff_key = d.staff_key;
+  if p.pin_hash is null then return jsonb_build_object('ok', false, 'reason', 'device'); end if;
+  if not exists (select 1 from close_out_staff c where c.account_id = d.account_id and c.staff_key = d.staff_key) then
+    return jsonb_build_object('ok', false, 'reason', 'off');
+  end if;
+  select s.state into st from app_state s where s.account_id = d.account_id;
+  cash := st -> 'restaurants' -> (st ->> 'current') -> 'cash';
+  return jsonb_build_object('ok', true, 'account', d.account_id, 'key', d.staff_key, 'name', p.name,
+    'till', coalesce((cash ->> 'till')::numeric, 200), 'drawerOk', coalesce((cash ->> 'drawerOk')::numeric, 5));
+end $$;
+create or replace function cash_night_closeouts(p_account uuid, p_day date) returns table (person text, clover_id text, card_tips numeric, result jsonb)
+language sql stable security definer set search_path = public as $$
+  select c.person, c.clover_id, c.card_tips, c.result from cash_closeouts c where c.account_id = p_account and c.day = p_day order by c.person;
+$$;
+create or replace function cash_night_today(p_account uuid, p_day date) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select to_jsonb(x) from (select c.counted_by, c.updated_at, c.data -> 'result' as result from cash_counts c
+    where c.account_id = p_account and c.day = p_day and c.data ->> 'from' = 'phone' order by c.updated_at desc limit 1) x;
+$$;
+create or replace function cash_night_save(p_device text, p_day date, p_data jsonb) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare w jsonb; rid uuid;
+begin
+  w := cash_night_who(p_device);
+  if not (w ->> 'ok')::boolean then raise exception 'Not allowed' using errcode = '42501'; end if;
+  if p_day is null or p_day < current_date - 2 or p_day > current_date + 1 or pg_column_size(p_data) > 100000 then raise exception 'That count is not valid' using errcode = '22023'; end if;
+  -- One phone count per night: a recount replaces it.
+  update cash_counts set data = p_data, counted_by = left(w ->> 'name', 40), updated_at = now()
+    where account_id = (w ->> 'account')::uuid and day = p_day and data ->> 'from' = 'phone' returning id into rid;
+  if rid is null then
+    insert into cash_counts (account_id, day, shift, counted_by, data) values ((w ->> 'account')::uuid, p_day, 'Close', left(w ->> 'name', 40), p_data) returning id into rid;
+  end if;
+  return rid;
+end $$;
+
+revoke all on function close_out_staff_list(uuid), close_out_staff_set(uuid, text, boolean),
+  cash_night_who(text), cash_night_closeouts(uuid, date), cash_night_today(uuid, date), cash_night_save(text, date, jsonb) from public, anon, authenticated;
+grant execute on function close_out_staff_list(uuid), close_out_staff_set(uuid, text, boolean) to authenticated;
+grant execute on function cash_night_who(text), cash_night_closeouts(uuid, date), cash_night_today(uuid, date), cash_night_save(text, date, jsonb) to service_role;

@@ -2156,7 +2156,7 @@ async function openAccount(id){
   ST = null; await reloadState();
   if (!ST) return;
   CASHV.closeouts = null; CASHV.loadedFor = null;
-  await Promise.all([closeCheck(), ownerPrivLoad()]);
+  await Promise.all([closeCheck(), ownerPrivLoad(), staffCoLoad()]);
   $("gate").hidden = true; $("app").hidden = false; render();
   setTimeout(() => readEmailedInvoices(false), 1500);
 }
@@ -2773,6 +2773,38 @@ function inviteRoleSelect(ownerCan){
     o("manager", "Manager: everything except money and close out"),
     ownerCan ? o("manager+co", "Manager + close out") : null,
     ownerCan ? o("owner", "Owner: everything, money too") : null);
+}
+
+/* ---------- Staff phone app: "+ close out" lets that person close the night (checklist + drawer) on their phone ---------- */
+let STAFF_CO = null;
+const staffKeyOf = x => x.staffId || ("name:" + String(x.name || "").toLowerCase());
+async function staffCoLoad(){
+  STAFF_CO = null;
+  if (!ACCT || ACCT.role !== "owner") return;
+  try { const { data, error } = await sb.rpc("close_out_staff_list", { p_account: ACCT.id }); if (!error) STAFF_CO = new Set((data || []).map(x => x.staff_key)); } catch(e){}
+}
+function staffRoleSelect(x, p){
+  const key = staffKeyOf(x), co = !!(STAFF_CO && STAFF_CO.has(key)), can = !!STAFF_CO && isOwnerNow();
+  const o = (v, t) => el("option",{value:v, text:t});
+  const rs = el("select",{class:"inp pr-role", style:"min-height:34px;width:auto", "aria-label":"What " + x.name + " can see"},
+    o("staff", "Staff"), can ? o("staff+co", "Staff + close out") : null, o("manager", "Manager"), can ? o("manager+co", "Manager + close out") : null);
+  const cur = (x.role || "manager") + (can && co ? "+co" : "");
+  rs.value = cur;
+  rs.onchange = async () => {
+    const [role, c] = rs.value.split("+"), want = !!c;
+    if (role === "staff" && (x.role || "manager") === "manager" && p.pins.filter(y => (y.role || "manager") === "manager" && y.hash).length <= 1){ rs.value = cur; return toast("Keep at least one manager PIN."); }
+    if (role !== (x.role || "manager")){ x.role = role; save(); }
+    if (can && want !== co){
+      rs.disabled = true;
+      const { error } = await sb.rpc("close_out_staff_set", { p_account: ACCT.id, p_staff_key: key, p_on: want });
+      rs.disabled = false;
+      if (error){ rs.value = cur; return toast(plainErr(error)); }
+      if (want) STAFF_CO.add(key); else STAFF_CO.delete(key);
+      toast(want ? x.name + " can now close the night from the staff app." : x.name + " can no longer close the night.");
+      render();
+    }
+  };
+  return rs;
 }
 
 /* ================= Cash: server closeouts and drawer counts, checked against Clover ================= */
@@ -3483,8 +3515,7 @@ function pinLockCard(){
       el("button",{class:"btn quiet", type:"button", text:"+ Add a person", onclick:() => { const nm = prompt("Their name, as it is on the schedule?"); if (!nm || !nm.trim()) return; p.pins.push({ id: uid("pin"), name: nm.trim(), role:"staff", hash: null }); save(); render(); }})),
     el("div",{class:"pin-list"}, p.pins.length ? p.pins.slice().sort((a2, b2) => ((a2.role || "manager") === "manager" ? 0 : 1) - ((b2.role || "manager") === "manager" ? 0 : 1) || a2.name.localeCompare(b2.name)).map(x => el("div",{class:"feed-row pr"},
       el("div",{class:"pr-name", style:"flex:1"}, el("b",{text:x.name}), x.email ? el("div",{class:"mini", text:x.email}) : null),
-      (() => { const rs = el("select",{class:"inp pr-role", style:"min-height:34px;width:auto", "aria-label":"What " + x.name + " can see"}, el("option",{value:"staff", text:"Staff"}), el("option",{value:"manager", text:"Manager"}));
-        rs.value = x.role || "manager"; rs.onchange = () => { if (rs.value === "staff" && p.pins.filter(y => (y.role || "manager") === "manager" && y.hash).length <= 1 && (x.role || "manager") === "manager") { rs.value = "manager"; return toast("Keep at least one manager PIN."); } x.role = rs.value; save(); }; return rs; })(),
+      staffRoleSelect(x, p),
       p.on ? el("span",{class:"mini pr-pin " + (x.hash ? "" : "bad-t"), style:"min-width:62px;text-align:center", title:"Shared-computer PIN", text: x.hash ? "\u2022\u2022\u2022\u2022" : "No PIN"}) : null,
       (() => { const st = STAFF_LINKS && STAFF_LINKS.get(x.staffId || ("name:" + x.name.toLowerCase())); return st && st.phones ? el("span",{class:"pill good pr-phone", title:"Set up on their phone", text:"\ud83d\udcf1 On phone"}) : null; })(),
       el("button",{class:"btn quiet sm pr-send", type:"button", text:"Send app link", onclick:() => sendAppLink(x)}),
@@ -4761,6 +4792,8 @@ async function ideaSheet(dr, r, mode, photo){
   const para = (t, x0, y0, f, col, maxW, lh) => { const ls = lines(t, f, maxW); ls.forEach((l, i) => text(l, x0, y0 + i * lh, f, col)); return y0 + ls.length * lh; };
   const rrect = (x0, y0, w, h, rad, fill, stroke) => { g.beginPath(); g.moveTo(x0 + rad, y0); g.arcTo(x0 + w, y0, x0 + w, y0 + h, rad); g.arcTo(x0 + w, y0 + h, x0, y0 + h, rad); g.arcTo(x0, y0 + h, x0, y0, rad); g.arcTo(x0, y0, x0 + w, y0, rad); g.closePath(); if (fill){ g.fillStyle = fill; g.fill(); } if (stroke){ g.strokeStyle = stroke; g.lineWidth = 2; g.stroke(); } };
   g.fillStyle = C.paper; g.fillRect(0, 0, W, cv.height);
+  const KEEP = [], keep = (a, b) => KEEP.push([a, b]);   // y ranges a page break must not cut through
+  keep(0, 120);
   // Header
   g.fillStyle = C.char; g.fillRect(0, 0, W, 120);
   text(r.name || (ACCT && ACCT.name) || "Test kitchen", P, 76, font(800, 52, HF), "#fff");
@@ -4784,7 +4817,9 @@ async function ideaSheet(dr, r, mode, photo){
   tiles.forEach(([l, v], i) => { const tx = right + i * (tw + 16); rrect(tx, ty, tw, 120, 16, "#fff", C.line); g.fillStyle = i === 3 ? C.jade : C.must; g.fillRect(tx, ty + 16, 6, 88);
     text(l, tx + 22, ty + 40, font(700, 20), C.muted); text(v, tx + 22, ty + 98, font(800, 54, HF), i === 3 ? C.jade : C.ink); });
   y = Math.max(y + (img ? 540 : 0), ty + 120) + 92;
+  keep(140, y - 70);
   // Ingredients
+  const ingTop = y - 50;
   text("Ingredients", P, y, font(800, 44, HF), C.ink); y += 22;
   const cols = [P + 18, P + 560, P + 760, W - P - 18];
   rrect(P, y, W - 2 * P, 54, 12, C.char);
@@ -4795,6 +4830,7 @@ async function ideaSheet(dr, r, mode, photo){
     const where = l.have && su ? (canonVendor(su.supplier, r) || "Your supplies") + ": " + supName(su) : (l.from || l.order) ? "To order" + (l.from ? " from " + l.from : "") + (su ? ": " + su.name : "") : "No price yet";
     const nm = lines(l.label + (l.choice ? " (" + l.choice + " choice" + (n(l.extra) ? ", +" + $$(n(l.extra)) : "") + ")" : ""), font(700, 23), 520), wh = lines(where, font(400, 21), cols[3] - cols[2] - 170);
     const h = Math.max(nm.length, wh.length) * 30 + 26;
+    keep(i ? y : ingTop, y + h);
     g.fillStyle = i % 2 ? C.field : "#fff"; g.fillRect(P, y, W - 2 * P, h);
     nm.forEach((t, k) => text(t, cols[0], y + 36 + k * 30, font(700, 23), C.ink));
     text((Math.round(n(l.qty) * 100) / 100) + " " + (l.unit || ""), cols[1], y + 36, font(400, 23), C.ink);
@@ -4808,24 +4844,35 @@ async function ideaSheet(dr, r, mode, photo){
   text(drink ? "How to build it" : "How to make it", P, y, font(800, 44, HF), C.ink);
   let ly = y + 24;
   ((dr.card && dr.card.steps) || []).forEach((t, i) => { g.fillStyle = C.jade; g.beginPath(); g.arc(P + 20, ly + 22, 20, 0, Math.PI * 2); g.fill(); text(String(i + 1), P + 20, ly + 30, font(700, 21), "#fff", "center");
-    ly = para(t, P + 56, ly + 30, font(400, 24), C.ink, cw - 56, 34) + 16; });
+    const top = i ? ly : y - 50; ly = para(t, P + 56, ly + 30, font(400, 24), C.ink, cw - 56, 34) + 16; keep(top, ly - 8); });
   let ry = y;
-  const block = (h, t) => { if (!t) return; text(h, rx, ry, font(800, 34, HF), C.ink); ry = para(t, rx, ry + 40, font(400, 23), C.ink2, rcw, 33) + 34; };
+  const block = (h, t) => { if (!t) return; const top = ry - 36; text(h, rx, ry, font(800, 34, HF), C.ink); ry = para(t, rx, ry + 40, font(400, 23), C.ink2, rcw, 33) + 34; keep(top, ry - 24); };
   block("Plating", dr.card && dr.card.plating); block(drink ? "Notes" : "Storage and reheating", dr.card && dr.card.notes);
   const al = (dr.card && dr.card.allergens) || [];
-  if (al.length){ const ls2 = lines("Contains: " + al.join(", "), font(700, 23), rcw - 40); rrect(rx, ry - 6, rcw, ls2.length * 32 + 36, 14, C.pale); ls2.forEach((t, k) => text(t, rx + 20, ry + 30 + k * 32, font(700, 23), "#7A5200")); ry += ls2.length * 32 + 56; }
+  if (al.length){ const ls2 = lines("Contains: " + al.join(", "), font(700, 23), rcw - 40); rrect(rx, ry - 6, rcw, ls2.length * 32 + 36, 14, C.pale); ls2.forEach((t, k) => text(t, rx + 20, ry + 30 + k * 32, font(700, 23), "#7A5200")); keep(ry - 8, ry + ls2.length * 32 + 32); ry += ls2.length * 32 + 56; }
   y = Math.max(ly, ry) + 30;
   g.strokeStyle = C.line; g.beginPath(); g.moveTo(P, y); g.lineTo(W - P, y); g.stroke();
+  keep(y - 4, y + 80);
   para("AI-made recipe from the Test kitchen: check amounts and steps before using. Costs come from your supplies; \u2248 marks estimated prices.", P, y + 40, font(400, 20), C.muted, W - 2 * P, 28);
   y += 80;
   const out = document.createElement("canvas"); out.width = W; out.height = Math.ceil(y + 20); out.getContext("2d").drawImage(cv, 0, 0);
   const blob = await new Promise(res => out.toBlob(res, "image/jpeg", 0.92));
   const url = URL.createObjectURL(blob), file = (dr.name || "recipe").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() + ".jpg";
   if (mode === "print"){
+    // One picture per sheet, each cut only where nothing would be split (between steps, rows and boxes).
+    const PH = 2060, total = out.height, free = yy => !KEEP.some(([a, b]) => yy > a && yy < b), cuts = [];
+    let s0 = 0;
+    while (total - s0 > PH){ let c = s0 + PH; while (c > s0 + 500 && !free(c)) c--; if (c <= s0 + 500) c = s0 + PH; cuts.push([s0, c]); s0 = c; }
+    cuts.push([s0, total]);
+    const urls = await Promise.all(cuts.map(([a, b], i) => { const pad = i ? 36 : 0, pc = document.createElement("canvas"); pc.width = W; pc.height = b - a + pad;
+      const pg = pc.getContext("2d"); pg.fillStyle = C.paper; pg.fillRect(0, 0, W, pc.height); pg.drawImage(out, 0, a, W, b - a, 0, pad, W, b - a);
+      return new Promise(res => pc.toBlob(bl => res(URL.createObjectURL(bl)), "image/jpeg", 0.92)); }));
+    URL.revokeObjectURL(url);
     const fr = document.createElement("iframe"); fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0"; document.body.append(fr);
-    fr.contentDocument.write('<!doctype html><title>' + (dr.name || "Recipe") + '</title><style>@page{margin:10mm}html,body{margin:0}img{width:100%;display:block}</style><img src="' + url + '">');
-    fr.contentDocument.close(); const im = fr.contentDocument.querySelector("img");
-    im.onload = () => { fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(() => { fr.remove(); URL.revokeObjectURL(url); }, 60000); };
+    fr.contentDocument.write('<!doctype html><title>' + (dr.name || "Recipe") + '</title><style>@page{size:letter;margin:10mm}html,body{margin:0}img{width:100%;display:block}img+img{break-before:page;page-break-before:always}</style>' + urls.map(u => '<img src="' + u + '">').join(""));
+    fr.contentDocument.close();
+    const ims = [...fr.contentDocument.querySelectorAll("img")];
+    Promise.all(ims.map(im => im.complete ? 1 : new Promise(res => { im.onload = im.onerror = res; }))).then(() => { fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(() => { fr.remove(); urls.forEach(u => URL.revokeObjectURL(u)); }, 60000); });
   } else { const a = el("a",{href:url, download:file}); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); toast("Saved " + file); }
 }
 function labStats(dr, r){
